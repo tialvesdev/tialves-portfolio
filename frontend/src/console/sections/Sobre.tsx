@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { SecProps } from '../SectionWindow';
 import { icon } from '../three/stage';
 import { RM } from '../three/engine';
+import { play } from '../sound';
 
 /* Jogo de correr no estilo do dinossauro sem internet: o Tiago pula os espinhos
    e fica no chão embaixo das estalactites. Os triângulos têm as cores dos estilhaços do boot. */
@@ -35,9 +36,13 @@ export function Sobre({ L }: SecProps) {
       Object.assign(r, { st: 'run', obs: [], sc: 0, sp: 95, next: 1, y: 0, vy: 0, t: 0 });
       msgK.current = '';
       setMsg('');
+      play('click');
       return;
     }
-    if (r.y === 0) r.vy = 170;
+    if (r.y === 0) {
+      r.vy = 170;
+      play('jump');
+    }
   };
   const jumpRef = useRef(jump);
   jumpRef.current = jump;
@@ -92,6 +97,7 @@ export function Sobre({ L }: SecProps) {
           const hitIt = o.up ? r.y < hh - 1 : top < hh - 1;
           if (hitIt) {
             r.st = 'over';
+            play('hit');
             if (r.sc > r.best) {
               r.best = r.sc;
               try {

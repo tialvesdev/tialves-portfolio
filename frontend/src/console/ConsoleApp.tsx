@@ -4,6 +4,7 @@ import { wakeApi } from '../api/client';
 import { LANGS, LNAME, ORDER, TX, type Jump, type Lang, type SecId } from './content';
 import { S, on, type Scr } from './store';
 import { RM } from './three/engine';
+import { isMuted, play, setMuted, startSound } from './sound';
 import { skipBoot, startStage } from './three/stage';
 import { Menu } from './Menu';
 import { SectionWindow } from './SectionWindow';
@@ -44,6 +45,8 @@ export default function ConsoleApp() {
   const [cur, setCur] = useState<SecId | null>(null);
   const [jump, setJump] = useState<Jump | null>(null);
   const [nonce, setNonce] = useState(0);
+  const [mudo, setMudo] = useState(isMuted);
+  useEffect(startSound, []);
   const bg = useRef<HTMLCanvasElement>(null), top = useRef<HTMLCanvasElement>(null), nb = useRef<HTMLButtonElement>(null);
   const L = TX[lang];
 
@@ -54,9 +57,10 @@ export default function ConsoleApp() {
     root.lang = lang === 'pt' ? 'pt-BR' : lang;
   }, [lang, root]);
 
-  const goTo = useCallback((i: number) => {
+  const goTo = useCallback((i: number, quiet?: boolean) => {
     let d = (((i - S.sel) % N) + N) % N;
     if (d > N / 2) d -= N;
+    if (d && !quiet) play('move');
     S.selAbs += d;
     S.sel = ((i % N) + N) % N;
     setSel(S.sel);
@@ -64,7 +68,8 @@ export default function ConsoleApp() {
   const openSec = useCallback(
     (id: SecId, j?: Jump) => {
       const i = ORDER.indexOf(id);
-      if (i !== S.sel) goTo(i);
+      if (i !== S.sel) goTo(i, true);
+      play('open');
       S.cur = id;
       S.scr = 'sec';
       S.openT = performance.now();
@@ -77,6 +82,7 @@ export default function ConsoleApp() {
     [goTo],
   );
   const back = useCallback(() => {
+    play('back');
     S.scr = 'menu';
     S.cur = null;
     S.mailFlag = false;
@@ -104,6 +110,7 @@ export default function ConsoleApp() {
 
   /* troca de tema: o novo tema se abre num círculo a partir do botão */
   const flip = () => {
+    play('theme');
     const nx: Modo = modo === 'noite' ? 'claro' : 'noite';
     const apply = () => {
       save('tialves-modo', nx);
@@ -192,6 +199,22 @@ export default function ConsoleApp() {
       <div id="blk" />
       <canvas className="full" id="cvBg" ref={bg} aria-hidden="true" />
       <div className="tg">
+        <button
+          className="mbtn"
+          type="button"
+          onClick={() => {
+            setMuted(!mudo);
+            setMudo(!mudo);
+          }}
+          aria-pressed={mudo}
+          aria-label={mudo ? L.soundOn : L.soundOff}
+          title={mudo ? L.soundOn : L.soundOff}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+            <path d={mudo ? 'M16 9.5l5 5M21 9.5l-5 5' : 'M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11'} />
+          </svg>
+        </button>
         <button className="mbtn lg" type="button" onClick={nextLang} aria-label={`${L.lang}: ${LNAME[lang]}`}>
           <span>{lang.toUpperCase()}</span>
         </button>

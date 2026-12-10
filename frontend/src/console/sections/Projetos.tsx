@@ -3,6 +3,7 @@ import { GAMES } from '../content';
 import type { SecProps } from '../SectionWindow';
 import { gameAt, icon } from '../three/stage';
 import { RM } from '../three/engine';
+import { play } from '../sound';
 
 /** Projetos: a estante em carrossel; o jogo escolhido fica no meio, aberto, e os outros de lado. */
 export function Projetos({ L, jump }: SecProps) {
@@ -12,6 +13,7 @@ export function Projetos({ L, jump }: SecProps) {
   const vp = useRef<HTMLSpanElement>(null);
   const set = (i: number) => {
     const n = (i + GAMES.length) % GAMES.length;
+    if (n !== giRef.current) play('move');
     setGi(n);
     setShot(0);
   };

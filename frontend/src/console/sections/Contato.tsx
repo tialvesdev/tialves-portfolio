@@ -6,6 +6,7 @@ import type { SecProps } from '../SectionWindow';
 import { S } from '../store';
 import { RM } from '../three/engine';
 import { icon } from '../three/stage';
+import { play } from '../sound';
 
 const ICO = {
   ext: (
@@ -171,7 +172,11 @@ export function Contato({ L, lang }: SecProps) {
     if (busy) return;
     const d = Object.fromEntries(new FormData(el)) as Record<string, string>;
     const bad = !d.name.trim() ? L.errName : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email) ? L.errMail : d.message.trim().length < 10 ? L.errMsg : '';
-    if (bad) return setSt({ k: 'erro', t: bad });
+    if (bad) {
+      play('error');
+      return setSt({ k: 'erro', t: bad });
+    }
+    play('send');
     setSt({ k: '', t: '' });
     setBusy(true);
     const send = sendContact({ name: d.name.trim(), email: d.email.trim(), message: d.message.trim() });
@@ -182,9 +187,11 @@ export function Contato({ L, lang }: SecProps) {
       await send;
     } catch {
       restore();
+      play('error');
       setSt({ k: 'erro', t: L.fail });
       return;
     }
+    play('sent');
     setDone(true);
   };
 

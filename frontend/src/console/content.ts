@@ -11,7 +11,7 @@ export const MODEL: Record<SecId, string> = { sobre: 'controle', projetos: 'cd',
 const pt = {
   role: 'Desenvolvedor full stack', skip: 'Clique ou aperte uma tecla para pular', pick: 'ou rolar escolhe', opens: 'abre', theme: 'tema',
   mouse: 'Só com o mouse: clique num objeto', back: 'Voltar ao menu', keyBack: 'volta ao menu', keyGame: 'ou rolar trocam o jogo',
-  keySaves: 'percorrem os saves', night: 'Modo noturno', day: 'Modo claro', lang: 'Idioma',
+  keySaves: 'percorrem os saves', night: 'Modo noturno', day: 'Modo claro', lang: 'Idioma', soundOn: 'Ligar o som', soundOff: 'Silenciar',
   play: 'Jogar', soon: 'Jogar em breve', code: 'Ver código', platform: 'Plataforma', browser: 'Navegador', built: 'Feito com', screens: 'Telas de',
   save: 'Save', of: 'de', used: 'Onde usei', port: 'este portfólio', goTo: 'Ir para',
   to: 'Para', name: 'Seu nome', email: 'Seu e-mail', msg: 'Mensagem', send: 'Pôr na caixa', posted: 'Postada',
@@ -55,7 +55,7 @@ export type Tx = typeof pt;
 const en: Tx = {
   role: 'Full stack developer', skip: 'Click or press any key to skip', pick: 'or scroll to choose', opens: 'opens', theme: 'theme',
   mouse: 'Mouse only: click an object', back: 'Back to menu', keyBack: 'back to menu', keyGame: 'or scroll to switch games',
-  keySaves: 'move through the saves', night: 'Night mode', day: 'Light mode', lang: 'Language',
+  keySaves: 'move through the saves', night: 'Night mode', day: 'Light mode', lang: 'Language', soundOn: 'Turn sound on', soundOff: 'Mute',
   play: 'Play', soon: 'Coming soon', code: 'View code', platform: 'Platform', browser: 'Browser', built: 'Built with', screens: 'Screens of',
   save: 'Save', of: 'of', used: 'Where I used it', port: 'this portfolio', goTo: 'Go to',
   to: 'To', name: 'Your name', email: 'Your email', msg: 'Message', send: 'Drop it in the box', posted: 'Posted',
@@ -98,7 +98,7 @@ const en: Tx = {
 const de: Tx = {
   role: 'Full-Stack-Entwickler', skip: 'Klicken oder eine Taste drücken zum Überspringen', pick: 'oder scrollen zum Wählen', opens: 'öffnet', theme: 'Thema',
   mouse: 'Nur mit der Maus: ein Objekt anklicken', back: 'Zurück zum Menü', keyBack: 'zurück zum Menü', keyGame: 'oder scrollen wechselt das Spiel',
-  keySaves: 'durch die Spielstände', night: 'Nachtmodus', day: 'Hellmodus', lang: 'Sprache',
+  keySaves: 'durch die Spielstände', night: 'Nachtmodus', day: 'Hellmodus', lang: 'Sprache', soundOn: 'Ton einschalten', soundOff: 'Stummschalten',
   play: 'Spielen', soon: 'Bald spielbar', code: 'Code ansehen', platform: 'Plattform', browser: 'Browser', built: 'Gebaut mit', screens: 'Bilder von',
   save: 'Spielstand', of: 'von', used: 'Wo ich es genutzt habe', port: 'dieses Portfolio', goTo: 'Gehe zu',
   to: 'An', name: 'Dein Name', email: 'Deine E-Mail', msg: 'Nachricht', send: 'Einwerfen', posted: 'Versandt',

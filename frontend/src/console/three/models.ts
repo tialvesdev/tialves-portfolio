@@ -382,67 +382,6 @@ function memLabel(G: Game): Draw {
     x.fillRect(10, 105, w - 72, 4);
   };
 }
-/** Face do CD do menu: prata, reflexo de arco-íris e o selo vermelho. */
-const cdArt: Draw = (x, w) => {
-  const k = w / 2;
-  const gr = x.createRadialGradient(k, k, k * 0.2, k, k, k);
-  gr.addColorStop(0, '#eef1f5');
-  gr.addColorStop(0.5, '#c9ced6');
-  gr.addColorStop(0.78, '#e2e6ec');
-  gr.addColorStop(1, '#b9bfc9');
-  x.fillStyle = gr;
-  x.fillRect(0, 0, w, w);
-  x.save();
-  x.beginPath();
-  x.arc(k, k, k * 0.96, 0, 7);
-  x.arc(k, k, k * 0.36, 0, 7, true);
-  x.clip();
-  x.globalAlpha = 0.32;
-  ['#f7b6c8', '#fbe7a1', '#a9e3cf', '#a9c8f5'].forEach((c, i) => {
-    x.fillStyle = c;
-    x.beginPath();
-    x.moveTo(k, k);
-    x.arc(k, k, k, -0.9 + i * 0.14, -0.76 + i * 0.14);
-    x.fill();
-    x.beginPath();
-    x.moveTo(k, k);
-    x.arc(k, k, k, 2.24 + i * 0.14, 2.38 + i * 0.14);
-    x.fill();
-  });
-  x.restore();
-  x.strokeStyle = 'rgba(255,255,255,.7)';
-  x.lineWidth = 0.6;
-  [0.6, 0.74, 0.88].forEach((r) => {
-    x.beginPath();
-    x.arc(k, k, k * r, 0, 7);
-    x.stroke();
-  });
-  x.fillStyle = '#d92b25';
-  x.beginPath();
-  x.arc(k, k, k * 0.4, 0, 7);
-  x.fill();
-  x.fillStyle = '#b8211c';
-  x.beginPath();
-  x.arc(k, k, k * 0.4, 0.6, 2.2);
-  x.arc(k, k, k * 0.3, 2.2, 0.6, true);
-  x.fill();
-  x.fillStyle = '#dfe3e9';
-  x.beginPath();
-  x.arc(k, k, k * 0.3, 0, 7);
-  x.fill();
-  x.strokeStyle = '#2c2f37';
-  x.lineWidth = 1.2;
-  [0.4, 0.3].forEach((r) => {
-    x.beginPath();
-    x.arc(k, k, k * r, 0, 7);
-    x.stroke();
-  });
-  x.fillStyle = '#f4f6f9';
-  x.beginPath();
-  x.arc(k, k, k * 0.2, 0, 7);
-  x.fill();
-};
-
 /* ---------- disco de verdade: anel com furo, borda e contorno feitos de geometria ---------- */
 function disc(g: THREE.Object3D, M: MF, R: number, hole: number, th: number, face: THREE.Texture) {
   const fm = M(0xffffff, face);
@@ -561,8 +500,41 @@ export const BUILD: Record<string, Build> = {
     };
     ud.pad = pad;
   },
+  /* CD do menu: peça grossa de cor chapada, como o resto do anel */
   cd(g, M) {
-    disc(g, M, 1, 0.12, 0.05, texHD(128, 128, cdArt, 4));
+    const R = 1, H = 0.15, D = 0.22, t = 0.031;
+    /* anel extrudado que mede exatamente ro por d, já contando o chanfro */
+    const ring = (ro: number, ri: number, d: number, bev: number) => {
+      /* pontos à mão: o círculo do Path repete o primeiro ponto e o chanfro ganha um risco */
+      const circle = (r: number, dir: number) => Array.from({ length: 64 }, (_, i) => V2(Math.cos((dir * i * Math.PI) / 32) * r, Math.sin((dir * i * Math.PI) / 32) * r));
+      const s = new THREE.Shape(circle(ro, 1));
+      s.holes.push(new THREE.Path(circle(ri, -1)));
+      const o = new THREE.ExtrudeGeometry(s, { depth: d - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 2 });
+      o.center();
+      return o;
+    };
+    const flat = (o: THREE.Mesh) => ((o.userData.noLine = 1), o);
+    flat(mesh(g, ring(R, H, D, 0.055), M(0xf2b400)));
+    /* o contorno é um casco próprio: o automático não desenharia a borda do furo */
+    const ink = M(0x0d0f14);
+    ink.side = THREE.BackSide;
+    flat(mesh(g, ring(R + t, H - t, D + 2 * t, 0.055), ink));
+    const lit = M(SUN), shine = M(0xffe680), label = M(RED), core = M(0xeef1f6);
+    const arc = (ro: number, ri: number, a0: number, a1: number) =>
+      new THREE.ShapeGeometry(new THREE.Shape().absarc(0, 0, ro, a0, a1, false).absarc(0, 0, ri, a1, a0, true), 32);
+    [0, Math.PI].forEach((turn) => {
+      const f = new THREE.Group();
+      f.rotation.y = turn;
+      g.add(f);
+      flat(mesh(f, new THREE.RingGeometry(0.52, 0.86, 64), lit, [0, 0, D / 2 + 0.002]));
+      [0.5, 3.64].forEach((a) => {
+        flat(mesh(f, arc(0.86, 0.52, a, a + 0.46), shine, [0, 0, D / 2 + 0.004]));
+        flat(mesh(f, arc(0.86, 0.52, a + 0.58, a + 0.72), shine, [0, 0, D / 2 + 0.004]));
+      });
+      flat(mesh(f, ring(0.45, H, 0.07, 0.02), label, [0, 0, D / 2 + 0.02]));
+      flat(mesh(f, ring(0.26, H, 0.05, 0.015), core, [0, 0, D / 2 + 0.06]));
+    });
+    flat(mesh(g, new THREE.CylinderGeometry(H, H, D + 0.17, 48, 1, true), Object.assign(M(DARK), { side: THREE.DoubleSide }), null, [Math.PI / 2, 0, 0]));
   },
   estante(g, M) {
     const ud = g.userData;

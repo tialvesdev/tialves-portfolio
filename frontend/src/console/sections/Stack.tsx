@@ -3,13 +3,18 @@ import type { CSSProperties } from 'react';
 import { TOOLS, WHERE_TO } from '../content';
 import type { SecProps } from '../SectionWindow';
 import { icon } from '../three/stage';
+import { play } from '../sound';
 
 /** Stack: o cartão de memória; cada ferramenta é um save com o próprio logo 3D. */
 export function Stack({ L, openSec }: SecProps) {
   TOOLS.forEach((_, i) => icon('c:' + i, 'cart' + i));
   const [ti, setTi] = useState(0);
   const grid = useRef<HTMLDivElement>(null);
-  const set = (i: number) => setTi(Math.max(0, Math.min(TOOLS.length - 1, i)));
+  const set = (i: number) => {
+    const n = Math.max(0, Math.min(TOOLS.length - 1, i));
+    if (n !== tiRef.current) play('move');
+    setTi(n);
+  };
   const tiRef = useRef(ti);
   tiRef.current = ti;
 
@@ -23,6 +28,7 @@ export function Stack({ L, openSec }: SecProps) {
       if (!m) return;
       e.preventDefault();
       const n = Math.max(0, Math.min(TOOLS.length - 1, tiRef.current + m));
+      if (n !== tiRef.current) play('move');
       setTi(n);
       grid.current?.querySelector<HTMLElement>('#tv' + n)?.focus({ preventScroll: true });
     };
