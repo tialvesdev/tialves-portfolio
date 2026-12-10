@@ -1,0 +1,293 @@
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
+import { sendContact } from '../../api/client';
+import { CONTATO, TOOLS } from '../content';
+import type { SecProps } from '../SectionWindow';
+import { S } from '../store';
+import { RM } from '../three/engine';
+import { icon } from '../three/stage';
+
+const ICO = {
+  ext: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 16 16 8M10 8h6v6" />
+    </svg>
+  ),
+  mail: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="5.5" width="18" height="13" rx="2" />
+      <path d="M3.8 6.6 12 13l8.2-6.4" />
+    </svg>
+  ),
+  github: (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="fill">
+      <path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.2-1.2-3.2-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.7 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.7 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.7-2.3 4.5-4.4 4.7.3.3.6.9.6 1.8v2.6c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5z" />
+    </svg>
+  ),
+  linkedin: (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="fill">
+      <path d="M4.5 3h15A1.5 1.5 0 0 1 21 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5v-15A1.5 1.5 0 0 1 4.5 3zm2.3 6.8v7.7h2.5V9.8H6.8zm1.3-4a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9zm3 4v7.7h2.4v-4c0-1.1.3-2.1 1.6-2.1s1.4 1.2 1.4 2.2v3.9h2.5v-4.4c0-2.2-.5-3.8-3-3.8-1.2 0-2 .6-2.4 1.3V9.8h-2.5z" />
+    </svg>
+  ),
+};
+
+/* selo: o emblema TA do boot, cada peça na cor de uma ferramenta, sobre o céu do console */
+const PIECES: [number, number, number, number, number][] = [
+  [1.36, 0.4, -0.85, 0.8, 0], [0.4, 0.82, -0.85, 0.19, 0], [0.4, 0.8, -0.85, -0.6, 0],
+  [0.4, 1.06, 0.4125, -0.5, -0.314], [0.4, 0.92, 0.718, 0.44, -0.314], [0.72, 0.28, 0.9, -0.25, 0],
+  [0.4, 0.92, 1.082, 0.44, 0.314], [0.4, 1.06, 1.3875, -0.5, 0.314],
+];
+function Stamp() {
+  const k = 12.5, cx = (x: number) => 32 + (x - 0.11) * k, cy = (y: number) => 35 - y * k;
+  const holes = [
+    ...Array.from({ length: 10 }, (_, i) => [i * 7 + 0.5, 0]),
+    ...Array.from({ length: 10 }, (_, i) => [i * 7 + 0.5, 76]),
+    ...Array.from({ length: 11 }, (_, i) => [0, i * 7 + 3]),
+    ...Array.from({ length: 11 }, (_, i) => [64, i * 7 + 3]),
+  ];
+  return (
+    <svg className="stamp" viewBox="0 0 64 76" aria-hidden="true">
+      <defs>
+        <mask id="pic">
+          <rect width="64" height="76" fill="#fff" />
+          {holes.map(([x, y], i) => (
+            <circle key={i} cx={x} cy={y} r="2.3" />
+          ))}
+        </mask>
+        <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#9cc6ff" />
+          <stop offset="1" stopColor="#f4f7fb" />
+        </linearGradient>
+      </defs>
+      <g mask="url(#pic)">
+        <rect width="64" height="76" fill="#e6eaf1" />
+        <rect x="6" y="6" width="52" height="64" fill="url(#ceu)" />
+        <ellipse cx="32" cy="55" rx="20" ry="2.2" fill="#141a26" opacity=".14" />
+        {PIECES.map(([w, h, x, y, rz], i) => (
+          <rect
+            key={i}
+            x={-(w * k) / 2}
+            y={-(h * k) / 2}
+            width={w * k}
+            height={h * k}
+            rx=".6"
+            fill={TOOLS[i].c}
+            stroke="#0d0f14"
+            strokeWidth=".9"
+            transform={`translate(${cx(x)} ${cy(y)}) rotate(${(-rz * 180) / Math.PI})`}
+          />
+        ))}
+        <rect x="6" y="60" width="52" height="10" fill="#141a26" />
+        <text x="32" y="68.4" textAnchor="middle" fontFamily="Teko,sans-serif" fontWeight="600" fontSize="8.4" fill="#fff" letterSpacing=".8">
+          BRASIL 2026
+        </text>
+      </g>
+    </svg>
+  );
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+function mailClean() {
+  document.querySelectorAll('#mbV,.envl').forEach((n) => n.remove());
+  S.mailFlag = false;
+}
+/** A carta dobra, entra no envelope, voa até a caixa e a bandeira abaixa. */
+async function postAnim(f: HTMLFormElement) {
+  if (RM) return;
+  const stg = f.closest('.stg') as HTMLElement;
+  const Sb = stg.getBoundingClientRect(), R = f.getBoundingClientRect();
+  const mb = document.createElement('span');
+  mb.id = 'mbV';
+  mb.className = 'vp mbv';
+  mb.dataset.vp = 's:contato';
+  mb.setAttribute('aria-hidden', 'true');
+  stg.appendChild(mb);
+  S.mailFlag = true;
+  mb.animate([{ transform: 'translateY(40px) scale(.2)' }, { transform: 'scale(1.05)', offset: 0.7 }, { transform: 'none' }], { duration: 550, easing: 'ease-out', fill: 'both' });
+  [...f.children].forEach((c) => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }));
+  await f.animate([{ transform: 'none' }, { transform: 'perspective(1100px) rotateX(58deg) scale(.72,.55)', offset: 0.5 }, { transform: 'scale(.42,.26)' }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' }).finished;
+  f.style.visibility = 'hidden';
+  const env = document.createElement('div');
+  env.className = 'envl';
+  env.setAttribute('aria-hidden', 'true');
+  env.innerHTML = '<i class="eb"></i><i class="ep"></i><i class="ef"></i><i class="efl"></i>';
+  const cx = R.left - Sb.left + R.width / 2, cy = R.top - Sb.top + R.height / 2;
+  env.style.left = cx - 150 + 'px';
+  env.style.top = cy - 90 + 'px';
+  stg.appendChild(env);
+  env.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, fill: 'both' });
+  await env.querySelector('.ep')!.animate([{ transform: 'translateY(-78px)' }, { transform: 'none' }], { duration: 450, easing: 'ease-in', fill: 'both' }).finished;
+  const fl = env.querySelector<HTMLElement>('.efl')!;
+  fl.style.zIndex = '4';
+  await fl.animate([{ transform: 'rotateX(180deg)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out', fill: 'both' }).finished;
+  await wait(150);
+  const M = mb.getBoundingClientRect(), tx = M.left + M.width * 0.5 - (Sb.left + cx), ty = M.top + M.height * 0.4 - (Sb.top + cy);
+  await env.animate(
+    [{ transform: 'none' }, { transform: `translate(${tx * 0.55}px,${ty * 0.55 - 70}px) rotate(-8deg) scale(.6)`, offset: 0.55 }, { transform: `translate(${tx}px,${ty}px) rotate(-14deg) scale(.14)`, opacity: 0.2 }],
+    { duration: 850, easing: 'ease-in', fill: 'forwards' },
+  ).finished;
+  env.remove();
+  await wait(200);
+  S.mailFlag = false;
+  await wait(550);
+}
+
+/** Contato: os canais no painel e a carta no palco. A carta vai pela API do portfólio (Resend). */
+export function Contato({ L, lang }: SecProps) {
+  icon('s:contato', 'correio');
+  const f = useRef<HTMLFormElement>(null);
+  const [st, setSt] = useState<{ k: '' | 'erro'; t: string }>({ k: '', t: '' });
+  const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [cp, setCp] = useState(L.copy);
+  const again = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setCp(L.copy);
+  }, [L]);
+  useEffect(() => mailClean, []);
+  useEffect(() => {
+    if (done) again.current?.focus({ preventScroll: true });
+  }, [done]);
+
+  const restore = () => {
+    const el = f.current;
+    mailClean();
+    if (!el) return;
+    el.style.cssText = '';
+    el.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+  };
+  const copy = () => {
+    (navigator.clipboard ? navigator.clipboard.writeText(CONTATO.email) : Promise.reject())
+      .then(() => {
+        setCp(L.copied);
+        setTimeout(() => setCp(L.copy), 1600);
+      })
+      .catch(() => setCp(L.copyFail));
+  };
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const el = f.current!;
+    if (busy) return;
+    const d = Object.fromEntries(new FormData(el)) as Record<string, string>;
+    const bad = !d.name.trim() ? L.errName : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email) ? L.errMail : d.message.trim().length < 10 ? L.errMsg : '';
+    if (bad) return setSt({ k: 'erro', t: bad });
+    setSt({ k: '', t: '' });
+    setBusy(true);
+    const send = sendContact({ name: d.name.trim(), email: d.email.trim(), message: d.message.trim() });
+    send.catch(() => undefined);
+    await postAnim(el);
+    setBusy(false);
+    try {
+      await send;
+    } catch {
+      restore();
+      setSt({ k: 'erro', t: L.fail });
+      return;
+    }
+    setDone(true);
+  };
+
+  const date = new Date().toLocaleDateString(lang === 'pt' ? 'pt-BR' : lang);
+  return (
+    <div className="sbody">
+      <div className="stg">
+        <div className="smain" id="sMain">
+          <form className="carta" ref={f} noValidate onSubmit={submit} style={done ? { display: 'none' } : undefined}>
+            <div className="cab">
+              <div>
+                <span className="lbl">{L.to}</span>
+                <b>Tiago Alves</b>
+              </div>
+              <div className="sl">
+                <Stamp />
+                <svg className="ondas" viewBox="0 0 90 40" aria-hidden="true">
+                  <path d="M0 8q7.5-6 15 0t15 0 15 0 15 0 15 0 15 0M0 20q7.5-6 15 0t15 0 15 0 15 0 15 0 15 0M0 32q7.5-6 15 0t15 0 15 0 15 0 15 0 15 0" />
+                </svg>
+                <span className="carimbo" aria-hidden="true">
+                  <b>{L.posted}</b>
+                  <i>{date}</i>
+                </span>
+              </div>
+            </div>
+            <div className="duo">
+              <label>
+                {L.name}
+                <input name="name" autoComplete="name" maxLength={80} required />
+              </label>
+              <label>
+                {L.email}
+                <input name="email" type="email" autoComplete="email" maxLength={120} required />
+              </label>
+            </div>
+            <label>
+              {L.msg}
+              <textarea name="message" rows={6} minLength={10} maxLength={2000} required />
+            </label>
+            <div className="env">
+              <button className="btn go" type="submit">
+                {L.send}
+              </button>
+              <p className="fst" role="status" data-k={st.k}>
+                {st.t}
+              </p>
+            </div>
+          </form>
+          {done && (
+            <div className="carta done" role="status">
+              <h3>{L.boxT}</h3>
+              <p>{L.sent}</p>
+              <button
+                className="btn go"
+                type="button"
+                ref={again}
+                onClick={() => {
+                  restore();
+                  f.current?.reset();
+                  setDone(false);
+                  setSt({ k: '', t: '' });
+                  setTimeout(() => f.current?.querySelector('input')?.focus(), 0);
+                }}
+              >
+                {L.again}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="sc" id="sC">
+        <p className="lead">{L.contact}</p>
+        <ul className="canais">
+          <li style={{ '--k': '#d92b25' } as CSSProperties}>
+            <span className="ic">{ICO.mail}</span>
+            <span className="lbl">E-mail</span>
+            <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>
+            <button className="btn cp" type="button" onClick={copy}>
+              {cp}
+            </button>
+          </li>
+          <li style={{ '--k': '#141a26' } as CSSProperties}>
+            <span className="ic">{ICO.github}</span>
+            <span className="lbl">GitHub</span>
+            <a href={CONTATO.github} target="_blank" rel="noopener">
+              @tialvesdev
+            </a>
+            <a className="ext" href={CONTATO.github} target="_blank" rel="noopener" aria-label="GitHub">
+              {ICO.ext}
+            </a>
+          </li>
+          <li style={{ '--k': '#0a66c2' } as CSSProperties}>
+            <span className="ic">{ICO.linkedin}</span>
+            <span className="lbl">LinkedIn</span>
+            <a href={CONTATO.linkedin} target="_blank" rel="noopener">
+              in/ti-alves
+            </a>
+            <a className="ext" href={CONTATO.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn">
+              {ICO.ext}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
+}

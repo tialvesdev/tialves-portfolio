@@ -1,0 +1,82 @@
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { TOOLS, WHERE_TO } from '../content';
+import type { SecProps } from '../SectionWindow';
+import { icon } from '../three/stage';
+
+/** Stack: o cartão de memória; cada ferramenta é um save com o próprio logo 3D. */
+export function Stack({ L, openSec }: SecProps) {
+  TOOLS.forEach((_, i) => icon('c:' + i, 'cart' + i));
+  const [ti, setTi] = useState(0);
+  const grid = useRef<HTMLDivElement>(null);
+  const set = (i: number) => setTi(Math.max(0, Math.min(TOOLS.length - 1, i)));
+  const tiRef = useRef(ti);
+  tiRef.current = ti;
+
+  useEffect(() => {
+    grid.current?.querySelector<HTMLElement>('#tv0')?.focus({ preventScroll: true });
+    const kd = (e: KeyboardEvent) => {
+      if (!grid.current?.contains(document.activeElement) && document.activeElement !== document.body) return;
+      const s = [...(grid.current?.querySelectorAll<HTMLElement>('.sv') ?? [])];
+      const c = s.filter((b) => b.offsetTop === s[0]?.offsetTop).length || 1;
+      const m = ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: c, ArrowUp: -c } as Record<string, number>)[e.key];
+      if (!m) return;
+      e.preventDefault();
+      const n = Math.max(0, Math.min(TOOLS.length - 1, tiRef.current + m));
+      setTi(n);
+      grid.current?.querySelector<HTMLElement>('#tv' + n)?.focus({ preventScroll: true });
+    };
+    addEventListener('keydown', kd);
+    return () => removeEventListener('keydown', kd);
+  }, []);
+
+  const t = TOOLS[ti];
+  return (
+    <div className="sbody">
+      <div className="stg">
+        <div className="smain" id="sMain">
+          <div className="saves" id="sGrid" ref={grid} role="listbox" aria-label={L.s.stack[0]}>
+            {TOOLS.map((x, i) => (
+              <button key={x.n} type="button" className="sv" role="option" id={'tv' + i} aria-selected={i === ti} style={{ animationDelay: `${i * 35}ms` }} onClick={() => set(i)}>
+                <span className="vp" data-vp={'c:' + i} aria-hidden="true" />
+                <b>{x.n}</b>
+                <span className="mt">{L.cats[x.cat]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="sc" id="sC">
+        <div aria-live="polite">
+          <span className="lbl">
+            {L.save} {String(ti + 1).padStart(2, '0')} {L.of} {TOOLS.length}
+          </span>
+          <h3 className="big">{t.n}</h3>
+          <p className="tcat" style={{ '--c': t.c } as CSSProperties}>
+            {L.cats[t.cat]}
+          </p>
+          <h4 className="sub">{L.used}</h4>
+          <ul className="onde">
+            {t.where.map((p) => {
+              const label = p === 'PORT' ? L.port : p, to = WHERE_TO[p];
+              return (
+                <li key={p}>
+                  {to ? (
+                    <button type="button" aria-label={`${L.goTo} ${label}`} onClick={() => openSec(to.sec, to)}>
+                      <span>{label}</span>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
+                    </button>
+                  ) : (
+                    label
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}

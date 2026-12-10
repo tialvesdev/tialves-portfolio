@@ -1,0 +1,124 @@
+import { useEffect, useRef } from 'react';
+import type { CSSProperties } from 'react';
+import type { SecProps } from '../SectionWindow';
+import { icon } from '../three/stage';
+
+/* linha do tempo: de 2020 até meados de 2026, em anos com fração de mês */
+const Y0 = 2020, Y1 = 2026.5, SPAN = Y1 - Y0;
+const ROWS = [
+  { id: 'exp-pwc', n: 'PwC Brasil', a: 2023, b: 2026 + 4 / 12, k: 'work', y: 'pwcY' },
+  { id: 'exp-eluti', n: 'ELUTI', a: 2020 + 5 / 12, b: 2022 + 3 / 12, k: 'work', y: 'elY' },
+  { id: 'exp-sptech', n: 'SPTech', a: 2023, b: 2026, k: 'edu', y: 'spY' },
+  { id: 'exp-etec', n: 'ETEC', a: 2021, b: 2023, k: 'edu', y: 'etY' },
+] as const;
+const COL = { work: 'var(--act)', edu: 'var(--sel)' };
+const pct = (y: number) => `${((y - Y0) / SPAN) * 100}%`;
+
+/** Experiência: o papel impresso à esquerda; à direita, a impressora menor e a linha do tempo que leva a cada entrada. */
+export function Experiencia({ L, jump }: SecProps) {
+  icon('s:experiencia', 'impressora');
+  const sc = useRef<HTMLDivElement>(null);
+  const e = L.exp;
+  const years = Array.from({ length: Math.floor(SPAN) + 1 }, (_, i) => Y0 + i);
+
+  const go = (id: string) => {
+    const el = sc.current?.querySelector<HTMLElement>('#' + id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.classList.remove('hl');
+    void el.offsetWidth;
+    el.classList.add('hl');
+  };
+  useEffect(() => {
+    if (!jump?.anchor) return;
+    const t = window.setTimeout(() => go(jump.anchor!), 650);
+    return () => clearTimeout(t);
+  }, [jump]);
+
+  return (
+    <div className="sbody">
+      <div className="stg">
+        <span className="vp" id="sVp" data-vp="s:experiencia" aria-hidden="true" />
+        <div className="smain" id="sMain">
+          <div className="lt">
+            <div className="lhd">
+              <p className="ph">{e.line}</p>
+              <div className="lg">
+                <span style={{ '--c': COL.work } as CSSProperties}>
+                  <i />
+                  {e.work}
+                </span>
+                <span style={{ '--c': COL.edu } as CSSProperties}>
+                  <i />
+                  {e.edu}
+                </span>
+              </div>
+            </div>
+            {ROWS.map((r, i) => (
+              <div className="lt-row" key={r.id}>
+                <b>{r.n}</b>
+                <div className="lt-tr">
+                  <button
+                    type="button"
+                    className="lt-bar"
+                    aria-label={`${r.n}, ${e[r.y]}`}
+                    style={{ '--a': pct(r.a), '--w': `${((r.b - r.a) / SPAN) * 100}%`, '--c': COL[r.k], '--d': `${300 + i * 120}ms` } as CSSProperties}
+                    onClick={() => go(r.id)}
+                  />
+                </div>
+              </div>
+            ))}
+            <div className="lt-ax" aria-hidden="true">
+              {years.map((y) => (
+                <span key={y} style={{ '--a': pct(y) } as CSSProperties}>
+                  {y}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="sc" id="sC" ref={sc}>
+        <div className="paper">
+          <p className="ph">{e.work}</p>
+          <section className="pe" id="exp-pwc">
+            <span className="yr">{e.pwcY}</span>
+            <b>PwC Brasil</b>
+            <span className="rl">{e.pwcR}</span>
+            <ul>
+              {e.pwc.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+            <p className="gag">{e.gag}</p>
+          </section>
+          <section className="pe" id="exp-eluti">
+            <span className="yr">{e.elY}</span>
+            <b>ELUTI</b>
+            <span className="rl">{e.elR}</span>
+            <ul>
+              {e.el.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </section>
+          <p className="ph">{e.edu}</p>
+          <section className="pe" id="exp-sptech">
+            <span className="yr">{e.spY}</span>
+            <b>SPTech</b>
+            <span className="rl">{e.spR}</span>
+          </section>
+          <section className="pe" id="exp-etec">
+            <span className="yr">{e.etY}</span>
+            <b>ETEC</b>
+            <span className="rl">{e.etR}</span>
+          </section>
+          <p className="ph">{e.langs}</p>
+          <section className="pe">
+            <span className="rl">{e.lg}</span>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
