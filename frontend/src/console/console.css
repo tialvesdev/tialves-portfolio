@@ -565,3 +565,18 @@ html[data-tab] .tabs:has(:focus-visible){width:auto;height:auto;overflow:visible
 }
 html[data-crt=off] .crt{display:none}
 .tg{transition:opacity .4s}.tg.hid{opacity:0;visibility:hidden}
+/* Stack no celular: grade de logos e folha que sobe de baixo */
+.sclose{display:none}
+@media(max-width:860px){
+#sec[data-k=stack] #sGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#sec[data-k=stack] #sGrid .sv .mt{display:none}
+#sec[data-k=stack] #sGrid .sv b{font-size:20px}
+#sec[data-k=stack] #sC{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:8;max-height:62svh;overflow-y:auto;margin:0;padding:30px 22px calc(24px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--pane);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border-top:1px solid var(--edge);transform:translateY(105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
+#sec[data-k=stack] #sC.open{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#sec[data-k=stack] #sC::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--soft);opacity:.5}
+#sec[data-k=stack] .sclose{all:unset;cursor:pointer;position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink)}
+#sec[data-k=stack] .sclose svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#sec[data-k=stack] .sclose:focus-visible{outline:2px solid var(--sel)}
+#sec[data-k=stack] .win{padding-bottom:0}
+}
+@media(max-width:860px){#sec[data-k=stack] .win:has(#sC.open) #sGrid{padding-bottom:62svh}}

@@ -9,6 +9,8 @@ import { play } from '../sound';
 export function Stack({ L, openSec }: SecProps) {
   TOOLS.forEach((_, i) => icon('c:' + i, 'cart' + i));
   const [ti, setTi] = useState(0);
+  /* no celular o detalhe abre numa folha que sobe de baixo */
+  const [folha, setFolha] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
   const set = (i: number) => {
     const n = Math.max(0, Math.min(TOOLS.length - 1, i));
@@ -35,6 +37,19 @@ export function Stack({ L, openSec }: SecProps) {
     return () => removeEventListener('keydown', kd);
   }, []);
 
+  useEffect(() => {
+    if (!folha) return;
+    /* Esc fecha a folha antes de fechar a seção */
+    const kd = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      setFolha(false);
+    };
+    addEventListener('keydown', kd, true);
+    return () => removeEventListener('keydown', kd, true);
+  }, [folha]);
+
   const t = TOOLS[ti];
   return (
     <div className="sbody">
@@ -44,7 +59,7 @@ export function Stack({ L, openSec }: SecProps) {
             {TOOLS.map((x, i) => (
               <button key={x.n} type="button" className="sv" role="option" id={'tv' + i} aria-selected={i === ti} style={{ animationDelay: `${i * 35}ms` }} onClick={() => {
                 set(i);
-                if (matchMedia('(max-width:860px)').matches) requestAnimationFrame(() => document.querySelector('#sC')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+                if (matchMedia('(max-width:860px)').matches) setFolha(true);
               }}>
                 <span className="vp" data-vp={'c:' + i} aria-hidden="true" />
                 <b>{x.n}</b>
@@ -54,7 +69,12 @@ export function Stack({ L, openSec }: SecProps) {
           </div>
         </div>
       </div>
-      <div className="sc" id="sC">
+      <div className={folha ? 'sc open' : 'sc'} id="sC">
+        <button type="button" className="sclose" aria-label={L.close} onClick={() => setFolha(false)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
         <div aria-live="polite">
           <span className="lbl">
             {L.save} {String(ti + 1).padStart(2, '0')} {L.of} {TOOLS.length}

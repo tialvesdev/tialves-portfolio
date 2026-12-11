@@ -217,8 +217,9 @@ function stepBg(t: number, dt: number) {
   G.cam.aspect = asp;
   G.cam.updateProjectionMatrix();
   const narrow = asp < 1, far = Math.max(1, 1.25 / asp), bootD = Math.max(6.2, 1.6 / (0.306 * asp));
-  G.cam.position.copy(V(0, 0.35, bootD)).lerp(V(0, 2.1, narrow ? 16 : 10 * far), mi);
-  tmp.copy(V(0, 0.35, 0)).lerp(V(0, narrow ? -1.3 : -0.95, 0), mi);
+  /* no celular a câmera sobe: a mesma roda vira uma elipse alta e ocupa a tela em pé */
+  G.cam.position.copy(V(0, 0.35, bootD)).lerp(narrow ? V(0, 7.2, 13.5) : V(0, 2.1, 10 * far), mi);
+  tmp.copy(V(0, 0.35, 0)).lerp(V(0, narrow ? -1.9 : -0.95, 0), mi);
   G.cam.lookAt(tmp);
   /* cacos da logo: mergulham de trás da câmera e um brilho corre da esquerda para a direita */
   const xs = Math.min(1, asp * 1.1);
@@ -258,10 +259,10 @@ function stepBg(t: number, dt: number) {
   ring.forEach((o, i) => {
     const th = i * stepA + ringA, front = (Math.cos(th) + 1) / 2, isSel = i === S.sel, isHov = i === hov, inn = ease(cl(mi * 1.7 - i * 0.12));
     o.root.visible = inn > 0 && S.scr === 'menu';
-    const base = (0.45 + 0.55 * Math.pow(front, 3)) * inn * (narrow ? 0.8 : 0.68);
+    const base = (0.45 + 0.55 * Math.pow(front, 3)) * inn * (narrow ? 0.95 : 0.68);
     const sc = base * (isHov ? 1.12 : 1), lift = isHov ? 0.3 : isSel ? 0.12 : 0;
-    o.bx = Math.sin(th) * R0 * (narrow ? 0.8 : 1);
-    o.bz = Math.cos(th) * R0 - 0.4;
+    o.bx = Math.sin(th) * R0 * (narrow ? 0.62 : 1);
+    o.bz = Math.cos(th) * R0 * (narrow ? 1.55 : 1) - 0.4;
     o.bsc = base;
     o.root.position.set(o.bx, (RM ? 0 : Math.sin(t / 700 + i * 1.3) * 0.1) + lift, o.bz);
     o.root.scale.setScalar(sc);
@@ -340,11 +341,13 @@ function stepTop(t: number, dt: number) {
   const k = T.W / innerWidth, since = t - S.openT;
   /* em tela estreita a seção rola abaixo da faixa do topo: os modelos param ali */
   const roof = document.querySelector('#sec .win')?.getBoundingClientRect().top ?? 0;
+  /* e param no topo da folha da Stack, quando ela está aberta no celular */
+  const chao = document.querySelector('#sC.open')?.getBoundingClientRect().top ?? innerHeight;
   document.querySelectorAll<HTMLElement>('#sec [data-vp]').forEach((el, idx) => {
     const o = ICON[el.dataset.vp!];
     if (!o) return;
     const r = el.getBoundingClientRect();
-    const L = Math.max(r.left, 0), Rr = Math.min(r.right, innerWidth), Tt = Math.max(r.top, roof), Bb = Math.min(r.bottom, innerHeight);
+    const L = Math.max(r.left, 0), Rr = Math.min(r.right, innerWidth), Tt = Math.max(r.top, roof), Bb = Math.min(r.bottom, innerHeight, chao);
     if (Rr - L < 2 || Bb - Tt < 2) return;
     for (const q in ICON) ICON[q].root.visible = ICON[q] === o;
     const big = el.id === 'sVp', on = big || !!el.closest('[aria-selected=true]');
