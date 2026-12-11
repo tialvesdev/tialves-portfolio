@@ -198,13 +198,15 @@ let lockBp = 0;
 function lockup(dist: number) {
   const k = ease(cl((lockBp - 2950) / 650));
   const ppu = innerHeight / (2 * dist * TAN), logoPx = LOGO_W * PAR * ppu, gap = Math.max(20, 0.3 * ppu * PAR);
-  const tw = bootTxt.offsetWidth, total = logoPx + gap + tw, f = Math.min(1, (innerWidth * 0.8) / total);
+  const tw = bootTxt.offsetWidth, total = logoPx + gap + tw, f = Math.min(1, (innerWidth * 0.74) / total);
   const start = (innerWidth - total * f) / 2, lx = (start + (logoPx * f) / 2 - innerWidth / 2) / ppu;
-  tmp.set(lx, 0.62, 0).project(G.cam);
+  /* o par desce para o meio da tela enquanto a logo desliza */
+  const ly = 0.62 + (0.35 - 0.62) * k;
+  tmp.set(lx, ly, 0).project(G.cam);
   bootTxt.style.left = `${start + (logoPx + gap) * f}px`;
   bootTxt.style.top = `${((1 - tmp.y) / 2) * innerHeight}px`;
   bootTxt.style.setProperty('--f', String(f));
-  return { x: lx * k, s: SOLO + (PAR * f - SOLO) * k };
+  return { x: lx * k, y: ly, s: SOLO + (PAR * f - SOLO) * k };
 }
 
 function stepBg(t: number, dt: number) {
@@ -246,7 +248,7 @@ function stepBg(t: number, dt: number) {
   edgeMat.color.setHex(bp < BOOM || document.documentElement.dataset.modo === 'noite' ? 0xeaf1ff : 0x141a26);
   /* depois do clarão a logo desliza para a esquerda e o nome entra ao lado */
   const lk = lockup(bootD);
-  emb.root.position.copy(V(lk.x, 0.62, 0)).lerp(V(0, narrow ? 2.2 : 3.5, -6), mi);
+  emb.root.position.copy(V(lk.x, lk.y, 0)).lerp(V(0, narrow ? 2.2 : 3.5, -6), mi);
   emb.root.scale.setScalar(Math.max(0.001, (1 - mi) * pulse * lk.s));
   emb.root.visible = mi < 1;
   emb.spin.rotation.set(bp > BOOM ? Math.sin(embRy * 0.7) * 0.1 : 0, bp > BOOM ? Math.sin(embRy) * 0.45 : 0, 0);
