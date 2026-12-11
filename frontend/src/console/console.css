@@ -246,7 +246,6 @@ html[data-modo=noite] .form{--bar:#1d2a24}
 /* contato: a carta */
 .carta{display:grid;gap:14px}
 .cab{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--edge)}.cab b{font:600 34px/.9 Teko,sans-serif}
-.selo{width:44px;height:52px;fill:none;stroke:var(--act);stroke-width:1.6;stroke-dasharray:3 2.5}.selo path,.selo circle{stroke-dasharray:none;fill:var(--act);opacity:.85;stroke:none}
 .carta label{display:grid;gap:4px;font:600 11px/1 Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
 .carta input,.carta textarea{all:unset;box-sizing:border-box;width:100%;font:400 16px/1.5 Jost,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);padding:6px 0;border-bottom:1px solid var(--edge);background:repeating-linear-gradient(transparent 0 23px,transparent 23px 24px)}
 .carta textarea{background:repeating-linear-gradient(transparent 0 31px,var(--edge) 31px 32px);border:0;line-height:32px;padding:0;min-height:128px;resize:none}
@@ -309,7 +308,15 @@ html[data-modo=noite] #sMain .carta{background:#252c3a}
 #sMain .carta::before{content:"";display:block;height:10px;margin:0 -44px 26px;background:repeating-linear-gradient(-45deg,#d92b25 0 14px,transparent 14px 22px,#2f78d8 22px 36px,transparent 36px 44px)}
 #sMain .carta .cab{grid-template-columns:1fr auto;align-items:start;border-bottom:1px solid var(--edge);padding-bottom:16px}
 .sl{position:relative;width:160px;height:106px}
-.stamp{position:absolute;right:0;top:0;width:86px;height:102px}
+.stamp{position:absolute;right:0;top:0;width:86px;height:102px;opacity:0}
+/* o selo é colado e a carta é assinada só na hora do envio */
+.carta.colada .stamp{animation:cola-selo .45s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes cola-selo{from{opacity:0;transform:translate(26px,-34px) rotate(16deg) scale(1.7)}to{opacity:1;transform:rotate(3deg) scale(1)}}
+.assina{margin-left:auto;min-width:200px;padding:0 6px 2px;border-bottom:1px solid var(--edge);font:400 38px/1.15 'Mr Dafoe',cursive;color:#2456b8;text-align:center;white-space:nowrap;visibility:hidden}
+html[data-modo=noite] .assina{color:#9cc2ff}
+.carta.assinada .assina{visibility:visible;animation:assina 1.2s cubic-bezier(.4,.1,.5,1) both}
+@keyframes assina{from{clip-path:inset(-30% 100% -30% 0)}to{clip-path:inset(-30% -4% -30% 0)}}
+@media (prefers-reduced-motion:reduce){.carta.colada .stamp,.carta.assinada .assina{animation:none}.carta.colada .stamp{opacity:1}}
 .ondas{position:absolute;left:0;top:34px;width:90px;height:40px;fill:none;stroke:var(--soft);stroke-width:1.4;opacity:0;transition:opacity .4s .2s}
 .carimbo{position:absolute;left:14px;top:16px;right:auto;width:72px;height:72px;border-radius:50%;border:2px solid var(--act);display:grid;place-content:center;text-align:center;gap:2px;padding:0;color:var(--act);background:none;opacity:0;transform:rotate(-14deg) scale(1.6)}
 .carimbo b{font:600 11px/1 Jost,sans-serif;letter-spacing:.18em}.carimbo i{font:500 10px/1 Jost,sans-serif;font-style:normal;letter-spacing:.06em}
@@ -355,7 +362,6 @@ html[data-modo=noite] #sec[data-k=experiencia] .sc{scrollbar-color:var(--sel) rg
 .envl .ep{left:24px;right:24px;top:12px;height:118px;background:#fffefb;border:1px solid #d6cdbb;border-radius:2px;z-index:2}
 .envl .ef{inset:0;z-index:3;border-radius:4px;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);background:repeating-linear-gradient(135deg,#d92b25 0 10px,#f2e8d3 10px 20px,#2f78d8 20px 30px,#f2e8d3 30px 40px) left bottom/100% 9px no-repeat,#f2e8d3}
 .envl .efl{left:0;right:0;top:0;height:106px;z-index:0;background:#d9c7a3;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transform:rotateX(180deg)}
-#sMain .carta.done{display:block;text-align:left}.done h3{font:600 52px/1 Teko,sans-serif;margin:0 0 10px;color:#141a26}.done p{margin:0 0 22px;color:#3a4252}
 @media(max-width:860px){.bio h3{font-size:64px}.mbv{width:34%}}
 #sec .sbody .vp.mbv,#sec.wide .sbody .vp.mbv{position:absolute;right:2%;bottom:1%;width:min(230px,24%);height:auto;aspect-ratio:1;flex:none}#sec .sbody .sc .vp.ctl{width:100%;height:180px}
 /* rodada 30: Sobre com foto, Projetos sem rolagem, linha do tempo na Experiência, Onde usei com destino */

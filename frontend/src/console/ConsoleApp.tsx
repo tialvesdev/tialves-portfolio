@@ -101,7 +101,8 @@ export default function ConsoleApp() {
         const qa = Q.get('abrir') as SecId;
         if (ORDER.includes(qa)) openSec(qa);
       }),
-      on('open', (i) => openSec(ORDER[i])),
+      /* um objeto do lado primeiro vem para a frente; só o da frente abre */
+      on('open', (i) => (i === S.sel ? openSec(ORDER[i]) : goTo(i))),
       on('step', (d) => goTo(S.sel + d)),
     ];
     wakeApi();

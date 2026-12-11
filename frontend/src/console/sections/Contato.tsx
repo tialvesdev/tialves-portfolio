@@ -93,8 +93,22 @@ function mailClean() {
   S.mailFlag = false;
 }
 /** A carta dobra, entra no envelope, voa até a caixa e a bandeira abaixa. */
-async function postAnim(f: HTMLFormElement) {
-  if (RM) return;
+async function postAnim(f: HTMLFormElement, name: string) {
+  const sig = f.querySelector<HTMLElement>('.assina')!;
+  sig.textContent = name;
+  f.classList.add('colada');
+  if (RM) {
+    f.classList.add('sent', 'assinada');
+    await wait(1200);
+    return;
+  }
+  play('click');
+  await wait(450);
+  f.classList.add('sent');
+  play('click');
+  await wait(450);
+  f.classList.add('assinada');
+  await wait(1500);
   const stg = f.closest('.stg') as HTMLElement;
   const Sb = stg.getBoundingClientRect(), R = f.getBoundingClientRect();
   const mb = document.createElement('span');
@@ -134,28 +148,31 @@ async function postAnim(f: HTMLFormElement) {
 }
 
 /** Contato: os canais no painel e a carta no palco. A carta vai pela API do portfólio (Resend). */
-export function Contato({ L, lang }: SecProps) {
+export function Contato({ L, lang, back }: SecProps) {
   icon('s:contato', 'correio');
   const f = useRef<HTMLFormElement>(null);
   const [st, setSt] = useState<{ k: '' | 'erro'; t: string }>({ k: '', t: '' });
-  const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [cp, setCp] = useState(L.copy);
-  const again = useRef<HTMLButtonElement>(null);
+  const alive = useRef(true);
 
   useEffect(() => {
     setCp(L.copy);
   }, [L]);
-  useEffect(() => mailClean, []);
   useEffect(() => {
-    if (done) again.current?.focus({ preventScroll: true });
-  }, [done]);
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      mailClean();
+    };
+  }, []);
 
   const restore = () => {
     const el = f.current;
     mailClean();
     if (!el) return;
     el.style.cssText = '';
+    el.classList.remove('colada', 'sent', 'assinada');
     el.getAnimations({ subtree: true }).forEach((a) => a.cancel());
   };
   const copy = () => {
@@ -181,18 +198,21 @@ export function Contato({ L, lang }: SecProps) {
     setBusy(true);
     const send = sendContact({ name: d.name.trim(), email: d.email.trim(), message: d.message.trim() });
     send.catch(() => undefined);
-    await postAnim(el);
-    setBusy(false);
+    await postAnim(el, d.name.trim());
     try {
       await send;
     } catch {
+      if (!alive.current) return;
+      setBusy(false);
       restore();
       play('error');
       setSt({ k: 'erro', t: L.fail });
       return;
     }
+    /* quem saiu da seção no meio do envio não é puxado de volta */
+    if (!alive.current) return;
     play('sent');
-    setDone(true);
+    setTimeout(() => alive.current && back(), 450);
   };
 
   const date = new Date().toLocaleDateString(lang === 'pt' ? 'pt-BR' : lang);
@@ -200,7 +220,7 @@ export function Contato({ L, lang }: SecProps) {
     <div className="sbody">
       <div className="stg">
         <div className="smain" id="sMain">
-          <form className="carta" ref={f} noValidate onSubmit={submit} style={done ? { display: 'none' } : undefined}>
+          <form className="carta" ref={f} noValidate onSubmit={submit}>
             <div className="cab">
               <div>
                 <span className="lbl">{L.to}</span>
@@ -238,28 +258,9 @@ export function Contato({ L, lang }: SecProps) {
               <p className="fst" role="status" data-k={st.k}>
                 {st.t}
               </p>
+              <span className="assina" aria-hidden="true" />
             </div>
           </form>
-          {done && (
-            <div className="carta done" role="status">
-              <h3>{L.boxT}</h3>
-              <p>{L.sent}</p>
-              <button
-                className="btn go"
-                type="button"
-                ref={again}
-                onClick={() => {
-                  restore();
-                  f.current?.reset();
-                  setDone(false);
-                  setSt({ k: '', t: '' });
-                  setTimeout(() => f.current?.querySelector('input')?.focus(), 0);
-                }}
-              >
-                {L.again}
-              </button>
-            </div>
-          )}
         </div>
       </div>
       <div className="sc" id="sC">

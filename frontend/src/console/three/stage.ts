@@ -216,6 +216,7 @@ function stepBg(t: number, dt: number) {
       else o.ry += dt * 0.16;
     }
     o.spin.rotation.y = o.ry;
+    o.ud.theme?.(document.documentElement.dataset.modo === 'noite');
     if (o.ud.tick && !RM) o.ud.tick(t);
     if (o.ud.up !== undefined) o.ud.up = isSel || isHov;
     if (MODEL[ORDER[i]] === 'portatil') o.ud.lid.rotation.x += ((isSel || isHov ? -1.85 : -0.1) - o.ud.lid.rotation.x) * 0.15;
@@ -294,6 +295,7 @@ function stepTop(t: number, dt: number) {
     o.root.position.y = on && !big && !RM ? Math.sin(t / 260) * 0.08 : 0;
     if (o.ud.up !== undefined && S.cur === 'contato') o.ud.up = S.mailFlag;
     if (el.id === 'mbV') o.spin.rotation.set(0, -0.6, 0);
+    o.ud.theme?.(document.documentElement.dataset.modo === 'noite');
     if (o.ud.tick && !RM) o.ud.tick(t);
     if (big && S.cur === 'experiencia') o.ud.feed = cl((since - 500) / 2200);
     wireAll(o.mats, since < (big ? 450 : 350 + idx * 110));

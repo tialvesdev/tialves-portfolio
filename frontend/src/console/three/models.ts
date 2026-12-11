@@ -473,9 +473,9 @@ export const BUILD: Record<string, Build> = {
     ud.still = 1;
     ud.ry0 = 0;
     ud.cam = [0, 0.22, 4.4];
-    const bd = xt(rrect(2, 0.9, 0.3), 0.22, 0.08, 0xe6e9ef, M);
+    const bd = xt(rrect(2, 0.9, 0.3), 0.22, 0.08, 0x2c2f37, M);
     mesh(g, bd[0], bd[1]);
-    const fc = mesh(g, new THREE.ShapeGeometry(rrect(1.8, 0.7, 0.22), 12), M(0xd3d8e1), [0, 0, 0.192]);
+    const fc = mesh(g, new THREE.ShapeGeometry(rrect(1.8, 0.7, 0.22), 12), M(0x3b404c), [0, 0, 0.192]);
     fc.userData.noLine = 1;
     const pad = new THREE.Group();
     pad.position.set(-0.58, 0, 0.2);
@@ -484,13 +484,29 @@ export const BUILD: Record<string, Build> = {
     const P = shp([[-a, b], [a, b], [a, a], [b, a], [b, -a], [a, -a], [a, -b], [-a, -b], [-a, -a], [-b, -a], [-b, a], [-a, a]]);
     const pg = new THREE.ExtrudeGeometry(P, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 });
     pg.center();
-    mesh(pad, pg, M(0x2c2f37)).userData.noLine = 1;
+    const cross = M(0xe6e9ef);
+    mesh(pad, pg, cross).userData.noLine = 1;
+    const slots: THREE.MeshToonMaterial[] = [];
     [-0.12, 0.12].forEach((x) => {
-      const p = xt(rrect(0.17, 0.06, 0.03), 0.03, 0.012, 0x454a55, M);
+      const p = xt(rrect(0.17, 0.06, 0.03), 0.03, 0.012, 0xaab2c0, M);
+      slots.push(p[1]);
       mesh(g, p[0], p[1], [x, -0.03, 0.21]).userData.noLine = 1;
     });
     const btn = ([[0.42, -0.09, 0x2f78d8], [0.7, 0.09, 0xd92b25]] as const).map(([x, y, col]) => mesh(g, C(0.12, 0.12, 0.1, 24), M(col), [x, y, 0.22], [Math.PI / 2, 0, 0]));
     btn.forEach((b2) => (b2.userData.noLine = 1));
+    /* o controle inverte com o tema: preto no claro, branco no noturno */
+    ud.theme = (night: boolean) => {
+      if (ud.night === night) return;
+      ud.night = night;
+      const set = (m: THREE.MeshToonMaterial, dark: number, white: number) => {
+        m.userData.base.setHex(night ? white : dark);
+        m.color.copy(m.userData.base).multiplyScalar(m.wireframe ? 0.45 : 1);
+      };
+      set(bd[1], 0x2c2f37, 0xe6e9ef);
+      set(fc.material as THREE.MeshToonMaterial, 0x3b404c, 0xd3d8e1);
+      set(cross, 0xe6e9ef, 0x2c2f37);
+      slots.forEach((m) => set(m, 0xaab2c0, 0x454a55));
+    };
     ud.inp = { l: 0, r: 0, j: 0 };
     ud.tick = () => {
       const i = ud.inp;
@@ -514,12 +530,12 @@ export const BUILD: Record<string, Build> = {
       return o;
     };
     const flat = (o: THREE.Mesh) => ((o.userData.noLine = 1), o);
-    flat(mesh(g, ring(R, H, D, 0.055), M(0xf2b400)));
+    flat(mesh(g, ring(R, H, D, 0.055), M(0x727a89)));
     /* o contorno é um casco próprio: o automático não desenharia a borda do furo */
     const ink = M(0x0d0f14);
     ink.side = THREE.BackSide;
     flat(mesh(g, ring(R + t, H - t, D + 2 * t, 0.055), ink));
-    const lit = M(SUN), shine = M(0xffe680), label = M(RED), core = M(0xeef1f6);
+    const lit = M(0x8b93a3), shine = M(0xc3cbd9), label = M(RED), core = M(0xeef1f6);
     const arc = (ro: number, ri: number, a0: number, a1: number) =>
       new THREE.ShapeGeometry(new THREE.Shape().absarc(0, 0, ro, a0, a1, false).absarc(0, 0, ri, a1, a0, true), 32);
     [0, Math.PI].forEach((turn) => {

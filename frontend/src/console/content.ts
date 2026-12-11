@@ -16,7 +16,7 @@ const pt = {
   save: 'Save', of: 'de', used: 'Onde usei', port: 'este portfólio', goTo: 'Ir para',
   to: 'Para', name: 'Seu nome', email: 'Seu e-mail', msg: 'Mensagem', send: 'Pôr na caixa', posted: 'Postada',
   errName: 'Escreva seu nome.', errMail: 'Confira o seu e-mail.', errMsg: 'A mensagem precisa ter pelo menos 10 letras.',
-  sent: 'Eu respondo no seu e-mail.', fail: 'Não consegui enviar agora. Use o e-mail ao lado.', copy: 'Copiar', copied: 'Copiado', copyFail: 'Selecione o e-mail',
+  fail: 'Não consegui enviar agora. Use o e-mail ao lado.', copy: 'Copiar', copied: 'Copiado', copyFail: 'Selecione o e-mail',
   cats: { front: 'Front-end', back: 'Back-end', data: 'Dados', ship: 'Entrega e qualidade', design: 'Design e 3D' },
   s: {
     sobre: ['Sobre', 'Quem eu sou e de onde veio este console.'],
@@ -48,7 +48,6 @@ const pt = {
   contact: 'Para falar de vaga ou de projeto, escreva a carta ou me chame direto.',
   stage: 'Pule os espinhos com ▲ ou espaço. Embaixo das estalactites, fique no chão. Clicar no jogo ou no controle também pula.',
   stageL: 'Jogo: o Tiago pula os triângulos', runGo: 'Aperte ▲ para começar', runOver: 'Bateu! ▲ recomeça', runSc: 'Pontos', runBest: 'Recorde',
-  boxT: 'Carta na caixa', again: 'Escrever outra',
 };
 export type Tx = typeof pt;
 
@@ -60,7 +59,7 @@ const en: Tx = {
   save: 'Save', of: 'of', used: 'Where I used it', port: 'this portfolio', goTo: 'Go to',
   to: 'To', name: 'Your name', email: 'Your email', msg: 'Message', send: 'Drop it in the box', posted: 'Posted',
   errName: 'Write your name.', errMail: 'Check your email.', errMsg: 'The message needs at least 10 characters.',
-  sent: 'I will reply to your email.', fail: 'Could not send it right now. Use the email on the side.', copy: 'Copy', copied: 'Copied', copyFail: 'Select the email',
+  fail: 'Could not send it right now. Use the email on the side.', copy: 'Copy', copied: 'Copied', copyFail: 'Select the email',
   cats: { front: 'Front-end', back: 'Back-end', data: 'Data', ship: 'Delivery and quality', design: 'Design and 3D' },
   s: {
     sobre: ['About', 'Who I am and where this console came from.'],
@@ -92,7 +91,6 @@ const en: Tx = {
   contact: 'To talk about a job or a project, write the letter or reach me directly.',
   stage: 'Jump the spikes with ▲ or space. Under the stalactites, stay on the ground. Clicking the game or the controller also jumps.',
   stageL: 'Game: Tiago jumps over triangles', runGo: 'Press ▲ to start', runOver: 'Hit! ▲ restarts', runSc: 'Score', runBest: 'Best',
-  boxT: 'Letter in the box', again: 'Write another',
 };
 
 const de: Tx = {
@@ -103,7 +101,7 @@ const de: Tx = {
   save: 'Spielstand', of: 'von', used: 'Wo ich es genutzt habe', port: 'dieses Portfolio', goTo: 'Gehe zu',
   to: 'An', name: 'Dein Name', email: 'Deine E-Mail', msg: 'Nachricht', send: 'Einwerfen', posted: 'Versandt',
   errName: 'Schreib deinen Namen.', errMail: 'Prüf deine E-Mail.', errMsg: 'Die Nachricht braucht mindestens 10 Zeichen.',
-  sent: 'Ich antworte per E-Mail.', fail: 'Senden hat gerade nicht geklappt. Nutz die E-Mail daneben.', copy: 'Kopieren', copied: 'Kopiert', copyFail: 'E-Mail markieren',
+  fail: 'Senden hat gerade nicht geklappt. Nutz die E-Mail daneben.', copy: 'Kopieren', copied: 'Kopiert', copyFail: 'E-Mail markieren',
   cats: { front: 'Front-end', back: 'Back-end', data: 'Daten', ship: 'Auslieferung und Qualität', design: 'Design und 3D' },
   s: {
     sobre: ['Über mich', 'Wer ich bin und woher diese Konsole kommt.'],
@@ -135,7 +133,6 @@ const de: Tx = {
   contact: 'Für einen Job oder ein Projekt schreib den Brief oder melde dich direkt.',
   stage: 'Spring über die Stacheln mit ▲ oder Leertaste. Unter den Stalaktiten bleib am Boden. Ein Klick aufs Spiel oder den Controller springt auch.',
   stageL: 'Spiel: Tiago springt über Dreiecke', runGo: 'Drück ▲ zum Starten', runOver: 'Getroffen! ▲ startet neu', runSc: 'Punkte', runBest: 'Rekord',
-  boxT: 'Brief im Kasten', again: 'Noch einen schreiben',
 };
 
 export const TX: Record<Lang, Tx> = { pt, en, de };

@@ -19,7 +19,6 @@ export function Stack({ L, openSec }: SecProps) {
   tiRef.current = ti;
 
   useEffect(() => {
-    grid.current?.querySelector<HTMLElement>('#tv0')?.focus({ preventScroll: true });
     const kd = (e: KeyboardEvent) => {
       if (!grid.current?.contains(document.activeElement) && document.activeElement !== document.body) return;
       const s = [...(grid.current?.querySelectorAll<HTMLElement>('.sv') ?? [])];
