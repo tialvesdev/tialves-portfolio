@@ -235,7 +235,7 @@ export type Cat = keyof Tx['cats'];
 /** Uma cor por área, usada no quadradinho da Stack. */
 export const CATC: Record<Cat, string> = { front: '#3a7fd6', back: '#3c9a4c', data: '#a259ff', ship: '#f08a24', design: '#e0457b' };
 export type Tool = { n: string; c: string; where: string[]; cat: Cat };
-/* As 8 primeiras montam o emblema do boot. PORT vira "este portfólio" no idioma da vez. */
+/* As 8 primeiras dão nome e cor à carga do boot e aos estilhaços do menu. PORT vira "este portfólio" no idioma da vez. */
 const T = (n: string, c: string, where: string[], cat: Cat): Tool => ({ n, c, where, cat });
 export const TOOLS: Tool[] = [
   T('React', '#5ec8e8', ['PwC Brasil', 'Thurisan', 'Hollow Page', 'Pharloom'], 'front'),

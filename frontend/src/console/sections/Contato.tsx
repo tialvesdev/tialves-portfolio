@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import { sendContact } from '../../api/client';
-import { CONTATO, TOOLS } from '../content';
+import { CONTATO } from '../content';
 import type { SecProps } from '../SectionWindow';
 import { S, emit } from '../store';
 import { RM } from '../three/engine';
@@ -32,14 +32,13 @@ const ICO = {
   ),
 };
 
-/* selo: o emblema TA do boot, cada peça na cor de uma ferramenta, sobre o céu do console */
-const PIECES: [number, number, number, number, number][] = [
-  [1.36, 0.4, -0.85, 0.8, 0], [0.4, 0.82, -0.85, 0.19, 0], [0.4, 0.8, -0.85, -0.6, 0],
-  [0.4, 1.06, 0.4125, -0.5, -0.314], [0.4, 0.92, 0.718, 0.44, -0.314], [0.72, 0.28, 0.9, -0.25, 0],
-  [0.4, 0.92, 1.082, 0.44, 0.314], [0.4, 1.06, 1.3875, -0.5, 0.314],
+/* selo: a logo de três faces do boot sobre o céu do console */
+const LOGO: [string, string][] = [
+  ['32,17 14,50 32,40', '#3d8bff'],
+  ['32,17 32,40 50,50', '#1f5fd0'],
+  ['14,50 50,50 32,40', '#9cc2ff'],
 ];
 function Stamp() {
-  const k = 12.5, cx = (x: number) => 32 + (x - 0.11) * k, cy = (y: number) => 35 - y * k;
   const holes = [
     ...Array.from({ length: 10 }, (_, i) => [i * 7 + 0.5, 0]),
     ...Array.from({ length: 10 }, (_, i) => [i * 7 + 0.5, 76]),
@@ -64,19 +63,8 @@ function Stamp() {
         <rect width="64" height="76" fill="#e6eaf1" />
         <rect x="6" y="6" width="52" height="64" fill="url(#ceu)" />
         <ellipse cx="32" cy="55" rx="20" ry="2.2" fill="#141a26" opacity=".14" />
-        {PIECES.map(([w, h, x, y, rz], i) => (
-          <rect
-            key={i}
-            x={-(w * k) / 2}
-            y={-(h * k) / 2}
-            width={w * k}
-            height={h * k}
-            rx=".6"
-            fill={TOOLS[i].c}
-            stroke="#0d0f14"
-            strokeWidth=".9"
-            transform={`translate(${cx(x)} ${cy(y)}) rotate(${(-rz * 180) / Math.PI})`}
-          />
+        {LOGO.map(([pts, col]) => (
+          <polygon key={pts} points={pts} fill={col} stroke="#0d0f14" strokeWidth=".9" strokeLinejoin="round" />
         ))}
         <rect x="6" y="60" width="52" height="10" fill="#141a26" />
         <text x="32" y="68.4" textAnchor="middle" fontFamily="Teko,sans-serif" fontWeight="600" fontSize="8.4" fill="#fff" letterSpacing=".8">

@@ -10,7 +10,6 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const tmp = new THREE.Vector3();
 const N = ORDER.length;
 const R0 = 2.7, stepA = (Math.PI * 2) / N, SELC = 0x3d8bff;
-const ARR = (k: number) => 300 + k * 240 + 700;
 
 type Layer = { R: THREE.WebGLRenderer; sc: THREE.Scene; cam: THREE.PerspectiveCamera; W: number; H: number };
 
@@ -51,10 +50,18 @@ function renderer(canvas: HTMLCanvasElement) {
   return R;
 }
 
-/* ---------- fundo: boot, monograma, estilhaços e o anel do menu ---------- */
-let emb: Obj, PIECES: THREE.Mesh[];
-type Shard = { o: THREE.Mesh; k: number; from: THREE.Vector3; to: THREE.Vector3; d: number; rx: number; ry: number; oa: number; or: number; oy: number; os: number };
+/* ---------- fundo: boot, logo, onda de estilhaços e o anel do menu ---------- */
+/* A logo é um triângulo de três faces (front, back e dados numa peça só), feito de cacos.
+   Os cacos vêm de trás da câmera, um brilho corre a logo e ela solta uma onda de estilhaços
+   coloridos, que viram os triângulos que flutuam em volta do menu. */
+type Caco = { o: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; home: THREE.Vector3; c: THREE.Color; d: number; off: THREE.Vector3; rv: THREE.Vector3; xn: number };
+const CACOS: Caco[] = [];
+const emb = { root: new THREE.Group(), spin: new THREE.Group() };
+type Shard = { o: THREE.Mesh; wa: number; wr: number; rx: number; ry: number; oa: number; or: number; oy: number; os: number };
 const SH: Shard[] = [];
+const WHITE = new THREE.Color(0xffffff);
+const BOOM = 2900;
+const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 let floor: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>, floorTex: THREE.CanvasTexture & { paint: () => void };
 let ring: Obj[], halo: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>, arrow: THREE.Mesh;
 let ringA = 0, embRy = 0, hov = -1, lastModo = '';
@@ -62,26 +69,50 @@ const faceTo = (o: Obj, w: number, k: number) => {
   o.ry += ((((w - o.ry) % 6.283) + 9.425) % 6.283 - 3.1416) * k;
 };
 
-function buildBg() {
-  emb = make(BUILD.monograma);
-  emb.shadow.visible = false;
+function subdiv(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, n: number, out: THREE.Vector3[][]) {
+  if (!n) {
+    out.push([a, b, c]);
+    return;
+  }
+  const ab = a.clone().lerp(b, 0.5), bc = b.clone().lerp(c, 0.5), ca = c.clone().lerp(a, 0.5);
+  subdiv(a, ab, ca, n - 1, out);
+  subdiv(ab, b, bc, n - 1, out);
+  subdiv(ca, bc, c, n - 1, out);
+  subdiv(ab, bc, ca, n - 1, out);
+}
+
+function buildLogo() {
+  emb.root.add(emb.spin);
   G.sc.add(emb.root);
-  emb.root.updateMatrixWorld(true);
-  PIECES = emb.ud.pieces;
-  const tg = new THREE.TetrahedronGeometry(0.11, 0);
-  PIECES.forEach((p, k) => {
-    const prm = (p.geometry as THREE.BoxGeometry).parameters, m = psx(num(TOOLS[k].c));
-    for (let j = 0; j < 7; j++) {
-      const o = new THREE.Mesh(tg, m);
-      G.sc.add(o);
-      const a = Math.random() * 6.283, u = Math.random() * 2 - 1, r = 7 + Math.random() * 3, s = Math.sqrt(1 - u * u);
-      const to = p.localToWorld(V((Math.random() - 0.5) * prm.width * 0.8, (Math.random() - 0.5) * prm.height * 0.8, (Math.random() - 0.5) * prm.depth * 0.8));
-      SH.push({
-        o, k, from: V(Math.cos(a) * s * r, u * r * 0.6, Math.sin(a) * s * r), to, d: 300 + k * 240 + j * 30,
-        rx: Math.random() * 4 + 1, ry: Math.random() * 4 + 1, oa: Math.random() * 6.283, or: 4.2 + Math.random() * 3.2, oy: (Math.random() - 0.5) * 4, os: 0.05 + Math.random() * 0.07,
-      });
-    }
+  const A = V(0, 0.85, 0), L = V(-0.95, -0.82, 0), R = V(0.95, -0.82, 0), C = V(0, -0.28, 0.5);
+  const faces: [THREE.Vector3, THREE.Vector3, THREE.Vector3, number][] = [[A, L, C, 0x3d8bff], [A, C, R, 0x1f5fd0], [L, R, C, 0x9cc2ff]];
+  faces.forEach(([a, b, c, col]) => {
+    const parts: THREE.Vector3[][] = [];
+    subdiv(a, b, c, 2, parts);
+    parts.forEach((t) => {
+      const h = t[0].clone().add(t[1]).add(t[2]).multiplyScalar(1 / 3);
+      const ge = new THREE.BufferGeometry();
+      ge.setAttribute('position', new THREE.Float32BufferAttribute(t.flatMap((v) => [v.x - h.x, v.y - h.y, v.z - h.z]), 3));
+      const o = new THREE.Mesh(ge, new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
+      o.scale.setScalar(1.03);
+      emb.spin.add(o);
+      CACOS.push({ o, home: h, c: new THREE.Color(col), d: 300 + Math.random() * 800, off: V(rnd(-3, 3), rnd(-2, 2), rnd(4.5, 6)), rv: V(rnd(-4, 4), rnd(-4, 4), rnd(-4, 4)), xn: (h.x + 0.95) / 0.95 });
+    });
   });
+}
+
+function buildBg() {
+  buildLogo();
+  const tg = new THREE.TetrahedronGeometry(0.11, 0);
+  for (let i = 0; i < 56; i++) {
+    const o = new THREE.Mesh(tg, psx(num(TOOLS[i % TOOLS.length].c)));
+    o.visible = false;
+    G.sc.add(o);
+    SH.push({
+      o, wa: (i / 56) * 6.283 + rnd(-0.08, 0.08), wr: rnd(1.5, 3.3),
+      rx: Math.random() * 4 + 1, ry: Math.random() * 4 + 1, oa: Math.random() * 6.283, or: 4.2 + Math.random() * 3.2, oy: (Math.random() - 0.5) * 4, os: 0.05 + Math.random() * 0.07,
+    });
+  }
   /* piso: o pontilhado em perspectiva, sumindo no horizonte */
   const cv = document.createElement('canvas');
   cv.width = cv.height = 1024;
@@ -166,36 +197,34 @@ function stepBg(t: number, dt: number) {
   G.cam.position.copy(V(0, 0.35, bootD)).lerp(V(0, 2.1, narrow ? 16 : 10 * far), mi);
   tmp.copy(V(0, 0.35, 0)).lerp(V(0, narrow ? -1.3 : -0.95, 0), mi);
   G.cam.lookAt(tmp);
-  /* estilhaços: cada peça do monograma chega na cor de uma ferramenta */
+  /* cacos da logo: mergulham de trás da câmera e um brilho corre da esquerda para a direita */
+  const xs = Math.min(1, asp * 1.1);
+  CACOS.forEach((k) => {
+    const f = cl((bp - k.d) / 1200), q = Math.pow(1 - f, 3);
+    k.o.visible = f > 0;
+    k.o.position.set(k.home.x + k.off.x * xs * q, k.home.y + k.off.y * q, k.home.z + k.off.z * q);
+    k.o.rotation.set(k.rv.x * q, k.rv.y * q, k.rv.z * q);
+    const b = Math.max(0, 1 - Math.abs((bp - 2200) * 0.0032 - k.xn) * 2.2);
+    k.o.material.color.copy(k.c).lerp(WHITE, b * 0.85);
+  });
+  /* onda: no clarão, a logo solta os estilhaços coloridos, que depois viram os triângulos do menu */
+  const wv = cl((bp - BOOM) / 1300), ew = 1 - Math.pow(1 - wv, 3);
   SH.forEach((s, i) => {
-    const o = s.o;
-    if (mi <= 0) {
-      const f = cl((bp - s.d) / 700), e = 1 - Math.pow(1 - f, 3);
-      o.visible = f > 0 && bp < ARR(s.k);
-      o.position.copy(s.from);
-      o.position.x *= Math.min(1, asp * 1.1);
-      o.position.lerp(s.to, e);
-      o.rotation.set((bp / 1000) * s.rx * (1 - e), (bp / 1000) * s.ry * (1 - e), 0);
-      o.scale.setScalar(1);
-    } else {
-      const a = s.oa + (t / 1000) * s.os, op = V(Math.cos(a) * s.or, s.oy + Math.sin(t / 1700 + i) * 0.25, Math.sin(a) * s.or - 1.5);
-      o.visible = true;
-      o.position.copy(s.to).lerp(op, mi);
-      o.rotation.set((t / 1000) * s.rx * 0.3, (t / 1000) * s.ry * 0.3, 0);
-      o.scale.setScalar(mi);
-    }
+    const o = s.o, a = s.oa + (t / 1000) * s.os, drift = (t / 1000) * 0.05;
+    o.visible = bp > BOOM;
+    const wp = V(Math.cos(s.wa + drift) * s.wr * ew * xs, 0.62 + Math.sin(s.wa + drift) * s.wr * 0.75 * ew, -0.6 * ew);
+    const op = V(Math.cos(a) * s.or, s.oy + Math.sin(t / 1700 + i) * 0.25, Math.sin(a) * s.or - 1.5);
+    o.position.copy(wp).lerp(op, mi);
+    const spin = 0.3 + 2.5 * (1 - ew);
+    o.rotation.set((t / 1000) * s.rx * spin, (t / 1000) * s.ry * spin, 0);
+    o.scale.setScalar(Math.min(1, wv * 5));
   });
-  PIECES.forEach((p, k) => {
-    const a = ARR(k);
-    p.visible = bp >= a;
-    p.scale.setScalar(1 + 0.3 * cl(1 - (bp - a) / 220));
-    wireAll(p.material as THREE.MeshToonMaterial[], bp < a + 220);
-  });
-  if (!RM && bp > 2900) embRy += dt * (mi > 0 ? 0.45 : 0.25);
-  emb.root.position.copy(V(0, 0.35, 0)).lerp(V(0, narrow ? 2.2 : 3.5, -6), mi);
-  emb.root.scale.setScalar(Math.max(0.001, 1 - mi));
+  if (!RM && bp > BOOM) embRy += dt * (mi > 0 ? 0.45 : 0.25);
+  const pulse = 1 + Math.sin(cl((bp - BOOM) / 350) * Math.PI) * 0.1;
+  emb.root.position.copy(V(0, 0.62, 0)).lerp(V(0, narrow ? 2.2 : 3.5, -6), mi);
+  emb.root.scale.setScalar(Math.max(0.001, (1 - mi) * pulse * 0.86));
   emb.root.visible = mi < 1;
-  emb.spin.rotation.set(0, bp > 2900 ? Math.sin(embRy) * 0.45 : 0, 0);
+  emb.spin.rotation.set(bp > BOOM ? Math.sin(embRy * 0.7) * 0.1 : 0, bp > BOOM ? Math.sin(embRy) * 0.45 : 0, 0);
   /* anel */
   ringA += (-S.selAbs * stepA - ringA) * (RM ? 1 : 1 - Math.pow(0.004, dt));
   let hs: { o: Obj; sc: number } | null = null;

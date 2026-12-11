@@ -526,24 +526,6 @@ export const BUILD: Record<string, Build> = {
   disco0: solto(0),
   disco1: solto(1),
   disco2: solto(2),
-  /* emblema do boot: cada peça na cor de uma ferramenta */
-  monograma(g, M) {
-    const pcs: THREE.Mesh[] = [];
-    const P = (w: number, h: number, x: number, y: number, rz: number, k: number) => {
-      const [bg, bm] = pbox(M, w, h, 0.42, num(TOOLS[k].c));
-      pcs.push(mesh(g, bg, bm, [x, y, 0], [0, 0, rz]));
-    };
-    P(1.36, 0.4, -0.85, 0.8, 0, 0);
-    P(0.4, 0.82, -0.85, 0.19, 0, 1);
-    P(0.4, 0.8, -0.85, -0.6, 0, 2);
-    const L = 1.06, ang = 0.314, lx = 0.25, rx = 1.55, ax = 0.9;
-    P(0.4, L, lx + (ax - lx) * 0.25, -0.5, -ang, 3);
-    P(0.4, 0.92, 0.718, 0.44, -ang, 4);
-    P(0.72, 0.28, ax, -0.25, 0, 5);
-    P(0.4, 0.92, 1.082, 0.44, ang, 6);
-    P(0.4, L, rx - (rx - ax) * 0.25, -0.5, ang, 7);
-    g.userData.pieces = pcs;
-  },
   /* controle: retângulo de cantos redondos, só botões */
   controle(g, M) {
     const ud = g.userData;
