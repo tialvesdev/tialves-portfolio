@@ -402,3 +402,30 @@ html[data-modo=noite] .foto{background:linear-gradient(#26375a,#121722)}
 .onde button:hover svg{transform:translateX(4px);color:var(--ink)}
 .onde button:focus-visible{outline:2px solid var(--sel);outline-offset:4px;border-radius:4px}
 #sec[data-k=contato] .canais li:first-child a:not(.ext){font-size:clamp(21px,2.3vw,30px)}
+
+/* TV de tubo: linhas de varredura, máscara de fósforo, cantos curvos, reflexo do vidro e a tela ligando.
+   Fica por cima de tudo e não recebe clique. */
+.crt{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden;border-radius:clamp(18px,3.2vw,46px);
+  box-shadow:0 0 0 60px #07080b,inset 0 0 0 2px #07080b,inset 0 0 22px 4px rgba(4,6,12,.55),inset 0 0 140px rgba(8,10,24,.28);
+  animation:crt-liga .7s cubic-bezier(.2,.8,.2,1) both}
+.crt::before{content:"";position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(0deg,rgba(10,14,28,.17) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(255,40,70,.055) 0 1px,rgba(40,255,120,.04) 1px 2px,rgba(50,110,255,.055) 2px 3px);
+  animation:crt-treme .16s steps(2) infinite}
+.crt::after{content:"";position:absolute;left:0;right:0;top:0;height:22vh;
+  background:linear-gradient(transparent,rgba(255,255,255,.1) 60%,rgba(120,150,220,.07) 70%,transparent);
+  animation:crt-varre 7s linear infinite}
+html[data-modo=noite] .crt::before{background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,.34) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(255,40,70,.07) 0 1px,rgba(40,255,120,.05) 1px 2px,rgba(50,110,255,.07) 2px 3px)}
+/* franja de cor nas letras */
+body{text-shadow:.7px 0 rgba(255,40,70,.32),-.7px 0 rgba(0,180,255,.32)}
+@keyframes crt-treme{50%{opacity:.86}}
+@keyframes crt-varre{from{transform:translateY(-100%)}to{transform:translateY(100vh)}}
+@keyframes crt-liga{
+  0%{background:#07080b;clip-path:inset(49.8% 40% 49.8% 40%)}
+  35%{background:#eaf2ff;clip-path:inset(49.6% 0 49.6% 0)}
+  60%{background:rgba(234,242,255,.85);clip-path:inset(0)}
+  100%{background:transparent;clip-path:inset(0)}}
+@media (prefers-reduced-motion:reduce){.crt,.crt::before{animation:none}.crt::after{display:none}}

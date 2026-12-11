@@ -237,6 +237,7 @@ export default function ConsoleApp() {
       {scr === 'menu' && <Menu L={L} sel={sel} onPick={(i) => (i === S.sel ? openSec(ORDER[i]) : goTo(i))} />}
       {scr === 'sec' && cur && <SectionWindow key={nonce} id={cur} L={L} lang={lang} jump={jump} back={back} openSec={openSec} />}
       <canvas className="full" id="cvTop" ref={top} aria-hidden="true" />
+      <div className="crt" aria-hidden="true" />
     </>
   );
 }
