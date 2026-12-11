@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GAMES, type Tx } from '../content';
 import type { SecProps } from '../SectionWindow';
-import { gameAt, icon } from '../three/stage';
+import { discAt, gameAt, icon } from '../three/stage';
 import { RM } from '../three/engine';
 import { play } from '../sound';
 
 /** Projetos: a estante em carrossel; o jogo escolhido fica no meio, aberto, e os outros de lado. */
 export function Projetos({ L, jump }: SecProps) {
   const [full, setFull] = useState(false);
+  const from = useRef<ReturnType<typeof discAt>>(null);
   const fullRef = useRef(full);
   fullRef.current = full;
   const est = icon('s:projetos', 'estante');
@@ -20,6 +21,7 @@ export function Projetos({ L, jump }: SecProps) {
     setGi(n);
     setShot(0);
   };
+  const openRef = useRef(() => {});
   const setRef = useRef(set);
   setRef.current = set;
   const giRef = useRef(gi);
@@ -35,8 +37,7 @@ export function Projetos({ L, jump }: SecProps) {
       if (fullRef.current) return;
       if (e.key === 'Enter' && !(e.target as HTMLElement).closest?.('button,a')) {
         e.preventDefault();
-        play('open');
-        setFull(true);
+        openRef.current();
         return;
       }
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -70,13 +71,17 @@ export function Projetos({ L, jump }: SecProps) {
   const style = { '--c': G.c, '--gbg': G.bg, '--gfg': G.fg } as React.CSSProperties;
   const open = () => {
     play('open');
+    /* o disco voa de onde está na estante até o topo da tela */
+    from.current = vp.current ? discAt(giRef.current, vp.current) : null;
     setFull(true);
   };
+  openRef.current = open;
   if (full)
     return (
       <Detalhes
         L={L}
         gi={gi}
+        from={from.current}
         onBack={() => {
           play('back');
           setFull(false);
@@ -109,7 +114,7 @@ export function Projetos({ L, jump }: SecProps) {
           <span className="gsel">
             {gi + 1} / {GAMES.length}
           </span>
-          <button className="btn" type="button" onClick={open}>
+          <button className="sr" type="button" onClick={open}>
             {L.view}
           </button>
         </div>
@@ -171,11 +176,25 @@ export function Projetos({ L, jump }: SecProps) {
 }
 
 /** Tela do jogo: o disco no topo e tudo sobre o projeto. Clicar no disco inicia o jogo numa aba nova. */
-function Detalhes({ L, gi, onBack }: { L: Tx; gi: number; onBack: () => void }) {
+function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType<typeof discAt>; onBack: () => void }) {
   const G = GAMES[gi], T = L.games[gi];
   const dsc = icon('d:' + gi, 'disco' + gi);
   const [run, setRun] = useState<'' | 'boot' | 'held'>('');
   const timer = useRef(0);
+  const disco = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const el = disco.current;
+    if (!el || !from || RM) return;
+    const r = el.getBoundingClientRect();
+    const dx = from.x - (r.left + r.width / 2), dy = from.y - (r.top + r.height / 2), k = from.size / r.width;
+    dsc.ud.fast = true;
+    const a = el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${k})` }, { transform: 'translate(0,-14px) scale(1.14)', offset: 0.72 }, { transform: 'none' }], { duration: 850, easing: 'cubic-bezier(.45,.05,.25,1)' });
+    const t = window.setTimeout(() => (dsc.ud.fast = false), 600);
+    return () => {
+      a.cancel();
+      clearTimeout(t);
+    };
+  }, [dsc, from]);
   const backRef = useRef(onBack);
   backRef.current = onBack;
 
@@ -227,7 +246,7 @@ function Detalhes({ L, gi, onBack }: { L: Tx; gi: number; onBack: () => void }) 
         <span>{L.shelfBack}</span>
       </button>
       <div className="gtopo">
-        <button className="gdisco" type="button" onClick={start} aria-label={G.play ? `${L.play} ${G.n}` : `${G.n}: ${L.notYet}`}>
+        <button className="gdisco" type="button" ref={disco} onClick={start} aria-label={G.play ? `${L.play} ${G.n}` : `${G.n}: ${L.notYet}`}>
           <span className="vp" data-vp={'d:' + gi} aria-hidden="true" />
         </button>
         <p className="gcall" role="status">

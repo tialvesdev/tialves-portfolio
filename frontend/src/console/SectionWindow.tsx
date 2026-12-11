@@ -9,10 +9,15 @@ export type SecProps = { L: Tx; lang: Lang; jump: Jump | null; openSec: (id: Sec
 
 const EXTRA: Partial<Record<SecId, (L: Tx) => JSX.Element>> = {
   projetos: (L) => (
-    <span>
-      <kbd>◀</kbd>
-      <kbd>▶</kbd> {L.keyGame}
-    </span>
+    <>
+      <span>
+        <kbd>◀</kbd>
+        <kbd>▶</kbd> {L.keyGame}
+      </span>
+      <span>
+        <kbd>Enter</kbd> {L.keyDetails}
+      </span>
+    </>
   ),
   stack: (L) => (
     <span>

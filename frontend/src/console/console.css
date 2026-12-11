@@ -489,3 +489,22 @@ body{text-shadow:.7px 0 rgba(255,40,70,.32),-.7px 0 rgba(0,180,255,.32)}
 @media(max-width:860px){.gmais{grid-template-columns:1fr 1fr}.gfull>.back{position:static;justify-self:start;margin:16px 16px 0}.gfull{grid-template-rows:auto auto minmax(0,1fr)}.gtopo{padding-top:4px}.gdisco{width:min(24svh,190px)}.gcorpo{padding-inline:20px}}
 @media(max-width:520px){.gmais{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.xp,.gload{animation:none}}
+
+/* experiência: nome sublinhado e seta, para ler como link */
+.pe button u,.lt-row b u{text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--sel)}
+.seta{width:16px;height:16px;flex:none;fill:none;stroke:var(--sel);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.pe button{display:inline-flex;align-items:center;gap:8px}
+.lt-row b{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pe.go:hover .seta,.lt-row:hover .seta{transform:translateX(4px)}
+.lt-row{grid-template-columns:116px minmax(0,1fr)}
+.lt-ax{margin-left:130px}
+@media(max-width:860px){.lt-row{grid-template-columns:104px minmax(0,1fr)}.lt-ax{margin-left:118px}.lt-row b{font-size:21px}}
+
+/* projetos: entrada da tela do jogo */
+.gfull{animation:gfundo .45s ease both}
+.gfull>.back,.gcall,.gcorpo>*{animation:gsobe .5s cubic-bezier(.2,.8,.2,1) both}
+.gcall{animation-delay:.6s}
+.gcorpo>*:nth-child(1){animation-delay:.35s}.gcorpo>*:nth-child(2){animation-delay:.47s}.gcorpo>*:nth-child(3){animation-delay:.59s}.gcorpo>*:nth-child(4){animation-delay:.71s}
+@keyframes gfundo{from{background-color:transparent}}
+@keyframes gsobe{from{opacity:0;transform:translateY(36px)}}
+@media (prefers-reduced-motion:reduce){.gfull,.gfull>.back,.gcall,.gcorpo>*{animation:none}}

@@ -15,6 +15,13 @@ const ROWS = [
 const COL = { work: 'var(--act)', edu: 'var(--sel)' };
 const pct = (y: number) => `${((y - Y0) / SPAN) * 100}%`;
 
+/** Seta de link: mostra que a entrada abre. */
+const Seta = () => (
+  <svg className="seta" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
+
 /** Experiência: o papel impresso à esquerda; à direita, a impressora menor e a linha do tempo que leva a cada entrada. */
 export function Experiencia({ L, jump }: SecProps) {
   icon('s:experiencia', 'impressora');
@@ -63,7 +70,10 @@ export function Experiencia({ L, jump }: SecProps) {
             </div>
             {ROWS.map((r, i) => (
               <div className={`lt-row${open === r.id ? ' on' : ''}`} key={r.id} onClick={() => go(r.id)}>
-                <b>{r.n}</b>
+                <b>
+                  <u>{r.n}</u>
+                  <Seta />
+                </b>
                 <div className="lt-tr">
                   <button
                     type="button"
@@ -100,7 +110,10 @@ export function Experiencia({ L, jump }: SecProps) {
           <p className="ph">{e.work}</p>
           <section className="pe go" id="exp-pwc" onClick={() => go('exp-pwc')}>
             <span className="yr">{e.pwcY}</span>
-            <button type="button">PwC Brasil</button>
+            <button type="button">
+              <u>PwC Brasil</u>
+              <Seta />
+            </button>
             <span className="rl">{e.pwcR}</span>
             <ul>
               {e.pwc.map((x) => (
@@ -111,7 +124,10 @@ export function Experiencia({ L, jump }: SecProps) {
           </section>
           <section className="pe go" id="exp-eluti" onClick={() => go('exp-eluti')}>
             <span className="yr">{e.elY}</span>
-            <button type="button">ELUTI</button>
+            <button type="button">
+              <u>ELUTI</u>
+              <Seta />
+            </button>
             <span className="rl">{e.elR}</span>
             <ul>
               {e.el.map((x) => (
@@ -122,12 +138,18 @@ export function Experiencia({ L, jump }: SecProps) {
           <p className="ph">{e.edu}</p>
           <section className="pe go" id="exp-sptech" onClick={() => go('exp-sptech')}>
             <span className="yr">{e.spY}</span>
-            <button type="button">SPTech</button>
+            <button type="button">
+              <u>SPTech</u>
+              <Seta />
+            </button>
             <span className="rl">{e.spR}</span>
           </section>
           <section className="pe go" id="exp-etec" onClick={() => go('exp-etec')}>
             <span className="yr">{e.etY}</span>
-            <button type="button">ETEC</button>
+            <button type="button">
+              <u>ETEC</u>
+              <Seta />
+            </button>
             <span className="rl">{e.etR}</span>
           </section>
           <p className="ph">{e.langs}</p>

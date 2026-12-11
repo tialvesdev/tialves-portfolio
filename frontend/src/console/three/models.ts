@@ -403,6 +403,9 @@ function disc(g: THREE.Object3D, M: MF, R: number, hole: number, th: number, fac
   });
 }
 
+/** Guarda o disco da caixa, para a animação saber de onde ele sai. */
+const keepDisc = (box: THREE.Object3D, d: THREE.Object3D) => (box.userData.disc = d);
+
 /* ---------- caixa de jogo: capa, disco e cartão de memória ---------- */
 function caixa(g: THREE.Group, M: MF, gi: number) {
   const G = GAMES[gi], dk = M(DARK), sp = M(num(G.c));
@@ -419,6 +422,7 @@ function caixa(g: THREE.Group, M: MF, gi: number) {
   const dsk = new THREE.Group();
   dsc.add(dsk);
   disc(dsk, M, 0.58, 0.052, 0.02, texHD(256, 256, discArt(G), 4));
+  keepDisc(g, dsk);
   const card = new THREE.Group();
   card.position.set(0, 0, 0.06);
   g.add(card);
@@ -580,7 +584,7 @@ export const BUILD: Record<string, Build> = {
     ud.unit = 1.3;
     ud.still = 1;
     ud.cam = [0, 0.25, 10];
-    ud.camA = 1.3;
+    ud.camA = 1.55;
     ud.sel = 0;
     const halo = new THREE.Mesh(
       new THREE.RingGeometry(0.62, 0.9, 32),
@@ -613,7 +617,7 @@ export const BUILD: Record<string, Build> = {
     const place = (c: THREE.Group, i: number, k: number) => {
       const o = i - ud.sel, s = !o, u = c.userData, hv = i === ud.hov && !s;
       u.goal = s ? 1 : 0;
-      const x = s ? 0 : o < 0 ? -1.9 + (o + 1) * gap : 3.02 + (o - 1) * gap, z = s ? 0.3 : -0.7, ry = s ? 0.12 : o < 0 ? 0.8 : -0.8, sc = s ? 1 : hv ? 0.86 : 0.75;
+      const x = s ? 0 : o < 0 ? -2.3 + (o + 1) * gap : 3.3 + (o - 1) * gap, z = s ? 0.3 : -0.7, ry = s ? 0.12 : o < 0 ? 0.8 : -0.8, sc = s ? 1 : hv ? 0.86 : 0.75;
       c.position.x += (x - c.position.x) * k;
       c.position.z += (z - c.position.z) * k;
       c.rotation.y += (ry - c.rotation.y) * k;

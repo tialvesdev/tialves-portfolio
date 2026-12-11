@@ -322,6 +322,27 @@ export function gameAt(e: { clientX: number; clientY: number }, el: HTMLElement)
   return n ? n.userData.gi : -1;
 }
 
+/** Onde o disco do jogo aparece na tela da estante: centro e diâmetro, em pixels. */
+export function discAt(gi: number, el: HTMLElement) {
+  const P = ICON['s:projetos'];
+  if (!P || !T) return null;
+  const r = el.getBoundingClientRect();
+  camFor(P, r, true);
+  P.root.updateMatrixWorld(true);
+  let d: THREE.Object3D | undefined;
+  P.root.traverse((o) => {
+    if (o.userData.gi === gi && o.userData.disc) d = o.userData.disc as THREE.Object3D;
+  });
+  if (!d) return null;
+  const px = (v: THREE.Vector3) => {
+    v.project(T.cam);
+    return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height];
+  };
+  const [x, y] = px(d.getWorldPosition(new THREE.Vector3()));
+  const [x2, y2] = px(d.localToWorld(new THREE.Vector3(0.58, 0, 0)));
+  return { x, y, size: 2 * Math.hypot(x2 - x, y2 - y) };
+}
+
 /* ---------- laço ---------- */
 let last = 0;
 function loop(t: number) {
