@@ -169,7 +169,7 @@ export function Sobre({ L }: SecProps) {
           <article className="bio">
             <div className="bh">
               <figure className={`foto${foto ? '' : ' px'}`}>
-                <img src={foto ? '/console/foto.jpg' : '/console/tiago.png'} alt={L.photo} onError={() => setFoto(false)} />
+                <img src={foto ? '/console/foto.webp' : '/console/tiago.png'} alt={L.photo} onError={() => setFoto(false)} />
               </figure>
               <div>
                 <h3>Tiago Alves</h3>

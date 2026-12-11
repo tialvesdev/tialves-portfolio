@@ -209,6 +209,34 @@ function coverT(x: CanvasRenderingContext2D, w: number, h: number) {
   x.lineWidth = 1.5;
   x.strokeRect(5.5, 5.5, w - 11, h - 11);
 }
+/** Azul de caverna da Hollow Page original, com o clarão e as partículas do site. */
+function cave(x: CanvasRenderingContext2D, w: number, h: number, n: number) {
+  x.fillStyle = '#05060f';
+  x.fillRect(0, 0, w, h);
+  const g = x.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.42, h * 0.75);
+  g.addColorStop(0, 'rgba(52,70,128,.95)');
+  g.addColorStop(1, 'rgba(52,70,128,0)');
+  x.fillStyle = g;
+  x.fillRect(0, 0, w, h);
+  stars(x, w, n, 0, h, 'rgba(190,225,255,.7)', 13);
+}
+function coverO(x: CanvasRenderingContext2D, w: number, h: number) {
+  cave(x, w, h, 70);
+  flourish(x, w * 0.1, h * 0.27, w * 0.8, '#f3f5fb');
+  flourish(x, w * 0.1, h * 0.61, w * 0.8, '#f3f5fb');
+  x.fillStyle = '#f3f5fb';
+  x.textAlign = 'center';
+  x.font = '600 29px Cinzel,Georgia,serif';
+  LS(x, '1px');
+  x.fillText('HOLLOW PAGE', w / 2, h * 0.49);
+  LS(x, '0px');
+  x.fillStyle = '#6fe0ea';
+  x.font = "italic 600 16px 'Cormorant Garamond',Georgia,serif";
+  x.fillText('um mural de fãs para fãs', w / 2, h * 0.78);
+  x.strokeStyle = 'rgba(243,245,251,.55)';
+  x.lineWidth = 1;
+  x.strokeRect(5.5, 5.5, w - 11, h - 11);
+}
 function coverH(x: CanvasRenderingContext2D, w: number, h: number) {
   x.fillStyle = '#0c0706';
   x.fillRect(0, 0, w, h);
@@ -304,6 +332,25 @@ function discArt(G: Game): Draw {
       LS(x, '3px');
       x.fillText('MESA VIRTUAL', c + 2, c * 1.66);
       LS(x, '0px');
+    } else if (G.n === 'Hollow Page') {
+      cave(x, w, h, 90);
+      x.fillStyle = '#f3f5fb';
+      x.textAlign = 'center';
+      x.font = '600 24px Cinzel,Georgia,serif';
+      LS(x, '1px');
+      x.fillText('HOLLOW PAGE', c, c * 1.52);
+      LS(x, '0px');
+      flourish(x, c * 0.45, c * 0.46, c * 1.1, '#f3f5fb');
+      x.fillStyle = '#6fe0ea';
+      x.font = '600 9px Jost,sans-serif';
+      LS(x, '3px');
+      x.fillText('MURAL DE FÃS', c + 2, c * 1.67);
+      LS(x, '0px');
+      x.strokeStyle = 'rgba(243,245,251,.45)';
+      x.lineWidth = 1.5;
+      x.beginPath();
+      x.arc(c, c, c * 0.9, 0, 7);
+      x.stroke();
     } else {
       x.fillStyle = '#0c0706';
       x.fillRect(0, 0, w, h);
@@ -371,12 +418,13 @@ function memLabel(G: Game): Draw {
     if (th) {
       stars(x, w, 30, 36, 84, 'rgba(255,236,200,.7)', 9);
       moon(x, w * 0.78, 58, 9);
-    } else embers(x, w, h, 40, 5);
+    } else if (G.n === 'Hollow Page') stars(x, w, 30, 36, 84, 'rgba(190,225,255,.7)', 13);
+    else embers(x, w, h, 40, 5);
     x.restore();
     x.fillStyle = G.fg;
-    x.font = `600 ${th ? 20 : 17}px Cinzel,Georgia,serif`;
+    x.font = `600 ${th ? 20 : G.n === 'Pharloom' ? 17 : 13}px Cinzel,Georgia,serif`;
     x.textAlign = 'center';
-    x.fillText(th ? 'THURISAN' : 'PHARLOOM', w / 2, th ? 67 : 66);
+    x.fillText(G.n.toUpperCase(), w / 2, th ? 67 : 66);
     x.fillStyle = '#8a8d96';
     x.fillRect(10, 94, w - 52, 5);
     x.fillRect(10, 105, w - 72, 4);
@@ -415,7 +463,7 @@ function caixa(g: THREE.Group, M: MF, gi: number) {
   const lid = new THREE.Group();
   lid.position.set(-0.71, 0, 0.07);
   g.add(lid);
-  mesh(lid, B(1.42, 1.3, 0.03), [dk, dk, dk, dk, M(0xffffff, texHD(256, 236, gi ? coverH : coverT, 2)), M(0xffffff, texHD(64, 64, inside(G), 4))], [0.71, 0, 0.015]);
+  mesh(lid, B(1.42, 1.3, 0.03), [dk, dk, dk, dk, M(0xffffff, texHD(256, 236, [coverT, coverO, coverH][gi], 2)), M(0xffffff, texHD(64, 64, inside(G), 4))], [0.71, 0, 0.015]);
   const dsc = new THREE.Group();
   dsc.position.z = 0.07;
   g.add(dsc);
@@ -477,6 +525,7 @@ function solto(gi: number): Build {
 export const BUILD: Record<string, Build> = {
   disco0: solto(0),
   disco1: solto(1),
+  disco2: solto(2),
   /* emblema do boot: cada peça na cor de uma ferramenta */
   monograma(g, M) {
     const pcs: THREE.Mesh[] = [];
@@ -522,6 +571,13 @@ export const BUILD: Record<string, Build> = {
     });
     const btn = ([[0.42, -0.09, 0x2f78d8], [0.7, 0.09, 0xd92b25]] as const).map(([x, y, col]) => mesh(g, C(0.12, 0.12, 0.1, 24), M(col), [x, y, 0.22], [Math.PI / 2, 0, 0]));
     btn.forEach((b2) => (b2.userData.noLine = 1));
+    /* começo do cabo: o encaixe no topo e um trecho que sobe e vira para o lado */
+    const cabo = M(0x2c2f37);
+    mesh(g, B(0.26, 0.12, 0.2), cabo, [0, 0.58, 0]);
+    mesh(g, C(0.075, 0.095, 0.12, 16), cabo, [0, 0.69, 0]);
+    const fio = new THREE.CatmullRomCurve3([[0, 0.72, 0], [0, 0.9, 0], [0.1, 1.04, -0.04], [0.3, 1.09, -0.1], [0.52, 1.05, -0.16]].map((p) => new THREE.Vector3(...(p as [number, number, number]))));
+    mesh(g, new THREE.TubeGeometry(fio, 40, 0.055, 12), cabo).userData.noLine = 1;
+    mesh(g, new THREE.SphereGeometry(0.055, 12, 8), cabo, [0.52, 1.05, -0.16]).userData.noLine = 1;
     /* o controle inverte com o tema: preto no claro, branco no noturno */
     ud.theme = (night: boolean) => {
       if (ud.night === night) return;
@@ -531,6 +587,7 @@ export const BUILD: Record<string, Build> = {
         m.color.copy(m.userData.base).multiplyScalar(m.wireframe ? 0.45 : 1);
       };
       set(bd[1], 0x2c2f37, 0xe6e9ef);
+      set(cabo, 0x2c2f37, 0xe6e9ef);
       set(fc.material as THREE.MeshToonMaterial, 0x3b404c, 0xd3d8e1);
       set(cross, 0xe6e9ef, 0x2c2f37);
       slots.forEach((m) => set(m, 0xaab2c0, 0x454a55));
@@ -613,9 +670,9 @@ export const BUILD: Record<string, Build> = {
     arw.rotation.x = Math.PI;
     g.add(arw);
     ud.hov = -1;
-    /* fileira reta: o jogo escolhido abre, os outros ficam fechados ao lado */
+    /* o jogo escolhido abre no meio e os outros ficam fechados, um de cada lado (a fileira dá a volta) */
     const place = (c: THREE.Group, i: number, k: number) => {
-      const o = i - ud.sel, s = !o, u = c.userData, hv = i === ud.hov && !s;
+      const n = GAMES.length, o = ((i - ud.sel + n + 1) % n) - 1, s = !o, u = c.userData, hv = i === ud.hov && !s;
       u.goal = s ? 1 : 0;
       const x = s ? 0 : o < 0 ? -2.3 + (o + 1) * gap : 3.3 + (o - 1) * gap, z = s ? 0.3 : -0.7, ry = s ? 0.12 : o < 0 ? 0.8 : -0.8, sc = s ? 1 : hv ? 0.86 : 0.75;
       c.position.x += (x - c.position.x) * k;

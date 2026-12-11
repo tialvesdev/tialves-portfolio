@@ -29,7 +29,7 @@ const pt = {
   about: [
     'Desenvolvedor full stack. Trabalho entre o código e o desenho da interface.',
     'Eu coleciono videogames, e este site nasceu disso. Ele liga como um console, o menu é um anel de objetos e cada seção é uma peça da coleção.',
-    'Na PwC Brasil fiz front-end e UI em micro-frontends. Nos projetos pessoais vou do componente à API, e os dois que estão na estante são feitos para quem joga.',
+    'Na PwC Brasil fiz front-end e UI em micro-frontends. Nos projetos pessoais vou do componente à API, e os três que estão na estante são feitos para quem joga.',
   ],
   photo: 'Foto do Tiago Alves',
   games: [
@@ -41,10 +41,18 @@ const pt = {
         ['No celular', 'Mapa, ficha e diário em abas, com zoom de pinça no mapa.'],
       ],
     },
+    { tag: 'Mural de fãs', st: 'No ar', d: 'Um mural de fãs para fãs, para encontrar e compartilhar artes de Hollow Knight.', shots: ['Início', 'Mural'],
+      more: [
+        ['O mural', 'As artes aparecem em colunas, com filtro por atributo e pesquisa por título, descrição ou autor. Dá para salvar e baixar.'],
+        ['Publicar', 'Título, descrição e atributos. A imagem é convertida para WebP e perde dados como a localização.'],
+        ['Perfil', 'Capa, publicações, salvos e estatísticas, com a cor de destaque escolhida na paleta do jogo.'],
+        ['De onde veio', 'Foi meu primeiro projeto individual na SPTech, em 2023. Esta é a versão 2.0, refeita do zero.'],
+      ],
+    },
     { tag: 'Hub de fãs', st: 'Em desenvolvimento', d: 'Hub de fãs de Silksong. Em vez de rolar um feed, você anda pelo mapa e encontra fanarts, mods e vídeos em cada lugar.', shots: ['Abertura', 'Posts dos fãs'],
       more: [
         ['A ideia', 'Cada ponto do mapa de Pharloom guarda o que os fãs fizeram ali: fanarts, mods, textos curtos, vídeos e áudios.'],
-        ['De onde veio', 'É a continuação da Hollow Page, um mural de fanarts que fiz na faculdade.'],
+        ['De onde veio', 'É a continuação da Hollow Page, o mural de fanarts do disco ao lado.'],
         ['Já funciona', 'A página inicial e as contas, com e-mail e senha.'],
         ['A caminho', 'O mapa com regiões e salas, a publicação dos posts, o perfil e as conquistas. Projeto de fã, sem ligação com a Team Cherry.'],
       ],
@@ -93,7 +101,7 @@ const en: Tx = {
   about: [
     'Full stack developer. I work between the code and the interface design.',
     'I collect video games, and this site grew out of that. It boots like a console, the menu is a ring of objects and every section is a piece of the collection.',
-    'At PwC Brasil I did front-end and UI work on micro-frontends. In personal projects I go from the component to the API, and the two on the shelf are made for people who play.',
+    'At PwC Brasil I did front-end and UI work on micro-frontends. In personal projects I go from the component to the API, and the three on the shelf are made for people who play.',
   ],
   photo: 'Photo of Tiago Alves',
   games: [
@@ -105,10 +113,18 @@ const en: Tx = {
         ['On the phone', 'Map, sheet and journal in tabs, with pinch zoom on the map.'],
       ],
     },
+    { tag: 'Fan wall', st: 'Live', d: 'A wall made by fans for fans, to find and share Hollow Knight art. The site is in Portuguese.', shots: ['Home', 'Wall'],
+      more: [
+        ['The wall', 'Art laid out in columns, filtered by attribute and searched by title, description or author. You can save and download.'],
+        ['Publishing', 'Title, description and attributes. The image is converted to WebP and loses data such as location.'],
+        ['Profile', 'Cover, posts, saved art and statistics, with an accent colour picked from the game palette.'],
+        ['Where it came from', 'It was my first solo project at SPTech, in 2023. This is version 2.0, rebuilt from scratch.'],
+      ],
+    },
     { tag: 'Fan hub', st: 'In development', d: 'A fan hub for Silksong. Instead of scrolling a feed, you walk the map and find fan art, mods and videos in each place.', shots: ['Opening', 'Fan posts'],
       more: [
         ['The idea', 'Every spot on the Pharloom map keeps what fans made there: fan art, mods, short texts, videos and audio.'],
-        ['Where it came from', 'It follows Hollow Page, a fan art wall I made at university.'],
+        ['Where it came from', 'It follows Hollow Page, the fan art wall on the disc beside it.'],
         ['Already working', 'The home page and accounts, with email and password.'],
         ['On the way', 'The map with regions and rooms, publishing posts, profiles and achievements. A fan project, not affiliated with Team Cherry.'],
       ],
@@ -156,7 +172,7 @@ const de: Tx = {
   about: [
     'Full-Stack-Entwickler. Ich arbeite zwischen Code und Interface-Design.',
     'Ich sammle Videospiele, und daraus ist diese Seite entstanden. Sie startet wie eine Konsole, das Menü ist ein Ring aus Objekten und jeder Bereich ist ein Stück der Sammlung.',
-    'Bei PwC Brasil habe ich Front-end und UI in Micro-Frontends gemacht. In eigenen Projekten gehe ich von der Komponente bis zur API, und die zwei im Regal sind für Leute gemacht, die spielen.',
+    'Bei PwC Brasil habe ich Front-end und UI in Micro-Frontends gemacht. In eigenen Projekten gehe ich von der Komponente bis zur API, und die drei im Regal sind für Leute gemacht, die spielen.',
   ],
   photo: 'Foto von Tiago Alves',
   games: [
@@ -168,10 +184,18 @@ const de: Tx = {
         ['Am Handy', 'Karte, Bogen und Tagebuch in Tabs, mit Pinch-Zoom auf der Karte.'],
       ],
     },
+    { tag: 'Fan-Wand', st: 'Online', d: 'Eine Wand von Fans für Fans, um Kunst zu Hollow Knight zu finden und zu teilen. Die Seite ist auf Portugiesisch.', shots: ['Startseite', 'Wand'],
+      more: [
+        ['Die Wand', 'Die Bilder stehen in Spalten, gefiltert nach Attributen und durchsuchbar nach Titel, Beschreibung oder Autor. Man kann speichern und herunterladen.'],
+        ['Veröffentlichen', 'Titel, Beschreibung und Attribute. Das Bild wird in WebP umgewandelt und verliert Daten wie den Standort.'],
+        ['Profil', 'Titelbild, Beiträge, Gespeichertes und Statistiken, mit einer Akzentfarbe aus der Palette des Spiels.'],
+        ['Woher es kommt', 'Es war mein erstes Einzelprojekt an der SPTech, 2023. Dies ist Version 2.0, komplett neu gebaut.'],
+      ],
+    },
     { tag: 'Fan-Hub', st: 'In Entwicklung', d: 'Ein Fan-Hub für Silksong. Statt durch einen Feed zu scrollen, läufst du über die Karte und findest an jedem Ort Fanart, Mods und Videos.', shots: ['Startbildschirm', 'Fan-Beiträge'],
       more: [
         ['Die Idee', 'Jeder Ort auf der Karte von Pharloom bewahrt, was Fans dort gemacht haben: Fanart, Mods, kurze Texte, Videos und Audio.'],
-        ['Woher es kommt', 'Es setzt Hollow Page fort, eine Fanart-Wand, die ich im Studium gebaut habe.'],
+        ['Woher es kommt', 'Es setzt Hollow Page fort, die Fanart-Wand auf der Disc daneben.'],
         ['Läuft schon', 'Die Startseite und die Konten mit E-Mail und Passwort.'],
         ['In Arbeit', 'Die Karte mit Regionen und Räumen, das Veröffentlichen, Profile und Erfolge. Ein Fanprojekt ohne Verbindung zu Team Cherry.'],
       ],
@@ -203,7 +227,8 @@ export const TX: Record<Lang, Tx> = { pt, en, de };
 export type Game = { n: string; c: string; bg: string; fg: string; sc: string; play: string; code: string; img: string[]; k: string[] };
 export const GAMES: Game[] = [
   { n: 'Thurisan', c: '#b5272d', bg: '#1a1220', fg: '#f2c75c', sc: '#3c9a4c', play: 'https://thurisan.com.br', img: ['/console/t1.jpg'], code: '', k: ['React', 'TypeScript', 'Vite', 'Fastify', 'Prisma', 'Socket.IO', 'PostgreSQL'] },
-  { n: 'Hollow Page', c: '#c9773e', bg: '#0c0706', fg: '#f3eee8', sc: '#f2aa57', play: '', img: ['/console/h2.jpg', '/console/h1.jpg'], code: 'https://github.com/tialvesdev/hollow-page-pharloom', k: ['React', 'Redux Toolkit', 'Java', 'Spring Boot', 'PostgreSQL'] },
+  { n: 'Hollow Page', c: '#3f7fb8', bg: '#0a0d1c', fg: '#f3f5fb', sc: '#3c9a4c', play: 'https://hollow-page.onrender.com', img: ['/console/o1.jpg', '/console/o2.jpg'], code: 'https://github.com/tialvesdev/hollow-page', k: ['React', 'TypeScript', 'Vite', 'Node.js', 'Express', 'PostgreSQL'] },
+  { n: 'Pharloom', c: '#c9773e', bg: '#0c0706', fg: '#f3eee8', sc: '#f2aa57', play: '', img: ['/console/h2.jpg', '/console/h1.jpg'], code: 'https://github.com/tialvesdev/hollow-page-pharloom', k: ['React', 'Redux Toolkit', 'Java', 'Spring Boot', 'PostgreSQL'] },
 ];
 
 export type Cat = keyof Tx['cats'];
@@ -213,20 +238,20 @@ export type Tool = { n: string; c: string; where: string[]; cat: Cat };
 /* As 8 primeiras montam o emblema do boot. PORT vira "este portfólio" no idioma da vez. */
 const T = (n: string, c: string, where: string[], cat: Cat): Tool => ({ n, c, where, cat });
 export const TOOLS: Tool[] = [
-  T('React', '#5ec8e8', ['PwC Brasil', 'Blume', 'Thurisan', 'Hollow Page'], 'front'),
-  T('TypeScript', '#3a7fd6', ['PwC Brasil', 'Thurisan'], 'front'),
+  T('React', '#5ec8e8', ['PwC Brasil', 'Blume', 'Thurisan', 'Hollow Page', 'Pharloom'], 'front'),
+  T('TypeScript', '#3a7fd6', ['PwC Brasil', 'Thurisan', 'Hollow Page'], 'front'),
   T('Angular', '#d92b25', ['PwC Brasil'], 'front'),
-  T('Java', '#f08a24', ['Hollow Page'], 'back'),
-  T('Spring Boot', '#3c9a4c', ['Hollow Page'], 'back'),
-  T('Node.js', '#7cb342', ['Blume'], 'back'),
+  T('Java', '#f08a24', ['Pharloom'], 'back'),
+  T('Spring Boot', '#3c9a4c', ['Pharloom'], 'back'),
+  T('Node.js', '#7cb342', ['Blume', 'Hollow Page'], 'back'),
   T('Figma', '#a259ff', ['PwC Brasil', 'PORT'], 'design'),
   T('Docker', '#2b8fd0', ['Blume'], 'ship'),
   T('CI/CD', '#23a495', ['PwC Brasil'], 'ship'),
-  T('Vite', '#646cff', ['Thurisan'], 'front'),
+  T('Vite', '#646cff', ['Thurisan', 'Hollow Page'], 'front'),
   T('Nest.js', '#e0234e', ['PwC Brasil'], 'back'),
-  T('PostgreSQL', '#336791', ['Thurisan', 'Hollow Page'], 'data'),
-  T('SQL', '#2f6fb0', ['Thurisan', 'Hollow Page'], 'data'),
-  T('Redux', '#7a5ac8', ['PwC Brasil', 'Hollow Page'], 'front'),
+  T('PostgreSQL', '#336791', ['Thurisan', 'Hollow Page', 'Pharloom'], 'data'),
+  T('SQL', '#2f6fb0', ['Thurisan', 'Hollow Page', 'Pharloom'], 'data'),
+  T('Redux', '#7a5ac8', ['PwC Brasil', 'Pharloom'], 'front'),
   T('Jest', '#a8326e', ['PwC Brasil'], 'ship'),
   T('Testing Library', '#e33332', ['PwC Brasil'], 'ship'),
   T('Fastify', '#4a4f5c', ['Thurisan'], 'back'),
@@ -241,6 +266,7 @@ export const WHERE_TO: Record<string, Jump> = {
   'PwC Brasil': { sec: 'experiencia', anchor: 'exp-pwc' },
   Thurisan: { sec: 'projetos', game: 0 },
   'Hollow Page': { sec: 'projetos', game: 1 },
+  Pharloom: { sec: 'projetos', game: 2 },
   PORT: { sec: 'sobre' },
 };
 
