@@ -563,3 +563,4 @@ html[data-tab] .tabs:has(:focus-visible){width:auto;height:auto;overflow:visible
 #sec .gfull{flex:none;display:block;-webkit-backdrop-filter:none;backdrop-filter:none;padding-bottom:24px}
 #sec .gfull .gcorpo{overflow:visible}
 }
+html[data-crt=off] .crt{display:none}

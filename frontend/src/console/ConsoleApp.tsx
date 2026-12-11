@@ -46,6 +46,7 @@ export default function ConsoleApp() {
   const [jump, setJump] = useState<Jump | null>(null);
   const [nonce, setNonce] = useState(0);
   const [mudo, setMudo] = useState(isMuted);
+  const [crt, setCrt] = useState(() => read('tialves-crt') !== 'off');
   useEffect(startSound, []);
   /* aviso curto (envio da carta): continua na tela depois que a seção fecha */
   const [aviso, setAviso] = useState('');
@@ -60,6 +61,7 @@ export default function ConsoleApp() {
 
   const root = document.documentElement;
   root.dataset.modo = modo;
+  root.dataset.crt = crt ? 'on' : 'off';
   root.style.setProperty('color-scheme', modo === 'noite' ? 'dark' : 'light', 'important');
   useEffect(() => {
     root.lang = lang === 'pt' ? 'pt-BR' : lang;
@@ -248,6 +250,23 @@ export default function ConsoleApp() {
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
             <path d={mudo ? 'M16 9.5l5 5M21 9.5l-5 5' : 'M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11'} />
+          </svg>
+        </button>
+        <button
+          className="mbtn"
+          type="button"
+          onClick={() => {
+            save('tialves-crt', crt ? 'off' : 'on');
+            setCrt(!crt);
+          }}
+          aria-pressed={!crt}
+          aria-label={crt ? L.crtOff : L.crtOn}
+          title={crt ? L.crtOff : L.crtOn}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="5" width="17" height="12.5" rx="3.5" />
+            <path d={crt ? 'M7 9h10M7 12h10M7 15h6' : 'M8 21h8M12 17.5V21'} />
+            {!crt && <path d="M3.5 3.5l17 17" />}
           </svg>
         </button>
         <button className="mbtn lg" type="button" onClick={nextLang} aria-label={`${L.lang}: ${LNAME[lang]}`}>
