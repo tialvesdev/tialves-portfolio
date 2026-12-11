@@ -12,6 +12,7 @@ const pt = {
   role: 'Desenvolvedor full stack', skip: 'Clique ou aperte uma tecla para pular', pick: 'ou rolar escolhe', opens: 'abre', theme: 'tema',
   mouse: 'Só com o mouse: clique num objeto', back: 'Voltar ao menu', keyBack: 'volta ao menu', keyGame: 'ou rolar trocam o jogo',
   keySaves: 'percorrem os saves', night: 'Modo noturno', day: 'Modo claro', lang: 'Idioma', soundOn: 'Ligar o som', soundOff: 'Silenciar',
+  view: 'Ver detalhes', shelfBack: 'Voltar à estante', tapPlay: 'Clique no disco para jogar', notYet: 'Ainda não está no ar', booting: 'Iniciando', newTab: 'Abrindo em uma nova aba', blocked: 'O navegador segurou a nova aba. Abra por aqui:', openG: 'Abrir',
   play: 'Jogar', soon: 'Jogar em breve', code: 'Ver código', platform: 'Plataforma', browser: 'Navegador', built: 'Feito com', screens: 'Telas de',
   save: 'Save', of: 'de', used: 'Onde usei', port: 'este portfólio', goTo: 'Ir para',
   to: 'Para', name: 'Seu nome', email: 'Seu e-mail', msg: 'Mensagem', send: 'Pôr na caixa', posted: 'Postada',
@@ -32,10 +33,30 @@ const pt = {
   ],
   photo: 'Foto do Tiago Alves',
   games: [
-    { tag: 'Mesa virtual', st: 'No ar', d: 'Mesa virtual para Tormenta 20, em português. Fichas, rolagens no servidor, mapa, tokens e iniciativa em tempo real.', shots: ['Tela de entrada'] },
-    { tag: 'Hub de fãs', st: 'Em desenvolvimento', d: 'Hub de fãs de Silksong. Em vez de rolar um feed, você anda pelo mapa e encontra fanarts, mods e vídeos em cada lugar.', shots: ['Abertura', 'Posts dos fãs'] },
+    { tag: 'Mesa virtual', st: 'No ar', d: 'Mesa virtual para Tormenta 20, em português. Fichas, rolagens no servidor, mapa, tokens e iniciativa em tempo real.', shots: ['Tela de entrada'],
+      more: [
+        ['A mesa', 'Ficha completa em cinco abas, rolagens feitas no servidor, diário da sessão e tudo atualizando em tempo real para o grupo.'],
+        ['Para quem mestra', 'Mapas e cenas, bestiário, tokens escondidos, névoa e pontos de luz, além de régua, cone e área para medir ao vivo.'],
+        ['Campanhas', 'Cria a campanha, chama o grupo por código, link ou e-mail e marca a agenda.'],
+        ['No celular', 'Mapa, ficha e diário em abas, com zoom de pinça no mapa.'],
+      ],
+    },
+    { tag: 'Hub de fãs', st: 'Em desenvolvimento', d: 'Hub de fãs de Silksong. Em vez de rolar um feed, você anda pelo mapa e encontra fanarts, mods e vídeos em cada lugar.', shots: ['Abertura', 'Posts dos fãs'],
+      more: [
+        ['A ideia', 'Cada ponto do mapa de Pharloom guarda o que os fãs fizeram ali: fanarts, mods, textos curtos, vídeos e áudios.'],
+        ['De onde veio', 'É a continuação da Hollow Page, um mural de fanarts que fiz na faculdade.'],
+        ['Já funciona', 'A página inicial e as contas, com e-mail e senha.'],
+        ['A caminho', 'O mapa com regiões e salas, a publicação dos posts, o perfil e as conquistas. Projeto de fã, sem ligação com a Team Cherry.'],
+      ],
+    },
   ],
   exp: {
+    more: {
+      'exp-pwc': ['Estágio em front-end e UI, de 2023 a abril de 2026, em um ambiente de micro-frontends com React, TypeScript, Angular e Nest.js.', 'As telas conversavam com APIs REST por Axios e Fetch, com o estado em Redux e Context API. Testei com Jest e Testing Library, trabalhei com pipelines de CI/CD, desenhei interfaces no Figma e montei soluções em Appian.'],
+      'exp-eluti': ['Operador de caixa no setor de reciclagem de metais, de junho de 2020 a março de 2022.', 'Abria, fechava e conferia o caixa todos os dias, pagava os fornecedores a partir da pesagem e da cotação dos materiais, atendia o público e registrava as operações.'],
+      'exp-sptech': ['Análise e Desenvolvimento de Sistemas, de 2023 a 2025.', 'Cursei a faculdade no mesmo período do estágio na PwC Brasil.'],
+      'exp-etec': ['Curso técnico, de 2021 a 2022.', 'Feito na mesma época em que eu trabalhava na ELUTI.'],
+    } as Record<string, string[]>,
     work: 'Trabalho', edu: 'Formação', langs: 'Idiomas', line: 'Linha do tempo',
     pwcY: '2023 a abr. 2026', pwcR: 'Estagiário, front-end e UI',
     pwc: ['React, TypeScript, Angular e Nest.js em micro-frontends', 'APIs REST com Axios e Fetch; Redux e Context API', 'Jest e Testing Library; pipelines de CI/CD', 'Interfaces no Figma e soluções em Appian'],
@@ -55,6 +76,7 @@ const en: Tx = {
   role: 'Full stack developer', skip: 'Click or press any key to skip', pick: 'or scroll to choose', opens: 'opens', theme: 'theme',
   mouse: 'Mouse only: click an object', back: 'Back to menu', keyBack: 'back to menu', keyGame: 'or scroll to switch games',
   keySaves: 'move through the saves', night: 'Night mode', day: 'Light mode', lang: 'Language', soundOn: 'Turn sound on', soundOff: 'Mute',
+  view: 'See details', shelfBack: 'Back to the shelf', tapPlay: 'Click the disc to play', notYet: 'Not live yet', booting: 'Starting', newTab: 'Opening in a new tab', blocked: 'Your browser held the new tab. Open it here:', openG: 'Open',
   play: 'Play', soon: 'Coming soon', code: 'View code', platform: 'Platform', browser: 'Browser', built: 'Built with', screens: 'Screens of',
   save: 'Save', of: 'of', used: 'Where I used it', port: 'this portfolio', goTo: 'Go to',
   to: 'To', name: 'Your name', email: 'Your email', msg: 'Message', send: 'Drop it in the box', posted: 'Posted',
@@ -75,10 +97,30 @@ const en: Tx = {
   ],
   photo: 'Photo of Tiago Alves',
   games: [
-    { tag: 'Virtual tabletop', st: 'Live', d: 'Virtual tabletop for Tormenta 20, in Portuguese. Character sheets, server-side rolls, map, tokens and initiative in real time.', shots: ['Login screen'] },
-    { tag: 'Fan hub', st: 'In development', d: 'A fan hub for Silksong. Instead of scrolling a feed, you walk the map and find fan art, mods and videos in each place.', shots: ['Opening', 'Fan posts'] },
+    { tag: 'Virtual tabletop', st: 'Live', d: 'Virtual tabletop for Tormenta 20, in Portuguese. Character sheets, server-side rolls, map, tokens and initiative in real time.', shots: ['Login screen'],
+      more: [
+        ['The table', 'A full character sheet in five tabs, rolls made on the server, a session journal and everything live for the whole group.'],
+        ['For the game master', 'Maps and scenes, a bestiary, hidden tokens, fog and light points, plus ruler, cone and area measured live.'],
+        ['Campaigns', 'Create a campaign, invite the group by code, link or email and set the schedule.'],
+        ['On the phone', 'Map, sheet and journal in tabs, with pinch zoom on the map.'],
+      ],
+    },
+    { tag: 'Fan hub', st: 'In development', d: 'A fan hub for Silksong. Instead of scrolling a feed, you walk the map and find fan art, mods and videos in each place.', shots: ['Opening', 'Fan posts'],
+      more: [
+        ['The idea', 'Every spot on the Pharloom map keeps what fans made there: fan art, mods, short texts, videos and audio.'],
+        ['Where it came from', 'It follows Hollow Page, a fan art wall I made at university.'],
+        ['Already working', 'The home page and accounts, with email and password.'],
+        ['On the way', 'The map with regions and rooms, publishing posts, profiles and achievements. A fan project, not affiliated with Team Cherry.'],
+      ],
+    },
   ],
   exp: {
+    more: {
+      'exp-pwc': ['Front-end and UI internship, from 2023 to April 2026, in a micro-frontend setup with React, TypeScript, Angular and Nest.js.', 'The screens talked to REST APIs through Axios and Fetch, with state in Redux and Context API. I tested with Jest and Testing Library, worked with CI/CD pipelines, designed interfaces in Figma and built solutions in Appian.'],
+      'exp-eluti': ['Cashier in a metal recycling business, from June 2020 to March 2022.', 'I opened, closed and checked the till every day, paid suppliers based on the weight and price of the materials, served the public and recorded the transactions.'],
+      'exp-sptech': ['Systems Analysis and Development, from 2023 to 2025.', 'I studied during the same period as the PwC Brasil internship.'],
+      'exp-etec': ['Technical course, from 2021 to 2022.', 'Taken while I was working at ELUTI.'],
+    } as Record<string, string[]>,
     work: 'Work', edu: 'Education', langs: 'Languages', line: 'Timeline',
     pwcY: '2023 to Apr. 2026', pwcR: 'Intern, front-end and UI',
     pwc: ['React, TypeScript, Angular and Nest.js in micro-frontends', 'REST APIs with Axios and Fetch; Redux and Context API', 'Jest and Testing Library; CI/CD pipelines', 'Interfaces in Figma and solutions in Appian'],
@@ -97,6 +139,7 @@ const de: Tx = {
   role: 'Full-Stack-Entwickler', skip: 'Klicken oder eine Taste drücken zum Überspringen', pick: 'oder scrollen zum Wählen', opens: 'öffnet', theme: 'Thema',
   mouse: 'Nur mit der Maus: ein Objekt anklicken', back: 'Zurück zum Menü', keyBack: 'zurück zum Menü', keyGame: 'oder scrollen wechselt das Spiel',
   keySaves: 'durch die Spielstände', night: 'Nachtmodus', day: 'Hellmodus', lang: 'Sprache', soundOn: 'Ton einschalten', soundOff: 'Stummschalten',
+  view: 'Details ansehen', shelfBack: 'Zurück zum Regal', tapPlay: 'Zum Spielen auf die Disc klicken', notYet: 'Noch nicht online', booting: 'Startet', newTab: 'Wird in einem neuen Tab geöffnet', blocked: 'Der Browser hat den neuen Tab blockiert. Hier öffnen:', openG: 'Öffnen',
   play: 'Spielen', soon: 'Bald spielbar', code: 'Code ansehen', platform: 'Plattform', browser: 'Browser', built: 'Gebaut mit', screens: 'Bilder von',
   save: 'Spielstand', of: 'von', used: 'Wo ich es genutzt habe', port: 'dieses Portfolio', goTo: 'Gehe zu',
   to: 'An', name: 'Dein Name', email: 'Deine E-Mail', msg: 'Nachricht', send: 'Einwerfen', posted: 'Versandt',
@@ -117,10 +160,30 @@ const de: Tx = {
   ],
   photo: 'Foto von Tiago Alves',
   games: [
-    { tag: 'Virtueller Spieltisch', st: 'Online', d: 'Virtueller Spieltisch für Tormenta 20, auf Portugiesisch. Charakterbögen, Würfe auf dem Server, Karte, Tokens und Initiative in Echtzeit.', shots: ['Anmeldeseite'] },
-    { tag: 'Fan-Hub', st: 'In Entwicklung', d: 'Ein Fan-Hub für Silksong. Statt durch einen Feed zu scrollen, läufst du über die Karte und findest an jedem Ort Fanart, Mods und Videos.', shots: ['Startbildschirm', 'Fan-Beiträge'] },
+    { tag: 'Virtueller Spieltisch', st: 'Online', d: 'Virtueller Spieltisch für Tormenta 20, auf Portugiesisch. Charakterbögen, Würfe auf dem Server, Karte, Tokens und Initiative in Echtzeit.', shots: ['Anmeldeseite'],
+      more: [
+        ['Der Tisch', 'Ein vollständiger Charakterbogen in fünf Tabs, Würfe auf dem Server, ein Sitzungstagebuch und alles live für die ganze Gruppe.'],
+        ['Für die Spielleitung', 'Karten und Szenen, ein Bestiarium, versteckte Tokens, Nebel und Lichtpunkte, dazu Lineal, Kegel und Fläche live gemessen.'],
+        ['Kampagnen', 'Kampagne anlegen, die Gruppe per Code, Link oder E-Mail einladen und Termine festlegen.'],
+        ['Am Handy', 'Karte, Bogen und Tagebuch in Tabs, mit Pinch-Zoom auf der Karte.'],
+      ],
+    },
+    { tag: 'Fan-Hub', st: 'In Entwicklung', d: 'Ein Fan-Hub für Silksong. Statt durch einen Feed zu scrollen, läufst du über die Karte und findest an jedem Ort Fanart, Mods und Videos.', shots: ['Startbildschirm', 'Fan-Beiträge'],
+      more: [
+        ['Die Idee', 'Jeder Ort auf der Karte von Pharloom bewahrt, was Fans dort gemacht haben: Fanart, Mods, kurze Texte, Videos und Audio.'],
+        ['Woher es kommt', 'Es setzt Hollow Page fort, eine Fanart-Wand, die ich im Studium gebaut habe.'],
+        ['Läuft schon', 'Die Startseite und die Konten mit E-Mail und Passwort.'],
+        ['In Arbeit', 'Die Karte mit Regionen und Räumen, das Veröffentlichen, Profile und Erfolge. Ein Fanprojekt ohne Verbindung zu Team Cherry.'],
+      ],
+    },
   ],
   exp: {
+    more: {
+      'exp-pwc': ['Praktikum in Front-end und UI, von 2023 bis April 2026, in einer Micro-Frontend-Umgebung mit React, TypeScript, Angular und Nest.js.', 'Die Oberflächen sprachen über Axios und Fetch mit REST-APIs, der Zustand lag in Redux und der Context API. Ich habe mit Jest und Testing Library getestet, mit CI/CD-Pipelines gearbeitet, Oberflächen in Figma entworfen und Lösungen in Appian gebaut.'],
+      'exp-eluti': ['Kassierer in einem Betrieb für Metallrecycling, von Juni 2020 bis März 2022.', 'Ich habe täglich die Kasse geöffnet, geschlossen und geprüft, Lieferanten nach Gewicht und Preis des Materials bezahlt, Kunden bedient und die Vorgänge erfasst.'],
+      'exp-sptech': ['Systemanalyse und -entwicklung, von 2023 bis 2025.', 'Studiert im selben Zeitraum wie das Praktikum bei PwC Brasil.'],
+      'exp-etec': ['Technische Ausbildung, von 2021 bis 2022.', 'Während meiner Zeit bei ELUTI.'],
+    } as Record<string, string[]>,
     work: 'Arbeit', edu: 'Ausbildung', langs: 'Sprachen', line: 'Zeitleiste',
     pwcY: '2023 bis Apr. 2026', pwcR: 'Praktikant, Front-end und UI',
     pwc: ['React, TypeScript, Angular und Nest.js in Micro-Frontends', 'REST-APIs mit Axios und Fetch; Redux und Context API', 'Jest und Testing Library; CI/CD-Pipelines', 'Interfaces in Figma und Lösungen in Appian'],
@@ -144,6 +207,8 @@ export const GAMES: Game[] = [
 ];
 
 export type Cat = keyof Tx['cats'];
+/** Uma cor por área, usada no quadradinho da Stack. */
+export const CATC: Record<Cat, string> = { front: '#3a7fd6', back: '#3c9a4c', data: '#a259ff', ship: '#f08a24', design: '#e0457b' };
 export type Tool = { n: string; c: string; where: string[]; cat: Cat };
 /* As 8 primeiras montam o emblema do boot. PORT vira "este portfólio" no idioma da vez. */
 const T = (n: string, c: string, where: string[], cat: Cat): Tool => ({ n, c, where, cat });

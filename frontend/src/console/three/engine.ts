@@ -184,6 +184,8 @@ export function make(build: Build): Obj {
   const bx = new THREE.Box3().setFromObject(piv);
   const sz = bx.getSize(new THREE.Vector3());
   const ct = bx.getCenter(new THREE.Vector3());
+  /* quem muda de arranjo depois de montado diz onde fica o próprio centro */
+  if (inner.userData.cx !== undefined) ct.x = inner.userData.cx;
   const k = inner.userData.unit || 2 / Math.max(sz.x, sz.y, sz.z);
   const t = 0.03 / k;
   const list: THREE.Mesh[] = [];

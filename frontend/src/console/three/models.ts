@@ -448,7 +448,31 @@ function caixa(g: THREE.Group, M: MF, gi: number) {
   return g;
 }
 
+/** Disco de um jogo, de frente, girando no próprio plano. */
+function solto(gi: number): Build {
+  return (g, M) => {
+    const ud = g.userData;
+    ud.still = 1;
+    ud.ry0 = 0;
+    ud.cam = [0, 0, 4.2];
+    ud.camA = 1;
+    const d = new THREE.Group();
+    g.add(d);
+    disc(d, M, 1, 0.09, 0.05, texHD(256, 256, discArt(GAMES[gi]), 4));
+    let last = 0, speed = 0.0009;
+    ud.fast = false;
+    ud.tick = (t: number) => {
+      const dt = last ? Math.min(60, t - last) : 16;
+      last = t;
+      speed += ((ud.fast ? 0.03 : 0.0009) - speed) * 0.03;
+      d.rotation.z -= dt * speed;
+    };
+  };
+}
+
 export const BUILD: Record<string, Build> = {
+  disco0: solto(0),
+  disco1: solto(1),
   /* emblema do boot: cada peça na cor de uma ferramenta */
   monograma(g, M) {
     const pcs: THREE.Mesh[] = [];
@@ -535,7 +559,7 @@ export const BUILD: Record<string, Build> = {
     const ink = M(0x0d0f14);
     ink.side = THREE.BackSide;
     flat(mesh(g, ring(R + t, H - t, D + 2 * t, 0.055), ink));
-    const lit = M(0x8b93a3), shine = M(0xc3cbd9), label = M(RED), core = M(0xeef1f6);
+    const lit = M(0x8b93a3), shine = M(0xc3cbd9), core = M(0xeef1f6);
     const arc = (ro: number, ri: number, a0: number, a1: number) =>
       new THREE.ShapeGeometry(new THREE.Shape().absarc(0, 0, ro, a0, a1, false).absarc(0, 0, ri, a1, a0, true), 32);
     [0, Math.PI].forEach((turn) => {
@@ -547,10 +571,9 @@ export const BUILD: Record<string, Build> = {
         flat(mesh(f, arc(0.86, 0.52, a, a + 0.46), shine, [0, 0, D / 2 + 0.004]));
         flat(mesh(f, arc(0.86, 0.52, a + 0.58, a + 0.72), shine, [0, 0, D / 2 + 0.004]));
       });
-      flat(mesh(f, ring(0.45, H, 0.07, 0.02), label, [0, 0, D / 2 + 0.02]));
-      flat(mesh(f, ring(0.26, H, 0.05, 0.015), core, [0, 0, D / 2 + 0.06]));
+      flat(mesh(f, ring(0.28, H, 0.05, 0.015), core, [0, 0, D / 2 + 0.015]));
     });
-    flat(mesh(g, new THREE.CylinderGeometry(H, H, D + 0.17, 48, 1, true), Object.assign(M(DARK), { side: THREE.DoubleSide }), null, [Math.PI / 2, 0, 0]));
+    flat(mesh(g, new THREE.CylinderGeometry(H, H, D + 0.08, 48, 1, true), Object.assign(M(DARK), { side: THREE.DoubleSide }), null, [Math.PI / 2, 0, 0]));
   },
   estante(g, M) {
     const ud = g.userData;
@@ -580,7 +603,8 @@ export const BUILD: Record<string, Build> = {
       c.userData.lit = 1;
       return c;
     });
-    const gap = 3.1;
+    const gap = 2.6;
+    ud.cx = 0.45;
     const arw = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.3, 4), M(0x3d8bff));
     arw.rotation.x = Math.PI;
     g.add(arw);
@@ -589,7 +613,7 @@ export const BUILD: Record<string, Build> = {
     const place = (c: THREE.Group, i: number, k: number) => {
       const o = i - ud.sel, s = !o, u = c.userData, hv = i === ud.hov && !s;
       u.goal = s ? 1 : 0;
-      const x = s ? 1.25 : o * gap + (o < 0 ? -0.6 : 1.25), z = s ? 0.3 : -0.7, ry = s ? 0.12 : o < 0 ? 0.8 : -0.8, sc = s ? 1 : hv ? 0.86 : 0.75;
+      const x = s ? 0 : o < 0 ? -1.9 + (o + 1) * gap : 3.02 + (o - 1) * gap, z = s ? 0.3 : -0.7, ry = s ? 0.12 : o < 0 ? 0.8 : -0.8, sc = s ? 1 : hv ? 0.86 : 0.75;
       c.position.x += (x - c.position.x) * k;
       c.position.z += (z - c.position.z) * k;
       c.rotation.y += (ry - c.rotation.y) * k;

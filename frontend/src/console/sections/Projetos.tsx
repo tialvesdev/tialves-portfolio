@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { GAMES } from '../content';
+import { GAMES, type Tx } from '../content';
 import type { SecProps } from '../SectionWindow';
 import { gameAt, icon } from '../three/stage';
 import { RM } from '../three/engine';
@@ -7,6 +7,9 @@ import { play } from '../sound';
 
 /** Projetos: a estante em carrossel; o jogo escolhido fica no meio, aberto, e os outros de lado. */
 export function Projetos({ L, jump }: SecProps) {
+  const [full, setFull] = useState(false);
+  const fullRef = useRef(full);
+  fullRef.current = full;
   const est = icon('s:projetos', 'estante');
   const [gi, setGi] = useState(() => jump?.game ?? 0);
   const [shot, setShot] = useState(0);
@@ -29,6 +32,13 @@ export function Projetos({ L, jump }: SecProps) {
 
   useEffect(() => {
     const kd = (e: KeyboardEvent) => {
+      if (fullRef.current) return;
+      if (e.key === 'Enter' && !(e.target as HTMLElement).closest?.('button,a')) {
+        e.preventDefault();
+        play('open');
+        setFull(true);
+        return;
+      }
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault();
         setRef.current(giRef.current + (e.key === 'ArrowRight' ? 1 : -1));
@@ -36,7 +46,7 @@ export function Projetos({ L, jump }: SecProps) {
     };
     let acc = 0, lock = 0;
     const wh = (e: WheelEvent) => {
-      if ((e.target as HTMLElement).closest('#sC')) return;
+      if (fullRef.current || (e.target as HTMLElement).closest('#sC')) return;
       const now = performance.now();
       acc += e.deltaY || e.deltaX;
       if (now < lock) return;
@@ -58,6 +68,21 @@ export function Projetos({ L, jump }: SecProps) {
   const shots = G.img.map((src, k) => [src, T.shots[k]] as const);
   const [src, alt] = shots[Math.min(shot, shots.length - 1)];
   const style = { '--c': G.c, '--gbg': G.bg, '--gfg': G.fg } as React.CSSProperties;
+  const open = () => {
+    play('open');
+    setFull(true);
+  };
+  if (full)
+    return (
+      <Detalhes
+        L={L}
+        gi={gi}
+        onBack={() => {
+          play('back');
+          setFull(false);
+        }}
+      />
+    );
   return (
     <div className="sbody">
       <div className="stg">
@@ -70,18 +95,23 @@ export function Projetos({ L, jump }: SecProps) {
           onPointerMove={(e) => {
             const h = gameAt(e, e.currentTarget);
             est.ud.hov = h;
-            e.currentTarget.style.cursor = h >= 0 && h !== gi ? 'pointer' : '';
+            e.currentTarget.style.cursor = h >= 0 ? 'pointer' : '';
           }}
           onPointerLeave={() => (est.ud.hov = -1)}
           onClick={(e) => {
+            /* um disco do lado vem para o centro; o do centro abre os detalhes */
             const h = gameAt(e, e.currentTarget);
-            if (h >= 0) set(h);
+            if (h === gi) open();
+            else if (h >= 0) set(h);
           }}
         />
         <div className="gnav">
           <span className="gsel">
             {gi + 1} / {GAMES.length}
           </span>
+          <button className="btn" type="button" onClick={open}>
+            {L.view}
+          </button>
         </div>
       </div>
       <div className="sc" id="sC">
@@ -135,6 +165,126 @@ export function Projetos({ L, jump }: SecProps) {
             )}
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Tela do jogo: o disco no topo e tudo sobre o projeto. Clicar no disco inicia o jogo numa aba nova. */
+function Detalhes({ L, gi, onBack }: { L: Tx; gi: number; onBack: () => void }) {
+  const G = GAMES[gi], T = L.games[gi];
+  const dsc = icon('d:' + gi, 'disco' + gi);
+  const [run, setRun] = useState<'' | 'boot' | 'held'>('');
+  const timer = useRef(0);
+  const backRef = useRef(onBack);
+  backRef.current = onBack;
+
+  const stop = () => {
+    clearTimeout(timer.current);
+    dsc.ud.fast = false;
+    setRun('');
+  };
+  const start = () => {
+    if (!G.play) return play('error');
+    if (run) return;
+    play('boot');
+    dsc.ud.fast = true;
+    setRun('boot');
+    /* curto o bastante para o navegador ainda ligar a nova aba ao clique */
+    timer.current = window.setTimeout(
+      () => {
+        const w = window.open(G.play, '_blank');
+        if (!w) return setRun('held');
+        w.opener = null;
+        w.focus();
+        stop();
+      },
+      RM ? 200 : 2200,
+    );
+  };
+
+  useEffect(() => {
+    /* Esc aqui volta para a estante, não para o menu */
+    const kd = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' && e.key !== 'Backspace') return;
+      e.preventDefault();
+      e.stopPropagation();
+      backRef.current();
+    };
+    addEventListener('keydown', kd, true);
+    return () => {
+      removeEventListener('keydown', kd, true);
+      clearTimeout(timer.current);
+      dsc.ud.fast = false;
+    };
+  }, [dsc]);
+
+  const style = { '--c': G.c, '--gbg': G.bg, '--gfg': G.fg, '--s': G.sc } as React.CSSProperties;
+  return (
+    <div className={`gfull${run ? ' run' : ''}`} style={style}>
+      <button className="btn back" type="button" onClick={onBack}>
+        <kbd>Esc</kbd>
+        <span>{L.shelfBack}</span>
+      </button>
+      <div className="gtopo">
+        <button className="gdisco" type="button" onClick={start} aria-label={G.play ? `${L.play} ${G.n}` : `${G.n}: ${L.notYet}`}>
+          <span className="vp" data-vp={'d:' + gi} aria-hidden="true" />
+        </button>
+        <p className="gcall" role="status">
+          {run === 'boot' ? `${L.booting} ${G.n}. ${L.newTab}` : G.play ? L.tapPlay : L.notYet}
+        </p>
+        {run === 'boot' && <i className="gload" aria-hidden="true" />}
+        {run === 'held' && (
+          <p className="gheld">
+            {L.blocked}{' '}
+            <a className="btn go" href={G.play} target="_blank" rel="noopener" onClick={stop}>
+              {L.openG} {G.n}
+            </a>
+          </p>
+        )}
+      </div>
+      <div className="gcorpo">
+        <header>
+          <div className="gtop">
+            <span className="tag">{T.tag}</span>
+            <span className="st">{T.st}</span>
+          </div>
+          <h3>{G.n}</h3>
+          <p>{T.d}</p>
+        </header>
+        <div className="gmais">
+          {T.more.map(([t, d]) => (
+            <section key={t}>
+              <h4>{t}</h4>
+              <p>{d}</p>
+            </section>
+          ))}
+        </div>
+        <div className="gfotos">
+          {G.img.map((src, k) => (
+            <figure key={src}>
+              <img src={src} alt={`${G.n}: ${T.shots[k]}`} />
+              <figcaption>{T.shots[k]}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <footer>
+          <dl>
+            <div>
+              <dt>{L.platform}</dt>
+              <dd>{L.browser}</dd>
+            </div>
+            <div>
+              <dt>{L.built}</dt>
+              <dd>{G.k.join(', ')}</dd>
+            </div>
+          </dl>
+          {G.code && (
+            <a className="btn go" href={G.code} target="_blank" rel="noopener">
+              {L.code}
+            </a>
+          )}
+        </footer>
       </div>
     </div>
   );

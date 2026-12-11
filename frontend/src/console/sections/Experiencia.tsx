@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { SecProps } from '../SectionWindow';
 import { icon } from '../three/stage';
+import { play } from '../sound';
 
 /* linha do tempo: de 2020 até meados de 2026, em anos com fração de mês */
 const Y0 = 2020, Y1 = 2026.5, SPAN = Y1 - Y0;
@@ -21,7 +22,13 @@ export function Experiencia({ L, jump }: SecProps) {
   const e = L.exp;
   const years = Array.from({ length: Math.floor(SPAN) + 1 }, (_, i) => Y0 + i);
 
+  const [open, setOpen] = useState<string | null>(null);
+  const row = ROWS.find((r) => r.id === open);
+  const role = { 'exp-pwc': e.pwcR, 'exp-eluti': e.elR, 'exp-sptech': e.spR, 'exp-etec': e.etR };
+
   const go = (id: string) => {
+    play('click');
+    setOpen(id);
     const el = sc.current?.querySelector<HTMLElement>('#' + id);
     if (!el) return;
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -55,15 +62,15 @@ export function Experiencia({ L, jump }: SecProps) {
               </div>
             </div>
             {ROWS.map((r, i) => (
-              <div className="lt-row" key={r.id}>
+              <div className={`lt-row${open === r.id ? ' on' : ''}`} key={r.id} onClick={() => go(r.id)}>
                 <b>{r.n}</b>
                 <div className="lt-tr">
                   <button
                     type="button"
                     className="lt-bar"
                     aria-label={`${r.n}, ${e[r.y]}`}
+                    aria-pressed={open === r.id}
                     style={{ '--a': pct(r.a), '--w': `${((r.b - r.a) / SPAN) * 100}%`, '--c': COL[r.k], '--d': `${300 + i * 120}ms` } as CSSProperties}
-                    onClick={() => go(r.id)}
                   />
                 </div>
               </div>
@@ -76,14 +83,24 @@ export function Experiencia({ L, jump }: SecProps) {
               ))}
             </div>
           </div>
+          {row && (
+            <article className="xp" key={row.id} aria-live="polite" style={{ '--c': COL[row.k] } as CSSProperties}>
+              <h3>{row.n}</h3>
+              <p className="xr">{role[row.id]}</p>
+              <span className="yr">{e[row.y]}</span>
+              {e.more[row.id].map((x) => (
+                <p key={x}>{x}</p>
+              ))}
+            </article>
+          )}
         </div>
       </div>
       <div className="sc" id="sC" ref={sc}>
         <div className="paper">
           <p className="ph">{e.work}</p>
-          <section className="pe" id="exp-pwc">
+          <section className="pe go" id="exp-pwc" onClick={() => go('exp-pwc')}>
             <span className="yr">{e.pwcY}</span>
-            <b>PwC Brasil</b>
+            <button type="button">PwC Brasil</button>
             <span className="rl">{e.pwcR}</span>
             <ul>
               {e.pwc.map((x) => (
@@ -92,9 +109,9 @@ export function Experiencia({ L, jump }: SecProps) {
             </ul>
             <p className="gag">{e.gag}</p>
           </section>
-          <section className="pe" id="exp-eluti">
+          <section className="pe go" id="exp-eluti" onClick={() => go('exp-eluti')}>
             <span className="yr">{e.elY}</span>
-            <b>ELUTI</b>
+            <button type="button">ELUTI</button>
             <span className="rl">{e.elR}</span>
             <ul>
               {e.el.map((x) => (
@@ -103,14 +120,14 @@ export function Experiencia({ L, jump }: SecProps) {
             </ul>
           </section>
           <p className="ph">{e.edu}</p>
-          <section className="pe" id="exp-sptech">
+          <section className="pe go" id="exp-sptech" onClick={() => go('exp-sptech')}>
             <span className="yr">{e.spY}</span>
-            <b>SPTech</b>
+            <button type="button">SPTech</button>
             <span className="rl">{e.spR}</span>
           </section>
-          <section className="pe" id="exp-etec">
+          <section className="pe go" id="exp-etec" onClick={() => go('exp-etec')}>
             <span className="yr">{e.etY}</span>
-            <b>ETEC</b>
+            <button type="button">ETEC</button>
             <span className="rl">{e.etR}</span>
           </section>
           <p className="ph">{e.langs}</p>

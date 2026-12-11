@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { TOOLS, WHERE_TO } from '../content';
+import { CATC, TOOLS, WHERE_TO } from '../content';
 import type { SecProps } from '../SectionWindow';
 import { icon } from '../three/stage';
 import { play } from '../sound';
@@ -57,7 +57,7 @@ export function Stack({ L, openSec }: SecProps) {
             {L.save} {String(ti + 1).padStart(2, '0')} {L.of} {TOOLS.length}
           </span>
           <h3 className="big">{t.n}</h3>
-          <p className="tcat" style={{ '--c': t.c } as CSSProperties}>
+          <p className="tcat" style={{ '--c': CATC[t.cat] } as CSSProperties}>
             {L.cats[t.cat]}
           </p>
           <h4 className="sub">{L.used}</h4>

@@ -109,7 +109,7 @@ function build() {
   timer = window.setInterval(pump, 90);
 }
 
-export type Fx = 'click' | 'move' | 'open' | 'back' | 'theme' | 'send' | 'sent' | 'error' | 'jump' | 'hit';
+export type Fx = 'click' | 'move' | 'open' | 'back' | 'theme' | 'send' | 'sent' | 'error' | 'jump' | 'hit' | 'boot';
 const FX: Record<Fx, (t: number) => void> = {
   click: (t) => note({ at: t, midi: 84, to: 79, dur: 0.07, vol: 0.22, type: 'triangle' }),
   move: (t) => {
@@ -126,6 +126,10 @@ const FX: Record<Fx, (t: number) => void> = {
   },
   error: (t) => [0, 0.13].forEach((d) => note({ at: t + d, midi: 50, dur: 0.11, vol: 0.14, type: 'square' })),
   jump: (t) => note({ at: t, midi: 64, to: 79, dur: 0.14, vol: 0.1, type: 'square' }),
+  boot: (t) => {
+    [60, 67, 72, 76, 79, 84].forEach((n, i) => note({ at: t + i * 0.11, midi: n, dur: 0.7, vol: 0.14, type: 'triangle' }));
+    note({ at: t, midi: 36, to: 60, dur: 1.4, vol: 0.2, attack: 0.5 });
+  },
   hit: (t) => note({ at: t, midi: 60, to: 36, dur: 0.38, vol: 0.14, type: 'square' }),
 };
 
