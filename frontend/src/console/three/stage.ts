@@ -57,6 +57,8 @@ function renderer(canvas: HTMLCanvasElement) {
 type Caco = { o: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; home: THREE.Vector3; c: THREE.Color; d: number; off: THREE.Vector3; rv: THREE.Vector3; xn: number };
 const CACOS: Caco[] = [];
 const emb = { root: new THREE.Group(), spin: new THREE.Group() };
+const edgeMat = new THREE.LineBasicMaterial({ color: 0xeaf1ff });
+let edges: THREE.LineSegments;
 type Shard = { o: THREE.Mesh; wa: number; wr: number; rx: number; ry: number; oa: number; or: number; oy: number; os: number };
 const SH: Shard[] = [];
 const WHITE = new THREE.Color(0xffffff);
@@ -86,6 +88,10 @@ function buildLogo() {
   G.sc.add(emb.root);
   const A = V(0, 0.85, 0), L = V(-0.95, -0.82, 0), R = V(0.95, -0.82, 0), C = V(0, -0.28, 0.5);
   const faces: [THREE.Vector3, THREE.Vector3, THREE.Vector3, number][] = [[A, L, C, 0x3d8bff], [A, C, R, 0x1f5fd0], [L, R, C, 0x9cc2ff]];
+  /* contorno das faces, como o traço dos outros modelos: claro no escuro, tinta no claro */
+  const eg = new THREE.BufferGeometry().setFromPoints([A, L, L, R, R, A, A, C, L, C, R, C]);
+  edges = new THREE.LineSegments(eg, edgeMat);
+  emb.spin.add(edges);
   faces.forEach(([a, b, c, col]) => {
     const parts: THREE.Vector3[][] = [];
     subdiv(a, b, c, 2, parts);
@@ -176,7 +182,7 @@ export function skipBoot() {
 function bootUI(bp: number) {
   blk.classList.toggle('off', bp > 2900);
   blk.classList.toggle('flash', bp > 2900 && bp < 3050);
-  bootTxt.classList.toggle('on', !booted && bp > 3100 && bp < 4600);
+  bootTxt.classList.toggle("on", !booted && bp > 3400 && bp < 4650);
   const k = Math.max(0, Math.min(7, Math.floor((bp - 300) / 240)));
   bootTool.classList.toggle('on', !booted && bp > 300 && bp < 2900);
   if (bootTool.dataset.k !== String(k)) {
@@ -187,10 +193,25 @@ function bootUI(bp: number) {
   if (bp > 5200) finishBoot();
 }
 
+const LOGO_W = 1.9, SOLO = 0.86, PAR = 0.62, TAN = Math.tan((34 / 2) * (Math.PI / 180));
+let lockBp = 0;
+function lockup(dist: number) {
+  const k = ease(cl((lockBp - 2950) / 650));
+  const ppu = innerHeight / (2 * dist * TAN), logoPx = LOGO_W * PAR * ppu, gap = Math.max(20, 0.3 * ppu * PAR);
+  const tw = bootTxt.offsetWidth, total = logoPx + gap + tw, f = Math.min(1, (innerWidth * 0.8) / total);
+  const start = (innerWidth - total * f) / 2, lx = (start + (logoPx * f) / 2 - innerWidth / 2) / ppu;
+  tmp.set(lx, 0.62, 0).project(G.cam);
+  bootTxt.style.left = `${start + (logoPx + gap) * f}px`;
+  bootTxt.style.top = `${((1 - tmp.y) / 2) * innerHeight}px`;
+  bootTxt.style.setProperty('--f', String(f));
+  return { x: lx * k, s: SOLO + (PAR * f - SOLO) * k };
+}
+
 function stepBg(t: number, dt: number) {
   fit(G);
   const asp = G.W / G.H, bp = t - S.T0, mi = ease(cl((bp - 4700) / 1000));
   bootUI(bp);
+  lockBp = bp;
   G.cam.aspect = asp;
   G.cam.updateProjectionMatrix();
   const narrow = asp < 1, far = Math.max(1, 1.25 / asp), bootD = Math.max(6.2, 1.6 / (0.306 * asp));
@@ -221,8 +242,12 @@ function stepBg(t: number, dt: number) {
   });
   if (!RM && bp > BOOM) embRy += dt * (mi > 0 ? 0.45 : 0.25);
   const pulse = 1 + Math.sin(cl((bp - BOOM) / 350) * Math.PI) * 0.1;
-  emb.root.position.copy(V(0, 0.62, 0)).lerp(V(0, narrow ? 2.2 : 3.5, -6), mi);
-  emb.root.scale.setScalar(Math.max(0.001, (1 - mi) * pulse * 0.86));
+  edges.visible = bp > 2250;
+  edgeMat.color.setHex(bp < BOOM || document.documentElement.dataset.modo === 'noite' ? 0xeaf1ff : 0x141a26);
+  /* depois do clarão a logo desliza para a esquerda e o nome entra ao lado */
+  const lk = lockup(bootD);
+  emb.root.position.copy(V(lk.x, 0.62, 0)).lerp(V(0, narrow ? 2.2 : 3.5, -6), mi);
+  emb.root.scale.setScalar(Math.max(0.001, (1 - mi) * pulse * lk.s));
   emb.root.visible = mi < 1;
   emb.spin.rotation.set(bp > BOOM ? Math.sin(embRy * 0.7) * 0.1 : 0, bp > BOOM ? Math.sin(embRy) * 0.45 : 0, 0);
   /* anel */

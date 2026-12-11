@@ -235,7 +235,7 @@ export default function ConsoleApp() {
     <>
       <div id="blk" />
       <canvas className="full" id="cvBg" ref={bg} aria-hidden="true" />
-      <div className="tg">
+      <div className={scr === 'boot' ? 'tg hid' : 'tg'}>
         <button
           className="mbtn"
           type="button"
