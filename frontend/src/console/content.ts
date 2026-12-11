@@ -238,14 +238,14 @@ export type Tool = { n: string; c: string; where: string[]; cat: Cat };
 /* As 8 primeiras montam o emblema do boot. PORT vira "este portfólio" no idioma da vez. */
 const T = (n: string, c: string, where: string[], cat: Cat): Tool => ({ n, c, where, cat });
 export const TOOLS: Tool[] = [
-  T('React', '#5ec8e8', ['PwC Brasil', 'Blume', 'Thurisan', 'Hollow Page', 'Pharloom'], 'front'),
+  T('React', '#5ec8e8', ['PwC Brasil', 'Thurisan', 'Hollow Page', 'Pharloom'], 'front'),
   T('TypeScript', '#3a7fd6', ['PwC Brasil', 'Thurisan', 'Hollow Page'], 'front'),
   T('Angular', '#d92b25', ['PwC Brasil'], 'front'),
   T('Java', '#f08a24', ['Pharloom'], 'back'),
   T('Spring Boot', '#3c9a4c', ['Pharloom'], 'back'),
-  T('Node.js', '#7cb342', ['Blume', 'Hollow Page'], 'back'),
+  T('Node.js', '#7cb342', ['Hollow Page'], 'back'),
   T('Figma', '#a259ff', ['PwC Brasil', 'PORT'], 'design'),
-  T('Docker', '#2b8fd0', ['Blume'], 'ship'),
+  T('Docker', '#2b8fd0', ['Hollow Page'], 'ship'),
   T('CI/CD', '#23a495', ['PwC Brasil'], 'ship'),
   T('Vite', '#646cff', ['Thurisan', 'Hollow Page'], 'front'),
   T('Nest.js', '#e0234e', ['PwC Brasil'], 'back'),
