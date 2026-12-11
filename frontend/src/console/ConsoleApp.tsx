@@ -47,6 +47,14 @@ export default function ConsoleApp() {
   const [nonce, setNonce] = useState(0);
   const [mudo, setMudo] = useState(isMuted);
   useEffect(startSound, []);
+  /* aviso curto (envio da carta): continua na tela depois que a seção fecha */
+  const [aviso, setAviso] = useState('');
+  useEffect(() => on('aviso', setAviso), []);
+  useEffect(() => {
+    if (!aviso) return;
+    const t = window.setTimeout(() => setAviso(''), 6000);
+    return () => clearTimeout(t);
+  }, [aviso]);
   const bg = useRef<HTMLCanvasElement>(null), top = useRef<HTMLCanvasElement>(null), nb = useRef<HTMLButtonElement>(null);
   const L = TX[lang];
 
@@ -66,7 +74,9 @@ export default function ConsoleApp() {
     setSel(S.sel);
   }, []);
   const openSec = useCallback(
-    (id: SecId, j?: Jump) => {
+    (id: SecId, j?: Jump, fromHistory?: boolean) => {
+      /* cada seção entra no histórico, para o Voltar do navegador fechar a seção em vez de sair do site */
+      if (!fromHistory) history[S.scr === 'sec' ? 'replaceState' : 'pushState']({ tv: 'sec', id }, '');
       const i = ORDER.indexOf(id);
       if (i !== S.sel) goTo(i, true);
       play('open');
@@ -81,13 +91,37 @@ export default function ConsoleApp() {
     },
     [goTo],
   );
-  const back = useCallback(() => {
+  const close = useCallback(() => {
     play('back');
     S.scr = 'menu';
     S.cur = null;
     S.mailFlag = false;
     setScr('menu');
     setCur(null);
+  }, []);
+  const back = useCallback(() => {
+    close();
+    if (history.state?.tv) history.back();
+  }, [close]);
+  useEffect(() => {
+    const pop = (e: PopStateEvent) => {
+      if (!e.state?.tv) {
+        if (S.scr === 'sec') close();
+      } else if (S.scr === 'menu') openSec(e.state.id, undefined, true);
+    };
+    addEventListener('popstate', pop);
+    return () => removeEventListener('popstate', pop);
+  }, [close, openSec]);
+  /* as abas do menu só aparecem para quem navega com Tab */
+  useEffect(() => {
+    const kd = (e: KeyboardEvent) => e.key === 'Tab' && (document.documentElement.dataset.tab = '1');
+    const pd = () => delete document.documentElement.dataset.tab;
+    addEventListener('keydown', kd);
+    addEventListener('pointerdown', pd);
+    return () => {
+      removeEventListener('keydown', kd);
+      removeEventListener('pointerdown', pd);
+    };
   }, []);
 
   /* a cena 3D liga uma vez; ela avisa quando o boot acaba e quando um objeto do anel é clicado */
@@ -237,6 +271,9 @@ export default function ConsoleApp() {
       {scr === 'boot' && <p className="skip lbl">{L.skip}</p>}
       {scr === 'menu' && <Menu L={L} sel={sel} onPick={(i) => (i === S.sel ? openSec(ORDER[i]) : goTo(i))} />}
       {scr === 'sec' && cur && <SectionWindow key={nonce} id={cur} L={L} lang={lang} jump={jump} back={back} openSec={openSec} />}
+      <p className="aviso" role="status">
+        {aviso}
+      </p>
       <canvas className="full" id="cvTop" ref={top} aria-hidden="true" />
       <div className="crt" aria-hidden="true" />
     </>

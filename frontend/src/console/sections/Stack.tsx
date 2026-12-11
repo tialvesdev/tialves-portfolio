@@ -42,7 +42,10 @@ export function Stack({ L, openSec }: SecProps) {
         <div className="smain" id="sMain">
           <div className="saves" id="sGrid" ref={grid} role="listbox" aria-label={L.s.stack[0]}>
             {TOOLS.map((x, i) => (
-              <button key={x.n} type="button" className="sv" role="option" id={'tv' + i} aria-selected={i === ti} style={{ animationDelay: `${i * 35}ms` }} onClick={() => set(i)}>
+              <button key={x.n} type="button" className="sv" role="option" id={'tv' + i} aria-selected={i === ti} style={{ animationDelay: `${i * 35}ms` }} onClick={() => {
+                set(i);
+                if (matchMedia('(max-width:860px)').matches) requestAnimationFrame(() => document.querySelector('#sC')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+              }}>
                 <span className="vp" data-vp={'c:' + i} aria-hidden="true" />
                 <b>{x.n}</b>
                 <span className="mt">{L.cats[x.cat]}</span>

@@ -508,3 +508,58 @@ body{text-shadow:.7px 0 rgba(255,40,70,.32),-.7px 0 rgba(0,180,255,.32)}
 @keyframes gfundo{from{background-color:transparent}}
 @keyframes gsobe{from{opacity:0;transform:translateY(36px)}}
 @media (prefers-reduced-motion:reduce){.gfull,.gfull>.back,.gcall,.gcorpo>*{animation:none}}
+
+/* correções da avaliação de design */
+:root{--field:rgba(20,26,38,.52)}html[data-modo=noite]{--field:rgba(233,237,244,.46)}
+/* letras pequenas: mínimo maior e sem a franja do tubo */
+.lbl,.sub,.carta label,.gdet .tag,.gcorpo .tag,.gcorpo dt,.gfi dt,.gmain figcaption,.hlogo span,.sth,.btn.cp,.btn.go,.gsel,.gcall{font-size:12px}
+#sGrid .sv .mt{font-size:11px;letter-spacing:.06em}
+kbd,.hint .hk{font-size:11px}
+.lbl,.sub,.carta label,.keys,.hint,#sGrid .sv .mt,.gfi dt,.gcorpo dt,kbd,.lt-ax,.pe .yr{text-shadow:none}
+.ph{color:#b01f1a}html[data-modo=noite] .ph{color:#ff7a74}
+/* fonte de pixel que desenha o ç e os acentos direito */
+.dg,.runhud,.runmsg,.ph,.pe .yr,.pe .gag,.lt-ax span,.xp .yr{font-family:VT323,monospace}
+.ph,.runhud,.runmsg{font-size:18px}.pe .yr,.lt-ax span,.xp .yr{font-size:16px}.pe .gag{font-size:17px;line-height:1.3}
+/* alvos de toque */
+.btn.back,.btn.cp,.gth,.onde button,.pe button{min-height:44px}
+.canais .ext{width:44px;height:44px}
+.carta input{min-height:44px}
+.lt-row{min-height:44px}.lt-bar::before{content:"";position:absolute;inset:-13px 0}
+/* campos da carta visíveis, com foco e erro */
+.carta input{border-bottom-color:var(--field)}
+.carta textarea{background:repeating-linear-gradient(transparent 0 31px,var(--field) 31px 32px)}
+.carta textarea:focus{background:repeating-linear-gradient(transparent 0 31px,var(--ink) 31px 32px)}
+.carta input:focus-visible,.carta textarea:focus-visible{outline:2px solid var(--sel);outline-offset:4px;border-radius:2px}
+.carta [aria-invalid=true]{outline:2px solid var(--act);outline-offset:4px;border-radius:2px}
+/* foco visível no que antes ficava escondido */
+html[data-tab] .tabs:has(:focus-visible){width:auto;height:auto;overflow:visible;clip:auto;left:50%;top:20px;transform:translateX(-50%);display:flex;flex-wrap:nowrap;gap:22px;pointer-events:auto}
+.gnav .sr:focus-visible{position:static;width:auto;height:auto;overflow:visible;clip:auto;background:none;border:0;color:var(--ink);font:600 12px/1 Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;pointer-events:auto}
+/* aviso do envio: vidro desfocado, sem preenchimento com sombra */
+.aviso{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:7;margin:0;width:max-content;max-width:calc(100% - 32px);padding:12px 20px;border:1px solid var(--edge);border-radius:8px;background:var(--pane);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-weight:500;text-align:center}
+.aviso:empty{display:none}
+.hint .tq,.gtap{display:none}
+@media (pointer:coarse){.btn.back kbd{display:none}}
+
+@media(max-width:860px){
+/* menu: quem é o dono do site e como navegar */
+.hlogo{display:grid;left:16px;top:20px;bottom:auto}
+.hint{display:flex;bottom:44px;left:16px;right:16px;transform:none;justify-content:center;white-space:normal;text-align:center}
+.hint>span{display:none}.hint>.tq{display:inline}
+/* seção: uma coluna só, que rola inteira abaixo da faixa do topo */
+#sec .win{inset:68px 0 0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto}
+#sec .win::before{display:none}
+#sec .win>.bar,#sec .stg,#sec .sc{flex:none}
+#sec .win>.bar{padding:0 16px}
+#sec .win .btn.back,#sec .gfull>.back{position:fixed;left:16px;top:14px;margin:0;z-index:7}
+#sec .stg{min-height:0;padding:12px 16px}
+#sec .sc,#sec[data-k=projetos] .sc,#sec[data-k=experiencia] .sc{overflow:visible;padding:20px 18px 40px;background:var(--pane);border-top:1px solid var(--edge)}
+#sec[data-k=contato] .sc{order:1}#sec[data-k=contato] .stg{order:2;padding-bottom:32px}
+#sec[data-k=experiencia] .stg:has(.xp){max-height:none;overflow:visible}
+#sec .sbody .vp#sVp,#sec.wide .sbody .vp#sVp{height:max(200px,30svh)}
+#sec[data-k=experiencia] .sbody .vp#sVp,#sec[data-k=stack] .sbody .vp#sVp,#sec[data-k=contato] .sbody .vp#sVp,#sec[data-k=sobre] .sbody .vp#sVp{display:none}
+.gtap{display:block;font-size:13px;color:var(--soft)}
+#sec[data-k=projetos] .gnav{flex-direction:column;gap:6px}
+#sec[data-k=projetos] .gdet{display:block}
+#sec .gfull{flex:none;display:block;-webkit-backdrop-filter:none;backdrop-filter:none;padding-bottom:24px}
+#sec .gfull .gcorpo{overflow:visible}
+}

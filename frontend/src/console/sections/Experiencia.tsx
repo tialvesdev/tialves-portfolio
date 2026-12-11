@@ -38,7 +38,9 @@ export function Experiencia({ L, jump }: SecProps) {
     setOpen(id);
     const el = sc.current?.querySelector<HTMLElement>('#' + id);
     if (!el) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    /* em tela estreita o que interessa é a explicação, que fica logo abaixo do gráfico */
+    if (matchMedia('(max-width:860px)').matches) requestAnimationFrame(() => document.querySelector('#sec .xp')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+    else el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     el.classList.remove('hl');
     void el.offsetWidth;
     el.classList.add('hl');

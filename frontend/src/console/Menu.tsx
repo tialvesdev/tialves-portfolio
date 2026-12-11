@@ -54,6 +54,7 @@ export function Menu({ L, sel, onPick }: { L: Tx; sel: number; onPick: (i: numbe
   return (
     <section className="scr in" id="menu" aria-label="Menu">
       <div className="hint">
+        <span className="tq">{L.touch}</span>
         <span>
           <span className="hk">◀</span>
           <span className="hk">▶</span> <span>{L.pick}</span>

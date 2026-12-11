@@ -282,16 +282,20 @@ function stepTop(t: number, dt: number) {
   T.R.clear();
   if (S.scr !== 'sec') return;
   const k = T.W / innerWidth, since = t - S.openT;
+  /* em tela estreita a seção rola abaixo da faixa do topo: os modelos param ali */
+  const roof = document.querySelector('#sec .win')?.getBoundingClientRect().top ?? 0;
   document.querySelectorAll<HTMLElement>('#sec [data-vp]').forEach((el, idx) => {
     const o = ICON[el.dataset.vp!];
     if (!o) return;
     const r = el.getBoundingClientRect();
-    const L = Math.max(r.left, 0), Rr = Math.min(r.right, innerWidth), Tt = Math.max(r.top, 0), Bb = Math.min(r.bottom, innerHeight);
+    const L = Math.max(r.left, 0), Rr = Math.min(r.right, innerWidth), Tt = Math.max(r.top, roof), Bb = Math.min(r.bottom, innerHeight);
     if (Rr - L < 2 || Bb - Tt < 2) return;
     for (const q in ICON) ICON[q].root.visible = ICON[q] === o;
     const big = el.id === 'sVp', on = big || !!el.closest('[aria-selected=true]');
     if (!RM) o.ry += dt * (on ? (big ? 0.6 : 1.8) : 0.45);
-    o.spin.rotation.set(0, o.ud.still ? o.ud.ry0 ?? 0.08 : o.ry, 0);
+    /* os logos balançam de frente: girando por inteiro, viravam um risco de perfil */
+    const logo = el.dataset.vp!.startsWith('c:');
+    o.spin.rotation.set(0, o.ud.still ? o.ud.ry0 ?? 0.08 : logo ? Math.sin(o.ry) * 0.55 : o.ry, 0);
     o.root.position.y = on && !big && !RM ? Math.sin(t / 260) * 0.08 : 0;
     if (o.ud.up !== undefined && S.cur === 'contato') o.ud.up = S.mailFlag;
     if (el.id === 'mbV') o.spin.rotation.set(0, -0.6, 0);

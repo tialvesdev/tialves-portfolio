@@ -3,7 +3,7 @@ import type { CSSProperties, FormEvent } from 'react';
 import { sendContact } from '../../api/client';
 import { CONTATO, TOOLS } from '../content';
 import type { SecProps } from '../SectionWindow';
-import { S } from '../store';
+import { S, emit } from '../store';
 import { RM } from '../three/engine';
 import { icon } from '../three/stage';
 import { play } from '../sound';
@@ -87,6 +87,7 @@ function Stamp() {
   );
 }
 
+const DRAFT = 'tialves-carta';
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function mailClean() {
   document.querySelectorAll('#mbV,.envl').forEach((n) => n.remove());
@@ -167,6 +168,29 @@ export function Contato({ L, lang, back }: SecProps) {
     };
   }, []);
 
+  /* o rascunho fica guardado nesta aba: sair da seção não apaga o que foi digitado */
+  useEffect(() => {
+    const el = f.current;
+    if (!el) return;
+    try {
+      const d = JSON.parse(sessionStorage.getItem(DRAFT) || '{}') as Record<string, string>;
+      Object.entries(d).forEach(([k, v]) => {
+        const field = el.elements.namedItem(k) as HTMLInputElement | null;
+        if (field) field.value = v;
+      });
+    } catch {
+      /* sem armazenamento */
+    }
+  }, []);
+  const keep = () => {
+    f.current?.querySelectorAll('[aria-invalid]').forEach((n) => n.removeAttribute('aria-invalid'));
+    try {
+      sessionStorage.setItem(DRAFT, JSON.stringify(Object.fromEntries(new FormData(f.current!))));
+    } catch {
+      /* sem armazenamento */
+    }
+  };
+
   const restore = () => {
     const el = f.current;
     mailClean();
@@ -190,6 +214,9 @@ export function Contato({ L, lang, back }: SecProps) {
     const d = Object.fromEntries(new FormData(el)) as Record<string, string>;
     const bad = !d.name.trim() ? L.errName : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email) ? L.errMail : d.message.trim().length < 10 ? L.errMsg : '';
     if (bad) {
+      const field = el.elements.namedItem(bad === L.errName ? 'name' : bad === L.errMail ? 'email' : 'message') as HTMLElement;
+      field.setAttribute('aria-invalid', 'true');
+      field.focus();
       play('error');
       return setSt({ k: 'erro', t: bad });
     }
@@ -199,9 +226,11 @@ export function Contato({ L, lang, back }: SecProps) {
     const send = sendContact({ name: d.name.trim(), email: d.email.trim(), message: d.message.trim() });
     send.catch(() => undefined);
     await postAnim(el, d.name.trim());
+    emit('aviso', L.sending);
     try {
       await send;
     } catch {
+      emit('aviso', alive.current ? '' : L.fail);
       if (!alive.current) return;
       setBusy(false);
       restore();
@@ -209,6 +238,12 @@ export function Contato({ L, lang, back }: SecProps) {
       setSt({ k: 'erro', t: L.fail });
       return;
     }
+    try {
+      sessionStorage.removeItem(DRAFT);
+    } catch {
+      /* sem armazenamento */
+    }
+    emit('aviso', L.sentMsg);
     /* quem saiu da seção no meio do envio não é puxado de volta */
     if (!alive.current) return;
     play('sent');
@@ -220,7 +255,7 @@ export function Contato({ L, lang, back }: SecProps) {
     <div className="sbody">
       <div className="stg">
         <div className="smain" id="sMain">
-          <form className="carta" ref={f} noValidate onSubmit={submit}>
+          <form className="carta" ref={f} noValidate onSubmit={submit} onInput={keep}>
             <div className="cab">
               <div>
                 <span className="lbl">{L.to}</span>

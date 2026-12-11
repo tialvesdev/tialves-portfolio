@@ -23,6 +23,17 @@ export function Projetos({ L, jump }: SecProps) {
   };
   const openRef = useRef(() => {});
   const setRef = useRef(set);
+  /* o Voltar do navegador na tela do jogo devolve para a estante */
+  useEffect(() => {
+    const pop = (e: PopStateEvent) => {
+      if (e.state?.tv === 'sec' && fullRef.current) {
+        play('back');
+        setFull(false);
+      }
+    };
+    addEventListener('popstate', pop);
+    return () => removeEventListener('popstate', pop);
+  }, []);
   setRef.current = set;
   const giRef = useRef(gi);
   giRef.current = gi;
@@ -47,7 +58,8 @@ export function Projetos({ L, jump }: SecProps) {
     };
     let acc = 0, lock = 0;
     const wh = (e: WheelEvent) => {
-      if (fullRef.current || (e.target as HTMLElement).closest('#sC')) return;
+      /* em tela estreita a roda rola a página, não troca o jogo */
+      if (fullRef.current || matchMedia('(max-width:860px)').matches || (e.target as HTMLElement).closest('#sC')) return;
       const now = performance.now();
       acc += e.deltaY || e.deltaX;
       if (now < lock) return;
@@ -73,6 +85,7 @@ export function Projetos({ L, jump }: SecProps) {
     play('open');
     /* o disco voa de onde está na estante até o topo da tela */
     from.current = vp.current ? discAt(giRef.current, vp.current) : null;
+    history.pushState({ tv: 'game', id: 'projetos' }, '');
     setFull(true);
   };
   openRef.current = open;
@@ -85,6 +98,7 @@ export function Projetos({ L, jump }: SecProps) {
         onBack={() => {
           play('back');
           setFull(false);
+          if (history.state?.tv === 'game') history.back();
         }}
       />
     );
@@ -114,6 +128,7 @@ export function Projetos({ L, jump }: SecProps) {
           <span className="gsel">
             {gi + 1} / {GAMES.length}
           </span>
+          <span className="gtap">{L.tapDetails}</span>
           <button className="sr" type="button" onClick={open}>
             {L.view}
           </button>
@@ -183,6 +198,7 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
   const timer = useRef(0);
   const disco = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
+    document.querySelector('#sec .win')?.scrollTo(0, 0);
     const el = disco.current;
     if (!el || !from || RM) return;
     const r = el.getBoundingClientRect();

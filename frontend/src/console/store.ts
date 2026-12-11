@@ -13,9 +13,9 @@ export const S = {
   T0: 0,
 };
 
-type Events = { bootDone: []; open: [number]; step: [number] };
+type Events = { bootDone: []; open: [number]; step: [number]; aviso: [string] };
 type Fn<K extends keyof Events> = (...a: Events[K]) => void;
-const subs: { [K in keyof Events]: Set<Fn<K>> } = { bootDone: new Set(), open: new Set(), step: new Set() };
+const subs: { [K in keyof Events]: Set<Fn<K>> } = { bootDone: new Set(), open: new Set(), step: new Set(), aviso: new Set() };
 
 export function on<K extends keyof Events>(ev: K, fn: Fn<K>) {
   subs[ev].add(fn);
