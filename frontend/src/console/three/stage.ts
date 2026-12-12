@@ -1,0 +1,469 @@
+import * as THREE from 'three';
+import { MODEL, ORDER, TOOLS } from '../content';
+import { S, emit } from '../store';
+import { RM, make, num, psx, scene, texs, wireAll, type Obj } from './engine';
+import { BUILD } from './models';
+
+const ease = (x: number) => x * x * (3 - 2 * x);
+const cl = (x: number) => Math.max(0, Math.min(1, x));
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+const tmp = new THREE.Vector3();
+const N = ORDER.length;
+const R0 = 2.7, stepA = (Math.PI * 2) / N, SELC = 0x3d8bff;
+
+type Layer = { R: THREE.WebGLRenderer; sc: THREE.Scene; cam: THREE.PerspectiveCamera; W: number; H: number };
+
+/* camada de cima: os ícones dos saves e o modelo das seções. A cena existe antes do renderer. */
+const topScene = scene();
+const ICON: Record<string, Obj> = {};
+export function icon(key: string, model: string): Obj {
+  if (!ICON[key]) {
+    const o = make(BUILD[model]);
+    o.shadow.visible = false;
+    o.root.visible = false;
+    o.ry = 0.5;
+    topScene.add(o.root);
+    ICON[key] = o;
+  }
+  return ICON[key];
+}
+export const getIcon = (key: string): Obj | undefined => ICON[key];
+
+let G: Layer, T: Layer;
+let started = false, booted = false;
+let blk: HTMLElement, bootTxt: HTMLElement, bootTool: HTMLElement;
+
+function fit(L: Layer) {
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const nw = Math.max(1, Math.round(innerWidth * dpr)), nh = Math.max(1, Math.round(innerHeight * dpr));
+  if (nw !== L.W || nh !== L.H) {
+    L.W = nw;
+    L.H = nh;
+    L.R.setSize(nw, nh, false);
+  }
+}
+function renderer(canvas: HTMLCanvasElement) {
+  const R = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  R.outputColorSpace = THREE.LinearSRGBColorSpace;
+  R.setPixelRatio(1);
+  R.setClearColor(0, 0);
+  return R;
+}
+
+/* ---------- fundo: boot, logo, onda de estilhaços e o anel do menu ---------- */
+/* A logo é um triângulo de três faces (front, back e dados numa peça só), feito de cacos.
+   Os cacos vêm de trás da câmera, um brilho corre a logo e ela solta uma onda de estilhaços
+   coloridos, que viram os triângulos que flutuam em volta do menu. */
+type Caco = { o: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; home: THREE.Vector3; c: THREE.Color; d: number; off: THREE.Vector3; rv: THREE.Vector3; xn: number };
+const CACOS: Caco[] = [];
+const emb = { root: new THREE.Group(), spin: new THREE.Group() };
+const edgeMat = new THREE.LineBasicMaterial({ color: 0xeaf1ff });
+let edges: THREE.LineSegments;
+type Shard = { o: THREE.Mesh; wa: number; wr: number; rx: number; ry: number; oa: number; or: number; oy: number; os: number };
+const SH: Shard[] = [];
+const WHITE = new THREE.Color(0xffffff);
+const BOOM = 2900;
+const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+let floor: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>, floorTex: THREE.CanvasTexture & { paint: () => void };
+let ring: Obj[], halo: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>, arrow: THREE.Mesh;
+let ringA = 0, embRy = 0, hov = -1, lastModo = '';
+const faceTo = (o: Obj, w: number, k: number) => {
+  o.ry += ((((w - o.ry) % 6.283) + 9.425) % 6.283 - 3.1416) * k;
+};
+
+function subdiv(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, n: number, out: THREE.Vector3[][]) {
+  if (!n) {
+    out.push([a, b, c]);
+    return;
+  }
+  const ab = a.clone().lerp(b, 0.5), bc = b.clone().lerp(c, 0.5), ca = c.clone().lerp(a, 0.5);
+  subdiv(a, ab, ca, n - 1, out);
+  subdiv(ab, b, bc, n - 1, out);
+  subdiv(ca, bc, c, n - 1, out);
+  subdiv(ab, bc, ca, n - 1, out);
+}
+
+function buildLogo() {
+  emb.root.add(emb.spin);
+  G.sc.add(emb.root);
+  const A = V(0, 0.85, 0), L = V(-0.95, -0.82, 0), R = V(0.95, -0.82, 0), C = V(0, -0.28, 0.5);
+  const faces: [THREE.Vector3, THREE.Vector3, THREE.Vector3, number][] = [[A, L, C, 0x3d8bff], [A, C, R, 0x1f5fd0], [L, R, C, 0x9cc2ff]];
+  /* contorno das faces, como o traço dos outros modelos: claro no escuro, tinta no claro */
+  const eg = new THREE.BufferGeometry().setFromPoints([A, L, L, R, R, A, A, C, L, C, R, C]);
+  edges = new THREE.LineSegments(eg, edgeMat);
+  emb.spin.add(edges);
+  faces.forEach(([a, b, c, col]) => {
+    const parts: THREE.Vector3[][] = [];
+    subdiv(a, b, c, 2, parts);
+    parts.forEach((t) => {
+      const h = t[0].clone().add(t[1]).add(t[2]).multiplyScalar(1 / 3);
+      const ge = new THREE.BufferGeometry();
+      ge.setAttribute('position', new THREE.Float32BufferAttribute(t.flatMap((v) => [v.x - h.x, v.y - h.y, v.z - h.z]), 3));
+      const o = new THREE.Mesh(ge, new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
+      o.scale.setScalar(1.03);
+      emb.spin.add(o);
+      CACOS.push({ o, home: h, c: new THREE.Color(col), d: 300 + Math.random() * 800, off: V(rnd(-3, 3), rnd(-2, 2), rnd(4.5, 6)), rv: V(rnd(-4, 4), rnd(-4, 4), rnd(-4, 4)), xn: (h.x + 0.95) / 0.95 });
+    });
+  });
+}
+
+function buildBg() {
+  buildLogo();
+  const tg = new THREE.TetrahedronGeometry(0.11, 0);
+  for (let i = 0; i < 56; i++) {
+    const o = new THREE.Mesh(tg, psx(num(TOOLS[i % TOOLS.length].c)));
+    o.visible = false;
+    G.sc.add(o);
+    SH.push({
+      o, wa: (i / 56) * 6.283 + rnd(-0.08, 0.08), wr: rnd(1.5, 3.3),
+      rx: Math.random() * 4 + 1, ry: Math.random() * 4 + 1, oa: Math.random() * 6.283, or: 4.2 + Math.random() * 3.2, oy: (Math.random() - 0.5) * 4, os: 0.05 + Math.random() * 0.07,
+    });
+  }
+  /* piso: o pontilhado em perspectiva, sumindo no horizonte */
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 1024;
+  floorTex = Object.assign(new THREE.CanvasTexture(cv), { paint: () => {} });
+  floorTex.anisotropy = 8;
+  floorTex.paint = () => {
+    const x = cv.getContext('2d')!, n = document.documentElement.dataset.modo === 'noite', c = cv.width / 2, s = 18;
+    x.clearRect(0, 0, cv.width, cv.height);
+    for (let i = s / 2; i < cv.width; i += s)
+      for (let j = s / 2; j < cv.height; j += s) {
+        const d = Math.hypot(i - c, j - c) / c;
+        if (d > 1) continue;
+        const a = Math.pow(1 - d, 1.4), big = ((i - s / 2) / s) % 4 === 0 && ((j - s / 2) / s) % 4 === 0;
+        x.fillStyle = n ? `rgba(140,170,230,${a * (big ? 0.7 : 0.45)})` : `rgba(70,84,110,${a * (big ? 0.55 : 0.35)})`;
+        x.beginPath();
+        x.arc(i, j, big ? 2.2 : 1.4, 0, 7);
+        x.fill();
+      }
+    const g = x.createRadialGradient(c, c, 0, c, c, c * 0.55);
+    g.addColorStop(0, n ? 'rgba(80,120,200,.16)' : 'rgba(255,255,255,.55)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, cv.width, cv.height);
+    floorTex.needsUpdate = true;
+  };
+  floorTex.paint();
+  floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, depthWrite: false, opacity: 0 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, -1.05, -0.4);
+  G.sc.add(floor);
+  lastModo = document.documentElement.dataset.modo || '';
+  ring = ORDER.map((id) => {
+    const o = make(BUILD[MODEL[id]]);
+    o.shadow.visible = false;
+    G.sc.add(o.root);
+    o.ry = Math.random() * 6;
+    return o;
+  });
+  halo = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.75, 32), new THREE.MeshBasicMaterial({ color: SELC, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
+  halo.rotation.x = -Math.PI / 2;
+  G.sc.add(halo);
+  arrow = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.32, 4), psx(SELC));
+  arrow.rotation.x = Math.PI;
+  G.sc.add(arrow);
+}
+
+function finishBoot() {
+  if (booted) return;
+  booted = true;
+  blk.classList.add('off');
+  bootTxt.classList.remove('on');
+  bootTool.classList.remove('on');
+  emit('bootDone');
+}
+/** Pula a abertura: a cena vai direto ao menu. */
+export function skipBoot() {
+  if (booted) return;
+  S.T0 = performance.now() - 5800;
+  finishBoot();
+}
+function bootUI(bp: number) {
+  blk.classList.toggle('off', bp > 2900);
+  blk.classList.toggle('flash', bp > 2900 && bp < 3050);
+  bootTxt.classList.toggle("on", !booted && bp > 3400 && bp < 4650);
+  const k = Math.max(0, Math.min(7, Math.floor((bp - 300) / 240)));
+  bootTool.classList.toggle('on', !booted && bp > 300 && bp < 2900);
+  if (bootTool.dataset.k !== String(k)) {
+    bootTool.dataset.k = String(k);
+    bootTool.textContent = TOOLS[k].n;
+    bootTool.style.setProperty('--c', TOOLS[k].c);
+  }
+  if (bp > 5200) finishBoot();
+}
+
+const LOGO_W = 1.9, SOLO = 0.86, PAR = 0.62, TAN = Math.tan((34 / 2) * (Math.PI / 180));
+let lockBp = 0;
+function lockup(dist: number) {
+  const k = ease(cl((lockBp - 2950) / 650));
+  const ppu = innerHeight / (2 * dist * TAN), logoPx = LOGO_W * PAR * ppu, gap = Math.max(20, 0.3 * ppu * PAR);
+  const tw = bootTxt.offsetWidth, total = logoPx + gap + tw, f = Math.min(1, (innerWidth * 0.74) / total);
+  const start = (innerWidth - total * f) / 2, lx = (start + (logoPx * f) / 2 - innerWidth / 2) / ppu;
+  /* o par desce para o meio da tela enquanto a logo desliza */
+  const ly = 0.62 + (0.35 - 0.62) * k;
+  tmp.set(lx, ly, 0).project(G.cam);
+  bootTxt.style.left = `${start + (logoPx + gap) * f}px`;
+  bootTxt.style.top = `${((1 - tmp.y) / 2) * innerHeight}px`;
+  bootTxt.style.setProperty('--f', String(f));
+  return { x: lx * k, y: ly, s: SOLO + (PAR * f - SOLO) * k };
+}
+
+function stepBg(t: number, dt: number) {
+  fit(G);
+  const asp = G.W / G.H, bp = t - S.T0, mi = ease(cl((bp - 4700) / 1000));
+  bootUI(bp);
+  lockBp = bp;
+  G.cam.aspect = asp;
+  G.cam.updateProjectionMatrix();
+  const narrow = asp < 1, far = Math.max(1, 1.25 / asp), bootD = Math.max(6.2, 1.6 / (0.306 * asp));
+  /* no celular a câmera sobe: a mesma roda vira uma elipse alta e ocupa a tela em pé */
+  G.cam.position.copy(V(0, 0.35, bootD)).lerp(narrow ? V(0, 7.2, 13.5) : V(0, 2.1, 10 * far), mi);
+  tmp.copy(V(0, 0.35, 0)).lerp(V(0, narrow ? -1.9 : -0.95, 0), mi);
+  G.cam.lookAt(tmp);
+  /* cacos da logo: mergulham de trás da câmera e um brilho corre da esquerda para a direita */
+  const xs = Math.min(1, asp * 1.1);
+  CACOS.forEach((k) => {
+    const f = cl((bp - k.d) / 1200), q = Math.pow(1 - f, 3);
+    k.o.visible = f > 0;
+    k.o.position.set(k.home.x + k.off.x * xs * q, k.home.y + k.off.y * q, k.home.z + k.off.z * q);
+    k.o.rotation.set(k.rv.x * q, k.rv.y * q, k.rv.z * q);
+    const b = Math.max(0, 1 - Math.abs((bp - 2200) * 0.0032 - k.xn) * 2.2);
+    k.o.material.color.copy(k.c).lerp(WHITE, b * 0.85);
+  });
+  /* onda: no clarão, a logo solta os estilhaços coloridos, que depois viram os triângulos do menu */
+  const wv = cl((bp - BOOM) / 1300), ew = 1 - Math.pow(1 - wv, 3);
+  SH.forEach((s, i) => {
+    const o = s.o, a = s.oa + (t / 1000) * s.os, drift = (t / 1000) * 0.05;
+    o.visible = bp > BOOM;
+    const wp = V(Math.cos(s.wa + drift) * s.wr * ew * xs, 0.62 + Math.sin(s.wa + drift) * s.wr * 0.75 * ew, -0.6 * ew);
+    const op = V(Math.cos(a) * s.or, s.oy + Math.sin(t / 1700 + i) * 0.25, Math.sin(a) * s.or - 1.5);
+    o.position.copy(wp).lerp(op, mi);
+    const spin = 0.3 + 2.5 * (1 - ew);
+    o.rotation.set((t / 1000) * s.rx * spin, (t / 1000) * s.ry * spin, 0);
+    o.scale.setScalar(Math.min(1, wv * 5));
+  });
+  if (!RM && bp > BOOM) embRy += dt * (mi > 0 ? 0.45 : 0.25);
+  const pulse = 1 + Math.sin(cl((bp - BOOM) / 350) * Math.PI) * 0.1;
+  edges.visible = bp > 2250;
+  edgeMat.color.setHex(bp < BOOM || document.documentElement.dataset.modo === 'noite' ? 0xeaf1ff : 0x141a26);
+  /* depois do clarão a logo desliza para a esquerda e o nome entra ao lado */
+  const lk = lockup(bootD);
+  emb.root.position.copy(V(lk.x, lk.y, 0)).lerp(V(0, narrow ? 2.2 : 3.5, -6), mi);
+  emb.root.scale.setScalar(Math.max(0.001, (1 - mi) * pulse * lk.s));
+  emb.root.visible = mi < 1;
+  emb.spin.rotation.set(bp > BOOM ? Math.sin(embRy * 0.7) * 0.1 : 0, bp > BOOM ? Math.sin(embRy) * 0.45 : 0, 0);
+  /* anel */
+  ringA += (-S.selAbs * stepA - ringA) * (RM ? 1 : 1 - Math.pow(0.004, dt));
+  let hs: { o: Obj; sc: number } | null = null;
+  ring.forEach((o, i) => {
+    const th = i * stepA + ringA, front = (Math.cos(th) + 1) / 2, isSel = i === S.sel, isHov = i === hov, inn = ease(cl(mi * 1.7 - i * 0.12));
+    o.root.visible = inn > 0 && S.scr === 'menu';
+    const base = (0.45 + 0.55 * Math.pow(front, 3)) * inn * (narrow ? 0.95 : 0.68);
+    const sc = base * (isHov ? 1.12 : 1), lift = isHov ? 0.3 : isSel ? 0.12 : 0;
+    o.bx = Math.sin(th) * R0 * (narrow ? 0.62 : 1);
+    o.bz = Math.cos(th) * R0 * (narrow ? 1.55 : 1) - 0.4;
+    o.bsc = base;
+    o.root.position.set(o.bx, (RM ? 0 : Math.sin(t / 700 + i * 1.3) * 0.1) + lift, o.bz);
+    o.root.scale.setScalar(sc);
+    if (RM && isSel) o.ry = 0;
+    if (!RM) {
+      if (isSel) faceTo(o, 0, 0.09);
+      else if (isHov) faceTo(o, 0.45, 0.2);
+      else o.ry += dt * 0.16;
+    }
+    o.spin.rotation.y = o.ry;
+    o.ud.theme?.(document.documentElement.dataset.modo === 'noite');
+    if (o.ud.tick && !RM) o.ud.tick(t);
+    if (o.ud.up !== undefined) o.ud.up = isSel || isHov;
+    if (MODEL[ORDER[i]] === 'portatil') o.ud.lid.rotation.x += ((isSel || isHov ? -1.85 : -0.1) - o.ud.lid.rotation.x) * 0.15;
+    if (isSel) hs = { o, sc };
+  });
+  const H = hs as { o: Obj; sc: number } | null;
+  halo.visible = arrow.visible = !!H && mi > 0.9 && S.scr === 'menu';
+  if (H) {
+    const p = H.o.root.position, hh = H.o.half * H.sc;
+    halo.position.set(p.x, p.y - hh - 0.12, p.z);
+    halo.scale.setScalar(H.sc * 1.25 * (1 + (RM ? 0 : Math.sin(t / 300) * 0.06)));
+    arrow.position.set(p.x, p.y + hh + 0.35 + (RM ? 0 : Math.abs(Math.sin(t / 260)) * 0.16), p.z);
+    arrow.rotation.y = t / 600;
+    arrow.scale.setScalar(H.sc * 1.3);
+  }
+  floor.material.opacity = mi;
+  floor.visible = mi > 0;
+  const md = document.documentElement.dataset.modo || '';
+  if (md !== lastModo) {
+    lastModo = md;
+    floorTex.paint();
+  }
+  G.R.render(G.sc, G.cam);
+}
+
+/* hitbox: um quadrado grande e fixo no lugar de cada objeto do anel; não acompanha o modelo, então não pisca */
+function hit(e: { clientX: number; clientY: number }) {
+  let bi = -1, bz = -1e9;
+  ring.forEach((o, i) => {
+    if (!o.root.visible || o.bsc === undefined || o.bx === undefined || o.bz === undefined) return;
+    const c = tmp.set(o.bx, 0, o.bz).project(G.cam), sx = ((c.x + 1) / 2) * innerWidth, sy = ((1 - c.y) / 2) * innerHeight;
+    const t = tmp.set(o.bx, (1.25 * o.bsc) / 0.68, o.bz).project(G.cam), hs = Math.max(60, Math.abs(((1 - t.y) / 2) * innerHeight - sy));
+    if (Math.abs(e.clientX - sx) < hs && Math.abs(e.clientY - sy) < hs && o.bz > bz) {
+      bz = o.bz;
+      bi = i;
+    }
+  });
+  return bi;
+}
+
+/* ---------- camada de cima ---------- */
+function camFor(o: Obj, r: DOMRect, big: boolean) {
+  const asp = r.width / r.height, cam = T.cam;
+  cam.aspect = asp;
+  cam.updateProjectionMatrix();
+  if (o.ud.cam) {
+    cam.position.set(o.ud.cam[0], o.ud.cam[1], o.ud.cam[2]).multiplyScalar(Math.max(1, (o.ud.camA || 1.9) / asp));
+    cam.lookAt(0, 0.02, 0);
+  } else if (big) {
+    /* afasta o bastante para o modelo girar inteiro sem cortar */
+    const tf = Math.tan(Math.PI / 12) * 0.86, d = Math.max(o.rxz + o.rxz / (tf * asp), o.rxz + o.half / tf, 4.4);
+    cam.position.set(0, d * 0.14, d);
+    cam.lookAt(0, 0, 0);
+  } else {
+    cam.position.set(0, 0.7, 4.6).multiplyScalar(Math.max(1, 1 / asp) * 1.3);
+    cam.lookAt(0, 0, 0);
+  }
+}
+function stepTop(t: number, dt: number) {
+  fit(T);
+  T.R.setViewport(0, 0, T.W, T.H);
+  T.R.setScissor(0, 0, T.W, T.H);
+  T.R.clear();
+  if (S.scr !== 'sec') return;
+  const k = T.W / innerWidth, since = t - S.openT;
+  /* em tela estreita a seção rola abaixo da faixa do topo: os modelos param ali */
+  const roof = document.querySelector('#sec .win')?.getBoundingClientRect().top ?? 0;
+  /* e param no topo da folha da Stack, quando ela está aberta no celular */
+  const chao = document.querySelector('#sC.open')?.getBoundingClientRect().top ?? innerHeight;
+  document.querySelectorAll<HTMLElement>('#sec [data-vp]').forEach((el, idx) => {
+    const o = ICON[el.dataset.vp!];
+    if (!o) return;
+    const r = el.getBoundingClientRect();
+    const L = Math.max(r.left, 0), Rr = Math.min(r.right, innerWidth), Tt = Math.max(r.top, roof), Bb = Math.min(r.bottom, innerHeight, chao);
+    if (Rr - L < 2 || Bb - Tt < 2) return;
+    for (const q in ICON) ICON[q].root.visible = ICON[q] === o;
+    const big = el.id === 'sVp', on = big || !!el.closest('[aria-selected=true]');
+    if (!RM) o.ry += dt * (on ? (big ? 0.6 : 1.8) : 0.45);
+    /* os logos balançam de frente: girando por inteiro, viravam um risco de perfil */
+    const logo = el.dataset.vp!.startsWith('c:');
+    o.spin.rotation.set(0, o.ud.still ? o.ud.ry0 ?? 0.08 : logo ? Math.sin(o.ry) * 0.55 : o.ry, 0);
+    o.root.position.y = on && !big && !RM ? Math.sin(t / 260) * 0.08 : 0;
+    if (o.ud.up !== undefined && S.cur === 'contato') o.ud.up = S.mailFlag;
+    if (el.id === 'mbV') o.spin.rotation.set(0, -0.6, 0);
+    o.ud.theme?.(document.documentElement.dataset.modo === 'noite');
+    if (o.ud.tick && !RM) o.ud.tick(t);
+    if (big && S.cur === 'experiencia') o.ud.feed = cl((since - 500) / 2200);
+    wireAll(o.mats, since < (big ? 450 : 350 + idx * 110));
+    camFor(o, r, big);
+    T.R.setViewport(Math.round(r.left * k), Math.round((innerHeight - r.bottom) * k), Math.round(r.width * k), Math.round(r.height * k));
+    T.R.setScissor(Math.round(L * k), Math.round((innerHeight - Bb) * k), Math.round((Rr - L) * k), Math.round((Bb - Tt) * k));
+    T.R.render(T.sc, T.cam);
+  });
+}
+
+/* ---------- projetos: qual caixa está sob o ponteiro ---------- */
+const rc = new THREE.Raycaster();
+export function gameAt(e: { clientX: number; clientY: number }, el: HTMLElement): number {
+  const P = ICON['s:projetos'];
+  if (!P || !T) return -1;
+  const r = el.getBoundingClientRect();
+  camFor(P, r, true);
+  P.root.visible = true;
+  P.root.updateMatrixWorld(true);
+  rc.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), T.cam);
+  const h = rc.intersectObject(P.root, true)[0];
+  let n: THREE.Object3D | null = h ? h.object : null;
+  while (n && n.userData.gi === undefined) n = n.parent;
+  return n ? n.userData.gi : -1;
+}
+
+/** Onde o disco do jogo aparece na tela da estante: centro e diâmetro, em pixels. */
+export function discAt(gi: number, el: HTMLElement) {
+  const P = ICON['s:projetos'];
+  if (!P || !T) return null;
+  const r = el.getBoundingClientRect();
+  camFor(P, r, true);
+  P.root.updateMatrixWorld(true);
+  let d: THREE.Object3D | undefined;
+  P.root.traverse((o) => {
+    if (o.userData.gi === gi && o.userData.disc) d = o.userData.disc as THREE.Object3D;
+  });
+  if (!d) return null;
+  const px = (v: THREE.Vector3) => {
+    v.project(T.cam);
+    return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height];
+  };
+  const [x, y] = px(d.getWorldPosition(new THREE.Vector3()));
+  const [x2, y2] = px(d.localToWorld(new THREE.Vector3(0.58, 0, 0)));
+  return { x, y, size: 2 * Math.hypot(x2 - x, y2 - y) };
+}
+
+/* ---------- laço ---------- */
+let last = 0;
+function loop(t: number) {
+  requestAnimationFrame(loop);
+  if (t - last < 1000 / 60 - 2) return;
+  const dt = Math.min(0.1, (t - last) / 1000);
+  last = t;
+  stepBg(t, dt);
+  stepTop(t, dt);
+}
+
+/** Liga a cena uma vez só (o StrictMode chama o efeito duas vezes com o mesmo DOM). */
+export function startStage(cvBg: HTMLCanvasElement, cvTop: HTMLCanvasElement, skip: boolean) {
+  if (started) return;
+  started = true;
+  blk = document.getElementById('blk')!;
+  bootTxt = document.getElementById('bootTxt')!;
+  bootTool = document.getElementById('bootTool')!;
+  G = { R: renderer(cvBg), sc: scene(), cam: new THREE.PerspectiveCamera(34, 1, 0.1, 100), W: 0, H: 0 };
+  T = { R: renderer(cvTop), sc: topScene, cam: new THREE.PerspectiveCamera(30, 1, 0.1, 50), W: 0, H: 0 };
+  T.R.autoClear = false;
+  T.R.setScissorTest(true);
+  buildBg();
+  ringA = -S.selAbs * stepA;
+
+  cvBg.addEventListener('pointermove', (e) => {
+    if (S.scr !== 'menu' || e.pointerType === 'touch') {
+      hov = -1;
+      return;
+    }
+    hov = hit(e);
+    cvBg.style.cursor = hov >= 0 ? 'pointer' : '';
+  });
+  cvBg.addEventListener('pointerleave', () => {
+    hov = -1;
+  });
+  cvBg.addEventListener('click', (e) => {
+    if (S.scr !== 'menu') return;
+    const i = hit(e);
+    if (i < 0) return;
+    hov = -1;
+    cvBg.style.cursor = '';
+    emit('open', i);
+  });
+  let tx: number | null = null;
+  cvBg.addEventListener('touchstart', (e) => (tx = e.touches[0].clientX), { passive: true });
+  cvBg.addEventListener('touchend', (e) => {
+    if (tx === null || S.scr !== 'menu') return;
+    const d = tx - e.changedTouches[0].clientX;
+    if (Math.abs(d) > 40) emit('step', d > 0 ? 1 : -1);
+    tx = null;
+  });
+
+  S.T0 = performance.now() - (RM || skip ? 5800 : 0);
+  requestAnimationFrame(loop);
+  const f = document.fonts;
+  const ready = f
+    ? Promise.all([f.ready, f.load("600 20px 'Teko'"), f.load("16px 'DotGothic16'"), f.load('600 20px Cinzel'), f.load('700 20px Cinzel'), f.load("italic 500 15px 'Cormorant Garamond'"), f.load('800 20px Jost')])
+    : Promise.resolve();
+  ready.then(() => texs.forEach((t) => t.redraw())).catch(() => undefined);
+}

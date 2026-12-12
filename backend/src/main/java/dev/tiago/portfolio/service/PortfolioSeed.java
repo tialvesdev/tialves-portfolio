@@ -29,16 +29,15 @@ final class PortfolioSeed {
 
     static final List<Project> PROJECTS = List.of(
             new Project(
-                    "atelie-gotico-ui",
-                    "Ateliê Gótico UI",
-                    "Biblioteca de componentes React + TypeScript em pixel art: molduras 9-slice, botões, "
-                            + "barras de atributo e uma cena animada em canvas.",
-                    List.of("React", "TypeScript", "CSS"),
+                    "thurisan",
+                    "Thurisan",
+                    "Mesa virtual para Tormenta 20, em português. Fichas, rolagens no servidor, mapa, tokens e iniciativa em tempo real.",
+                    List.of("React", "TypeScript", "Vite", "Fastify", "Prisma", "Socket.IO", "PostgreSQL"),
                     "save",
                     true,
-                    Status.IN_PROGRESS,
+                    Status.PUBLISHED,
                     null,
-                    null),
+                    "https://thurisan.com.br"),
             new Project(
                     "portfolio-api",
                     "API do Portfólio",

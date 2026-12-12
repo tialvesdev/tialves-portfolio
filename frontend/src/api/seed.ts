@@ -18,16 +18,15 @@ export const seedProfile: Profile = {
 
 export const seedProjects: Project[] = [
   {
-    id: 'atelie-gotico-ui',
-    title: 'Ateliê Gótico UI',
-    description:
-      'Biblioteca de componentes React + TypeScript em pixel art: molduras 9-slice, botões, barras de atributo e uma cena animada em canvas.',
-    tags: ['React', 'TypeScript', 'CSS'],
+    id: 'thurisan',
+    title: 'Thurisan',
+    description: 'Mesa virtual para Tormenta 20, em português. Fichas, rolagens no servidor, mapa, tokens e iniciativa em tempo real.',
+    tags: ['React', 'TypeScript', 'Vite', 'Fastify', 'Prisma', 'Socket.IO', 'PostgreSQL'],
     room: 'save',
     featured: true,
-    status: 'IN_PROGRESS',
+    status: 'PUBLISHED',
     repoUrl: null,
-    liveUrl: null,
+    liveUrl: 'https://thurisan.com.br',
   },
   {
     id: 'portfolio-api',
