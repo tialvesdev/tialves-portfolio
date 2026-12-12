@@ -83,6 +83,7 @@ export function Stack({ L, openSec }: SecProps) {
           <p className="tcat" style={{ '--c': CATC[t.cat] } as CSSProperties}>
             {L.cats[t.cat]}
           </p>
+          <p className="tdesc">{L.tool[t.n]}</p>
           <h4 className="sub">{L.used}</h4>
           <ul className="onde">
             {t.where.map((p) => {

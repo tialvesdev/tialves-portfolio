@@ -600,3 +600,5 @@ html[data-modo=noite] #sec .gfull[data-g="1"]{background:linear-gradient(180deg,
 html[data-modo=noite] #sec .gfull[data-g="2"]{background:radial-gradient(ellipse 90% 45% at 50% 108%,rgba(196,86,31,.38),rgba(196,86,31,0)),linear-gradient(180deg,#1d120d,#0f0806);box-shadow:inset 0 0 110px rgba(0,0,0,.5)}
 .gamb{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .gfull>.gtopo,.gfull>.gcorpo{position:relative;z-index:1}
+
+#sec[data-k=stack] .tdesc{font-size:16px;line-height:1.55;color:var(--ink);margin:12px 0 4px;max-width:44ch}
