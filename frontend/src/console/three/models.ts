@@ -211,7 +211,7 @@ const keepDisc = (box: THREE.Object3D, d: THREE.Object3D) => (box.userData.disc 
 
 /* ---------- caixa de jogo: capa, disco e cartão de memória ---------- */
 function caixa(g: THREE.Group, M: MF, gi: number) {
-  const G = GAMES[gi], dk = M(DARK), sp = M(num(G.c));
+  const G = GAMES[gi], dk = M(DARK), sp = M(num(G.lomba));
   mesh(g, B(1.42, 1.3, 0.1), dk);
   mesh(g, B(1.3, 1.18, 0.02), M(0x3a3d46), [0, 0, 0.05]);
   /* a lombada passa à frente da capa: faces no mesmo plano piscavam */
@@ -402,7 +402,7 @@ export const BUILD: Record<string, Build> = {
     /* todas as caixas ficam fechadas e claras: a escolhida no meio e maior, as outras uma de cada lado (a fileira dá a volta) */
     const place = (c: THREE.Group, i: number, k: number) => {
       const n = GAMES.length, o = ((i - ud.sel + n + 1) % n) - 1, s = !o, hv = i === ud.hov && !s;
-      const x = s ? 0 : o < 0 ? -2.3 + (o + 1) * gap : 3.3 + (o - 1) * gap, z = s ? 0.3 : -0.7, ry = s ? 0.12 : o < 0 ? 0.8 : -0.8, sc = s ? 1 : hv ? 0.86 : 0.75;
+      const x = s ? 0 : o < 0 ? -2.3 + (o + 1) * gap : 3.3 + (o - 1) * gap, z = s ? 0.3 : -0.7, ry = s ? 0.12 : o < 0 ? 0.8 : -0.8, sc = s ? 1.25 : hv ? 1.02 : 0.92;
       c.position.x += (x - c.position.x) * k;
       c.position.z += (z - c.position.z) * k;
       c.rotation.y += (ry - c.rotation.y) * k;
@@ -417,9 +417,9 @@ export const BUILD: Record<string, Build> = {
       });
       const S = cs[ud.sel];
       halo.material.color.set(GAMES[ud.sel].c);
-      halo.position.set(S.position.x + 0.1, -0.82, S.position.z + 0.15);
-      halo.scale.setScalar(1 + (RM ? 0 : Math.sin(t / 300) * 0.05));
-      arw.position.set(S.position.x - 0.35, 1.05 + (RM ? 0 : Math.abs(Math.sin(t / 260)) * 0.14), S.position.z);
+      halo.position.set(S.position.x + 0.1, -0.98, S.position.z + 0.15);
+      halo.scale.setScalar(1.2 + (RM ? 0 : Math.sin(t / 300) * 0.05));
+      arw.position.set(S.position.x - 0.35, 1.22 + (RM ? 0 : Math.abs(Math.sin(t / 260)) * 0.14), S.position.z);
       arw.rotation.y = t / 600;
     };
     cs.forEach((c, i) => {
