@@ -85,7 +85,7 @@ function inside(G: Game): Draw {
   };
 }
 /* ---------- capa e CD: imagens em public/console/arte ---------- */
-const ART = ['thurisan', 'hollow-page', 'pharloom'];
+export const ART = ['thurisan', 'hollow-page', 'pharloom'];
 /** Textura de uma imagem. Até ela carregar fica a cor do jogo, depois a textura é redesenhada. */
 function arte(nome: string, w: number, h: number, s: number, fundo: string, disco = false) {
   const img = new Image();

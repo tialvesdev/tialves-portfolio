@@ -3,6 +3,7 @@ import { GAMES, type Tx } from '../content';
 import type { SecProps } from '../SectionWindow';
 import { discAt, gameAt, icon } from '../three/stage';
 import { RM } from '../three/engine';
+import { ART } from '../three/models';
 import { play } from '../sound';
 import { Ambiente, type Clima } from './Ambiente';
 
@@ -18,13 +19,16 @@ export function Projetos({ L, jump }: SecProps) {
   const est = icon('s:projetos', 'estante');
   const [gi, setGi] = useState(() => jump?.game ?? 0);
   const [shot, setShot] = useState(0);
-  /* o primeiro clique tira o CD da capa; o segundo abre os detalhes */
+  /* um clique: o CD sai da capa e, terminada a animação, o projeto abre */
   const [out, setOut] = useState(false);
   const vp = useRef<HTMLSpanElement>(null);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const set = (i: number) => {
     const n = (i + GAMES.length) % GAMES.length;
     if (n !== giRef.current) {
       play('move');
+      clearTimeout(timer.current);
       setOut(false);
     }
     setGi(n);
@@ -102,9 +106,12 @@ export function Projetos({ L, jump }: SecProps) {
     setFull(true);
   };
   const activate = () => {
-    if (out) return open();
+    clearTimeout(timer.current);
+    /* um segundo clique não espera a animação acabar */
+    if (out || RM) return open();
     play('open');
     setOut(true);
+    timer.current = window.setTimeout(open, 1400);
   };
   openRef.current = activate;
   if (full)
@@ -137,7 +144,7 @@ export function Projetos({ L, jump }: SecProps) {
           }}
           onPointerLeave={() => (est.ud.hov = -1)}
           onClick={(e) => {
-            /* uma capa do lado vem para o centro; a do centro solta o CD e, no clique seguinte, abre os detalhes */
+            /* uma capa do lado vem para o centro; a do centro solta o CD e abre os detalhes */
             const h = gameAt(e, e.currentTarget);
             if (h === gi) activate();
             else if (h >= 0) set(h);
@@ -147,7 +154,7 @@ export function Projetos({ L, jump }: SecProps) {
           <span className="gsel">
             {gi + 1} / {GAMES.length}
           </span>
-          <span className="gtap">{out ? L.tapDisc : L.tapDetails}</span>
+          <span className="gtap">{L.tapDetails}</span>
           <button className="sr" type="button" onClick={open}>
             {L.view}
           </button>
@@ -273,7 +280,7 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
     };
   }, [dsc]);
 
-  const style = { '--c': G.c, '--gbg': G.bg, '--gfg': G.fg, '--s': G.sc } as React.CSSProperties;
+  const style = { '--c': G.c, '--gbg': G.bg, '--gfg': G.fg, '--s': G.sc, '--lomba': G.lomba } as React.CSSProperties;
   return (
     <div className={`gfull${run ? ' run' : ''}`} style={style} data-g={gi}>
       {CLIMA[gi] && <Ambiente clima={CLIMA[gi]!} />}
@@ -282,9 +289,12 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
         <span>{L.shelfBack}</span>
       </button>
       <div className="gtopo">
-        <button className="gdisco" type="button" ref={disco} onClick={start} aria-label={G.play ? `${L.play} ${G.n}` : `${G.n}: ${L.notYet}`}>
-          <span className="vp" data-vp={'d:' + gi} aria-hidden="true" />
-        </button>
+        <div className="gpar">
+          <img className="gcapa" src={`/console/arte/${ART[gi]}-capa.jpg`} alt="" />
+          <button className="gdisco" type="button" ref={disco} onClick={start} aria-label={G.play ? `${L.play} ${G.n}` : `${G.n}: ${L.notYet}`}>
+            <span className="vp" data-vp={'d:' + gi} aria-hidden="true" />
+          </button>
+        </div>
         <p className="gcall" role="status">
           {run === 'boot' ? `${L.booting} ${G.n}. ${L.newTab}` : G.play ? L.tapPlay : L.notYet}
         </p>

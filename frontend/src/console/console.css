@@ -602,3 +602,9 @@ html[data-modo=noite] #sec .gfull[data-g="2"]{background:radial-gradient(ellipse
 .gfull>.gtopo,.gfull>.gcorpo{position:relative;z-index:1}
 
 #sec[data-k=stack] .tdesc{font-size:16px;line-height:1.55;color:var(--ink);margin:12px 0 4px;max-width:44ch}
+
+/* projeto aberto: a capa e o CD lado a lado; o voltar fica por cima do topo */
+.gfull>.back{z-index:2}
+.gpar{display:flex;align-items:center;justify-content:center;gap:28px}
+.gcapa{width:min(33svh,272px);aspect-ratio:142/130;object-fit:cover;border-radius:6px;border-left:12px solid var(--lomba);box-shadow:0 0 0 2px #0d0f14;animation:gsobe .5s cubic-bezier(.2,.8,.2,1) both}
+@media(max-width:860px){.gpar{gap:14px}.gcapa{width:min(26svh,42vw,200px);border-left-width:8px}.gpar .gdisco{width:min(24svh,40vw,190px)}}

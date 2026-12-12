@@ -10,7 +10,7 @@ export const MODEL: Record<SecId, string> = { sobre: 'controle', projetos: 'cd',
 
 const pt = {
   role: 'Desenvolvedor full stack', skip: 'Clique ou aperte uma tecla para pular', pick: 'ou rolar escolhe', opens: 'abre', theme: 'tema',
-  mouse: 'Só com o mouse: clique num objeto', back: 'Voltar ao menu', keyBack: 'volta ao menu', keyGame: 'ou rolar trocam o jogo', keyDetails: 'ou dois cliques na capa: detalhes', touch: 'Deslize para escolher, toque para abrir', tapDetails: 'Toque na capa para tirar o CD', tapDisc: 'Toque de novo para ver detalhes', sending: 'Enviando a carta', sentMsg: 'Carta enviada. Respondo por e-mail.',
+  mouse: 'Só com o mouse: clique num objeto', back: 'Voltar ao menu', keyBack: 'volta ao menu', keyGame: 'ou rolar trocam o jogo', keyDetails: 'ou clique na capa: detalhes', touch: 'Deslize para escolher, toque para abrir', tapDetails: 'Toque na capa para ver detalhes', sending: 'Enviando a carta', sentMsg: 'Carta enviada. Respondo por e-mail.',
   keySaves: 'percorrem os saves', close: 'Fechar', night: 'Modo noturno', crtOn: 'Ligar o efeito de TV', crtOff: 'Desligar o efeito de TV', day: 'Modo claro', lang: 'Idioma', soundOn: 'Ligar o som', soundOff: 'Silenciar',
   view: 'Ver detalhes', shelfBack: 'Voltar à estante', tapPlay: 'Clique no disco para jogar', notYet: 'Ainda não está no ar', booting: 'Iniciando', newTab: 'Abrindo em uma nova aba', blocked: 'O navegador segurou a nova aba. Abra por aqui:', openG: 'Abrir',
   play: 'Jogar', soon: 'Jogar em breve', code: 'Ver código', platform: 'Plataforma', browser: 'Navegador', built: 'Feito com', screens: 'Telas de',
@@ -104,7 +104,7 @@ export type Tx = typeof pt;
 
 const en: Tx = {
   role: 'Full stack developer', skip: 'Click or press any key to skip', pick: 'or scroll to choose', opens: 'opens', theme: 'theme',
-  mouse: 'Mouse only: click an object', back: 'Back to menu', keyBack: 'back to menu', keyGame: 'or scroll to switch games', keyDetails: 'or click the cover twice: details', touch: 'Swipe to choose, tap to open', tapDetails: 'Tap the cover to take out the disc', tapDisc: 'Tap again for details', sending: 'Sending the letter', sentMsg: 'Letter sent. I will reply by email.',
+  mouse: 'Mouse only: click an object', back: 'Back to menu', keyBack: 'back to menu', keyGame: 'or scroll to switch games', keyDetails: 'or click the cover: details', touch: 'Swipe to choose, tap to open', tapDetails: 'Tap the cover for details', sending: 'Sending the letter', sentMsg: 'Letter sent. I will reply by email.',
   keySaves: 'move through the saves', close: 'Close', night: 'Night mode', crtOn: 'Turn on the TV effect', crtOff: 'Turn off the TV effect', day: 'Light mode', lang: 'Language', soundOn: 'Turn sound on', soundOff: 'Mute',
   view: 'See details', shelfBack: 'Back to the shelf', tapPlay: 'Click the disc to play', notYet: 'Not live yet', booting: 'Starting', newTab: 'Opening in a new tab', blocked: 'Your browser held the new tab. Open it here:', openG: 'Open',
   play: 'Play', soon: 'Coming soon', code: 'View code', platform: 'Platform', browser: 'Browser', built: 'Built with', screens: 'Screens of',
@@ -197,7 +197,7 @@ const en: Tx = {
 
 const de: Tx = {
   role: 'Full-Stack-Entwickler', skip: 'Klicken oder eine Taste drücken zum Überspringen', pick: 'oder scrollen zum Wählen', opens: 'öffnet', theme: 'Thema',
-  mouse: 'Nur mit der Maus: ein Objekt anklicken', back: 'Zurück zum Menü', keyBack: 'zurück zum Menü', keyGame: 'oder scrollen wechselt das Spiel', keyDetails: 'oder zweimal aufs Cover: Details', touch: 'Wischen zum Wählen, tippen zum Öffnen', tapDetails: 'Cover antippen, um die Disc herauszunehmen', tapDisc: 'Nochmal antippen für Details', sending: 'Brief wird gesendet', sentMsg: 'Brief gesendet. Ich antworte per E-Mail.',
+  mouse: 'Nur mit der Maus: ein Objekt anklicken', back: 'Zurück zum Menü', keyBack: 'zurück zum Menü', keyGame: 'oder scrollen wechselt das Spiel', keyDetails: 'oder Cover anklicken: Details', touch: 'Wischen zum Wählen, tippen zum Öffnen', tapDetails: 'Cover antippen für Details', sending: 'Brief wird gesendet', sentMsg: 'Brief gesendet. Ich antworte per E-Mail.',
   keySaves: 'durch die Spielstände', close: 'Schließen', night: 'Nachtmodus', crtOn: 'TV-Effekt einschalten', crtOff: 'TV-Effekt ausschalten', day: 'Hellmodus', lang: 'Sprache', soundOn: 'Ton einschalten', soundOff: 'Stummschalten',
   view: 'Details ansehen', shelfBack: 'Zurück zum Regal', tapPlay: 'Zum Spielen auf die Disc klicken', notYet: 'Noch nicht online', booting: 'Startet', newTab: 'Wird in einem neuen Tab geöffnet', blocked: 'Der Browser hat den neuen Tab blockiert. Hier öffnen:', openG: 'Öffnen',
   play: 'Spielen', soon: 'Bald spielbar', code: 'Code ansehen', platform: 'Plattform', browser: 'Browser', built: 'Gebaut mit', screens: 'Bilder von',
