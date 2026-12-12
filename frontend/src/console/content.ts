@@ -32,6 +32,8 @@ const pt = {
     'Na PwC Brasil fiz front-end e UI em micro-frontends. Nos projetos pessoais vou do componente à API, e os três que estão na estante são feitos para quem joga.',
   ],
   photo: 'Foto do Tiago Alves',
+  aboutIdx: ['Inspiração', 'O que faço'],
+  avail: 'Disponível',
   games: [
     { tag: 'Mesa virtual', st: 'No ar', d: 'Mesa virtual para Tormenta 20, em português. Fichas, rolagens no servidor, mapa, tokens e iniciativa em tempo real.', shots: ['Tela de entrada'],
       more: [
@@ -104,6 +106,8 @@ const en: Tx = {
     'At PwC Brasil I did front-end and UI work on micro-frontends. In personal projects I go from the component to the API, and the three on the shelf are made for people who play.',
   ],
   photo: 'Photo of Tiago Alves',
+  aboutIdx: ['Inspiration', 'What I do'],
+  avail: 'Available',
   games: [
     { tag: 'Virtual tabletop', st: 'Live', d: 'Virtual tabletop for Tormenta 20, in Portuguese. Character sheets, server-side rolls, map, tokens and initiative in real time.', shots: ['Login screen'],
       more: [
@@ -175,6 +179,8 @@ const de: Tx = {
     'Bei PwC Brasil habe ich Front-end und UI in Micro-Frontends gemacht. In eigenen Projekten gehe ich von der Komponente bis zur API, und die drei im Regal sind für Leute gemacht, die spielen.',
   ],
   photo: 'Foto von Tiago Alves',
+  aboutIdx: ['Inspiration', 'Was ich mache'],
+  avail: 'Verfügbar',
   games: [
     { tag: 'Virtueller Spieltisch', st: 'Online', d: 'Virtueller Spieltisch für Tormenta 20, auf Portugiesisch. Charakterbögen, Würfe auf dem Server, Karte, Tokens und Initiative in Echtzeit.', shots: ['Anmeldeseite'],
       more: [

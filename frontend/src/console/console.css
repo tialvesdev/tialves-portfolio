@@ -580,3 +580,16 @@ html[data-crt=off] .crt{display:none}
 #sec[data-k=stack] .win{padding-bottom:0}
 }
 @media(max-width:860px){#sec[data-k=stack] .win:has(#sC.open) #sGrid{padding-bottom:62svh}}
+/* sobre: índice da seção e status */
+.idx{display:flex;flex-direction:column;gap:4px;margin:0 0 22px}
+.idx button{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:baseline;text-align:left;background:none;border:0;padding:8px 0;cursor:pointer;font:600 30px/1 Teko,sans-serif;color:var(--soft);letter-spacing:.02em;transition:color .15s}
+.idx button i{font:500 14px/1 Jost,sans-serif;font-style:normal;color:var(--soft)}
+.idx button:hover,.idx button.on{color:var(--ink)}
+.idx button.on{color:var(--sel)}.idx button.on i{color:var(--sel)}
+.idx button.on span::before{content:"\25B8";margin-right:8px}
+.idx button:focus-visible{outline:2px solid var(--sel);outline-offset:3px;border-radius:4px}
+.idx .avail{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--edge);font-size:15px;color:var(--ink)}
+.idx .avail span{width:9px;height:9px;border-radius:50%;background:#3c9a4c}
+#sec[data-k=sobre] .bio .blk{animation:blkIn .25s ease both}
+@keyframes blkIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#sec[data-k=sobre] .bio .blk{animation:none}}

@@ -22,6 +22,7 @@ export function Sobre({ L }: SecProps) {
   const cv = useRef<HTMLCanvasElement>(null), sc = useRef<HTMLElement>(null), best = useRef<HTMLElement>(null);
   const [msg, setMsg] = useState(L.runGo);
   const [foto, setFoto] = useState(true);
+  const [ab, setAb] = useState(0);
   const ctl = icon('s:sobre', 'controle');
   const R = useRef({ st: 'idle' as 'idle' | 'run' | 'over', t: 0, y: 0, vy: 0, obs: [] as Tri[], sp: 95, sc: 0, best: 0, next: 1, last: 0 });
   const msgK = useRef<'runGo' | 'runOver' | ''>('runGo');
@@ -162,6 +163,16 @@ export function Sobre({ L }: SecProps) {
   }, [ctl, L]);
 
   const [a0, a1, a2] = L.about;
+  const blocos = [a1, a2];
+  useEffect(() => {
+    const kd = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (/input|textarea/i.test(t.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '1' || e.key === '2') setAb(Number(e.key) - 1);
+    };
+    addEventListener('keydown', kd);
+    return () => removeEventListener('keydown', kd);
+  }, []);
   return (
     <div className="sbody">
       <div className="stg">
@@ -176,12 +187,25 @@ export function Sobre({ L }: SecProps) {
                 <p className="lead">{a0}</p>
               </div>
             </div>
-            <p>{a1}</p>
-            <p>{a2}</p>
+            <p key={ab} className="blk" id="sobreBloco" role="region" aria-live="polite">
+              {blocos[ab]}
+            </p>
           </article>
         </div>
       </div>
       <div className="sc" id="sC">
+        <nav className="idx" aria-label={L.s.sobre[0]}>
+          {L.aboutIdx.map((t, i) => (
+            <button key={t} type="button" className={i === ab ? 'on' : ''} aria-pressed={i === ab} aria-controls="sobreBloco" onClick={() => { setAb(i); play('click'); }}>
+              <i aria-hidden="true">{String(i + 1).padStart(2, '0')}</i>
+              <span>{t}</span>
+            </button>
+          ))}
+          <p className="avail">
+            <span aria-hidden="true" />
+            {L.avail}
+          </p>
+        </nav>
         <div className="run">
           <div className="runhud" aria-live="polite">
             <span>
