@@ -77,8 +77,6 @@ const pt = {
     lg: 'Português nativo, inglês fluente, alemão básico',
   },
   contact: 'Para falar de vaga ou de projeto, escreva a carta ou me chame direto.',
-  stage: 'Pule os espinhos com ▲ ou espaço. Embaixo das estalactites, fique no chão. Clicar no jogo ou no controle também pula.',
-  stageL: 'Jogo: o Tiago pula os triângulos', runGo: 'Aperte ▲ para começar', runOver: 'Bateu! ▲ recomeça', runSc: 'Pontos', runBest: 'Recorde',
 };
 export type Tx = typeof pt;
 
@@ -151,8 +149,6 @@ const en: Tx = {
     lg: 'Native Portuguese, fluent English, basic German',
   },
   contact: 'To talk about a job or a project, write the letter or reach me directly.',
-  stage: 'Jump the spikes with ▲ or space. Under the stalactites, stay on the ground. Clicking the game or the controller also jumps.',
-  stageL: 'Game: Tiago jumps over triangles', runGo: 'Press ▲ to start', runOver: 'Hit! ▲ restarts', runSc: 'Score', runBest: 'Best',
 };
 
 const de: Tx = {
@@ -224,8 +220,6 @@ const de: Tx = {
     lg: 'Portugiesisch als Muttersprache, fließend Englisch, Grundkenntnisse in Deutsch',
   },
   contact: 'Für einen Job oder ein Projekt schreib den Brief oder melde dich direkt.',
-  stage: 'Spring über die Stacheln mit ▲ oder Leertaste. Unter den Stalaktiten bleib am Boden. Ein Klick aufs Spiel oder den Controller springt auch.',
-  stageL: 'Spiel: Tiago springt über Dreiecke', runGo: 'Drück ▲ zum Starten', runOver: 'Getroffen! ▲ startet neu', runSc: 'Punkte', runBest: 'Rekord',
 };
 
 export const TX: Record<Lang, Tx> = { pt, en, de };

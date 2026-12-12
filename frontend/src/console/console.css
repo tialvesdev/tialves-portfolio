@@ -351,9 +351,6 @@ html[data-modo=noite] #sec[data-k=experiencia] .sc{scrollbar-color:var(--sel) rg
 #sec[data-k=sobre] #sVp{display:none}#sec[data-k=sobre] .stg{justify-content:center}
 .bio{max-width:640px;margin:0 auto}.bio h3{font:600 92px/.9 Teko,sans-serif;margin:0 0 16px;color:var(--ink)}
 #sMain .bio .lead{font-size:25px;line-height:1.4;margin:0 0 20px;color:var(--ink)}#sMain .bio p{font-size:18px;line-height:1.65;margin:0 0 14px;color:var(--ink);max-width:60ch}
-.run{position:relative;margin:4px 0 8px}.runhud{display:flex;justify-content:space-between;font:15px/1 'DotGothic16',monospace;color:var(--soft);margin-bottom:8px}.runhud b{color:var(--ink);font-weight:400}
-#runCv{display:block;width:100%;max-width:412px;aspect-ratio:206/84;image-rendering:pixelated;cursor:pointer}
-.runmsg{position:absolute;left:0;right:0;top:46%;margin:0;text-align:center;font:15px 'DotGothic16',monospace;color:var(--ink);pointer-events:none}
 #sec .sc .vp.ctl{display:block;width:100%;height:180px;margin-top:6px;cursor:pointer;background:none}
 #sec[data-k=contato] .stg{position:relative}
 .mbv{position:absolute;right:3%;bottom:6%;width:min(250px,26%);aspect-ratio:1;display:block;pointer-events:none}
@@ -518,8 +515,8 @@ kbd,.hint .hk{font-size:11px}
 .lbl,.sub,.carta label,.keys,.hint,#sGrid .sv .mt,.gfi dt,.gcorpo dt,kbd,.lt-ax,.pe .yr{text-shadow:none}
 .ph{color:#b01f1a}html[data-modo=noite] .ph{color:#ff7a74}
 /* fonte de pixel que desenha o ç e os acentos direito */
-.dg,.runhud,.runmsg,.ph,.pe .yr,.pe .gag,.lt-ax span,.xp .yr{font-family:VT323,monospace}
-.ph,.runhud,.runmsg{font-size:18px}.pe .yr,.lt-ax span,.xp .yr{font-size:16px}.pe .gag{font-size:17px;line-height:1.3}
+.dg,.ph,.pe .yr,.pe .gag,.lt-ax span,.xp .yr{font-family:VT323,monospace}
+.ph{font-size:18px}.pe .yr,.lt-ax span,.xp .yr{font-size:16px}.pe .gag{font-size:17px;line-height:1.3}
 /* alvos de toque */
 .btn.back,.btn.cp,.gth,.onde button,.pe button{min-height:44px}
 .canais .ext{width:44px;height:44px}
