@@ -14,10 +14,15 @@ export function Projetos({ L, jump }: SecProps) {
   const est = icon('s:projetos', 'estante');
   const [gi, setGi] = useState(() => jump?.game ?? 0);
   const [shot, setShot] = useState(0);
+  /* o primeiro clique tira o CD da capa; o segundo abre os detalhes */
+  const [out, setOut] = useState(false);
   const vp = useRef<HTMLSpanElement>(null);
   const set = (i: number) => {
     const n = (i + GAMES.length) % GAMES.length;
-    if (n !== giRef.current) play('move');
+    if (n !== giRef.current) {
+      play('move');
+      setOut(false);
+    }
     setGi(n);
     setShot(0);
   };
@@ -29,6 +34,7 @@ export function Projetos({ L, jump }: SecProps) {
       if (e.state?.tv === 'sec' && fullRef.current) {
         play('back');
         setFull(false);
+        setOut(false);
       }
     };
     addEventListener('popstate', pop);
@@ -38,10 +44,13 @@ export function Projetos({ L, jump }: SecProps) {
   const giRef = useRef(gi);
   giRef.current = gi;
 
+  useLayoutEffect(() => est.ud.reset(), [est]);
+
   useEffect(() => {
     est.ud.sel = gi;
+    est.ud.out = out;
     if (RM) est.ud.tick(0);
-  }, [est, gi]);
+  }, [est, gi, out]);
 
   useEffect(() => {
     const kd = (e: KeyboardEvent) => {
@@ -88,7 +97,12 @@ export function Projetos({ L, jump }: SecProps) {
     history.pushState({ tv: 'game', id: 'projetos' }, '');
     setFull(true);
   };
-  openRef.current = open;
+  const activate = () => {
+    if (out) return open();
+    play('open');
+    setOut(true);
+  };
+  openRef.current = activate;
   if (full)
     return (
       <Detalhes
@@ -98,6 +112,7 @@ export function Projetos({ L, jump }: SecProps) {
         onBack={() => {
           play('back');
           setFull(false);
+          setOut(false);
           if (history.state?.tv === 'game') history.back();
         }}
       />
@@ -118,9 +133,9 @@ export function Projetos({ L, jump }: SecProps) {
           }}
           onPointerLeave={() => (est.ud.hov = -1)}
           onClick={(e) => {
-            /* um disco do lado vem para o centro; o do centro abre os detalhes */
+            /* uma capa do lado vem para o centro; a do centro solta o CD e, no clique seguinte, abre os detalhes */
             const h = gameAt(e, e.currentTarget);
-            if (h === gi) open();
+            if (h === gi) activate();
             else if (h >= 0) set(h);
           }}
         />
@@ -128,7 +143,7 @@ export function Projetos({ L, jump }: SecProps) {
           <span className="gsel">
             {gi + 1} / {GAMES.length}
           </span>
-          <span className="gtap">{L.tapDetails}</span>
+          <span className="gtap">{out ? L.tapDisc : L.tapDetails}</span>
           <button className="sr" type="button" onClick={open}>
             {L.view}
           </button>

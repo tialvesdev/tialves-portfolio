@@ -17,10 +17,6 @@ const decal = (g: THREE.Group, M: MF, w: number, h: number, z: number, draw: Dra
   m.transparent = true;
   return mesh(g, new THREE.PlaneGeometry(w, h), m, [0, 0, z]);
 };
-const LS = (x: CanvasRenderingContext2D, v: string) => {
-  if ('letterSpacing' in x) (x as unknown as { letterSpacing: string }).letterSpacing = v;
-};
-const rnd = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
 /* ---------- artes pintadas em canvas ---------- */
 function topScreen(x: CanvasRenderingContext2D, w: number, h: number) {
@@ -43,6 +39,7 @@ function topScreen(x: CanvasRenderingContext2D, w: number, h: number) {
   x.font = dot(10);
   x.fillText(`${TOOLS.length} saves`, w / 2, h - 5);
 }
+
 function botScreen(x: CanvasRenderingContext2D, w: number, h: number) {
   x.fillStyle = '#16181d';
   x.fillRect(0, 0, w, h);
@@ -71,45 +68,6 @@ function formPaper(x: CanvasRenderingContext2D, w: number, h: number) {
   x.fillStyle = '#16181d';
   for (let y = 8; y < h - 6; y += 8) x.fillRect(14, y, ((y * 37) % (w - 40)) + 12, 2);
 }
-function stars(x: CanvasRenderingContext2D, w: number, n: number, y1: number, y2: number, col: string, seed: number) {
-  const r = rnd(seed);
-  x.fillStyle = col;
-  for (let i = 0; i < n; i++) {
-    const s = r() < 0.15 ? 2 : 1.2;
-    x.fillRect(r() * w, y1 + r() * (y2 - y1), s, s);
-  }
-}
-function embers(x: CanvasRenderingContext2D, w: number, h: number, n: number, seed: number) {
-  const r = rnd(seed);
-  for (let i = 0; i < n; i++) {
-    const px = r() * w, py = r() * h, l = 3 + r() * 5;
-    x.strokeStyle = r() < 0.5 ? 'rgba(242,170,87,.75)' : 'rgba(224,112,58,.6)';
-    x.lineWidth = 1;
-    x.beginPath();
-    x.moveTo(px, py);
-    x.lineTo(px + l * 0.35, py + l);
-    x.stroke();
-  }
-}
-function moon(x: CanvasRenderingContext2D, mx: number, my: number, mr: number) {
-  const g = x.createRadialGradient(mx, my, mr * 0.7, mx, my, mr * 2.8);
-  g.addColorStop(0, 'rgba(242,214,138,.35)');
-  g.addColorStop(1, 'rgba(242,214,138,0)');
-  x.fillStyle = g;
-  x.beginPath();
-  x.arc(mx, my, mr * 2.8, 0, 7);
-  x.fill();
-  x.fillStyle = '#f3dc96';
-  x.beginPath();
-  x.arc(mx, my, mr, 0, 7);
-  x.fill();
-  x.fillStyle = 'rgba(185,145,75,.32)';
-  [[-0.32, -0.2, 0.24], [0.34, 0.22, 0.2], [0.02, 0.48, 0.13], [0.4, -0.42, 0.1]].forEach(([a, b, q]) => {
-    x.beginPath();
-    x.arc(mx + a * mr, my + b * mr, q * mr, 0, 7);
-    x.fill();
-  });
-}
 function inside(G: Game): Draw {
   return (x, w, h) => {
     x.fillStyle = '#f3f1ea';
@@ -124,42 +82,6 @@ function inside(G: Game): Draw {
     for (let y = 24; y < h - 10; y += 9) x.fillRect(8, y, ((y * 41) % (w - 40)) + 24, 3);
     x.fillStyle = G.c;
     x.fillRect(w - 30, h - 30, 22, 22);
-  };
-}
-function memLabel(G: Game): Draw {
-  const th = G.n === 'Thurisan';
-  return (x, w, h) => {
-    x.fillStyle = '#fbfbf8';
-    x.fillRect(0, 0, w, h);
-    x.fillStyle = G.c;
-    x.fillRect(0, 0, w, 28);
-    x.fillStyle = '#fff';
-    x.font = '600 16px Jost,sans-serif';
-    LS(x, '2px');
-    x.textAlign = 'left';
-    x.fillText('SAVE', 8, 20);
-    x.textAlign = 'right';
-    x.fillText('01', w - 8, 20);
-    LS(x, '0px');
-    x.save();
-    x.beginPath();
-    x.rect(10, 36, w - 20, 48);
-    x.clip();
-    x.fillStyle = G.bg;
-    x.fillRect(10, 36, w - 20, 48);
-    if (th) {
-      stars(x, w, 30, 36, 84, 'rgba(255,236,200,.7)', 9);
-      moon(x, w * 0.78, 58, 9);
-    } else if (G.n === 'Hollow Page') stars(x, w, 30, 36, 84, 'rgba(190,225,255,.7)', 13);
-    else embers(x, w, h, 40, 5);
-    x.restore();
-    x.fillStyle = G.fg;
-    x.font = `600 ${th ? 20 : G.n === 'Pharloom' ? 17 : 13}px Cinzel,Georgia,serif`;
-    x.textAlign = 'center';
-    x.fillText(G.n.toUpperCase(), w / 2, th ? 67 : 66);
-    x.fillStyle = '#8a8d96';
-    x.fillRect(10, 94, w - 52, 5);
-    x.fillRect(10, 105, w - 72, 4);
   };
 }
 /* ---------- capa e CD: imagens em public/console/arte ---------- */
@@ -209,7 +131,12 @@ function disc(g: THREE.Object3D, M: MF, R: number, hole: number, th: number, fac
 /** Guarda o disco da caixa, para a animação saber de onde ele sai. */
 const keepDisc = (box: THREE.Object3D, d: THREE.Object3D) => (box.userData.disc = d);
 
-/* ---------- caixa de jogo: capa, disco e cartão de memória ---------- */
+/* ---------- caixa de jogo: capa e disco ---------- */
+/** 0 antes de a, 1 depois de b, com arranque e chegada suaves. */
+const trecho = (a: number, b: number, v: number) => {
+  const k = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
 function caixa(g: THREE.Group, M: MF, gi: number) {
   const G = GAMES[gi], dk = M(DARK), sp = M(num(G.lomba));
   mesh(g, B(1.42, 1.3, 0.1), dk);
@@ -227,31 +154,27 @@ function caixa(g: THREE.Group, M: MF, gi: number) {
   dsc.add(dsk);
   disc(dsk, M, 0.58, 0.052, 0.02, cdArte(gi));
   keepDisc(g, dsk);
-  const card = new THREE.Group();
-  card.position.set(0, 0, 0.06);
-  g.add(card);
-  const [kb, km] = pbox(M, 0.62, 0.78, 0.09, 0xc3c9d3);
-  mesh(card, kb, km);
-  mesh(card, new THREE.PlaneGeometry(0.5, 0.46), M(0xffffff, texHD(128, 120, memLabel(G), 3)), [0, 0.08, 0.047]);
-  mesh(card, B(0.42, 0.08, 0.1), M(0xc8a43a), [0, -0.33, 0]);
-  mesh(card, B(0.1, 0.1, 0.1), M(DARK), [0.24, 0.33, 0]);
+  /* o furo do CD também é clicável */
+  dsk.add(new THREE.Mesh(new THREE.CircleGeometry(0.2, 24), new THREE.MeshBasicMaterial({ visible: false })));
   const ud = g.userData;
-  ud.open = 0;
-  ud.goal = 0;
   ud.gi = gi;
   ud.lt = 0;
   ud.lid = lid;
+  /* p conta a tirada do CD (0 fechada, 1 CD ao lado da capa); peek é a fresta do ponteiro em cima */
+  ud.p = 0;
+  ud.out = false;
+  ud.peek = 0;
+  ud.peekGoal = 0;
   ud.tick = (t: number) => {
     const dt = ud.lt ? Math.min(60, t - ud.lt) : 16;
     ud.lt = t;
-    const e = (ud.open += (ud.goal - ud.open) * (RM ? 1 : Math.min(1, dt * 0.006)));
-    lid.rotation.y = -e * 1.95;
-    dsc.position.set(e * 0.62, e * 0.06, 0.07 + e * 0.34);
-    dsk.rotation.z += dt * 0.0022 * (0.2 + e * 1.8);
-    card.visible = e > 0.05;
-    card.scale.setScalar(0.3 + e * 0.7);
-    card.position.set(e * 1.62, -0.18 * e + (RM ? 0 : Math.sin(t / 700 + 1) * 0.04 * e), 0.06 + e * 0.62);
-    card.rotation.set(-0.05 * e, -0.32 * e, 0.04 * e);
+    ud.p = RM ? (ud.out ? 1 : 0) : Math.min(1, Math.max(0, ud.p + ((ud.out ? 1 : -1) * dt) / 1300));
+    ud.peek += (ud.peekGoal - ud.peek) * (RM ? 1 : Math.min(1, dt * 0.012));
+    /* abre, o CD sai pela frente e a capa fecha; ao contrário, ele volta para dentro */
+    const abre = trecho(0, 0.35, ud.p), sai = trecho(0.3, 0.75, ud.p), fecha = trecho(0.68, 1, ud.p);
+    lid.rotation.y = -((abre - fecha) * 1.95 + ud.peek * 0.6 * (1 - abre));
+    dsc.position.set(sai * 1.36, 0, 0.07 + Math.sin(sai * Math.PI) * 0.55 + sai * 0.03);
+    dsk.rotation.z += dt * 0.0022 * (0.2 + sai * 0.8);
   };
   return g;
 }
@@ -399,10 +322,18 @@ export const BUILD: Record<string, Build> = {
     arw.rotation.x = Math.PI;
     g.add(arw);
     ud.hov = -1;
+    ud.out = false;
+    ud.reset = () => cs.forEach((c) => (c.userData.p = 0));
     /* todas as caixas ficam fechadas e claras: a escolhida no meio e maior, as outras uma de cada lado (a fileira dá a volta) */
     const place = (c: THREE.Group, i: number, k: number) => {
       const n = GAMES.length, o = ((i - ud.sel + n + 1) % n) - 1, s = !o, hv = i === ud.hov && !s;
-      const x = s ? 0 : o < 0 ? -2.3 + (o + 1) * gap : 3.3 + (o - 1) * gap, z = s ? 0.3 : -0.7, ry = s ? 0.12 : o < 0 ? 0.8 : -0.8, sc = s ? 1.25 : hv ? 1.02 : 0.92;
+      const u = c.userData;
+      /* as vizinhas abrem espaço quando o CD sai */
+      const folga = trecho(0.2, 0.9, cs[ud.sel].userData.p);
+      /* com o CD fora, a capa vai um pouco para a esquerda para os dois ficarem lado a lado */
+      u.out = s && !!ud.out;
+      u.peekGoal = s && i === ud.hov && !u.out ? 1 : 0;
+      const x = s ? -0.45 * trecho(0.2, 0.9, u.p) : o < 0 ? -2.3 + (o + 1) * gap - 0.05 * folga : 3.3 + (o - 1) * gap + 0.15 * folga, z = s ? 0.3 : -0.7, ry = s ? 0.12 : o < 0 ? 0.8 : -0.8, sc = s ? 1.25 : hv ? 1.02 : 0.92;
       c.position.x += (x - c.position.x) * k;
       c.position.z += (z - c.position.z) * k;
       c.rotation.y += (ry - c.rotation.y) * k;
