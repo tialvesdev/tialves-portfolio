@@ -390,15 +390,6 @@ export const BUILD: Record<string, Build> = {
       const c = new THREE.Group();
       g.add(c);
       caixa(c, M, i);
-      const ms: THREE.MeshToonMaterial[] = [];
-      c.traverse((o) => {
-        if ((o as THREE.Mesh).isMesh)
-          ([] as THREE.Material[]).concat((o as THREE.Mesh).material).forEach((m) => {
-            if (!ms.includes(m as THREE.MeshToonMaterial)) ms.push(m as THREE.MeshToonMaterial);
-          });
-      });
-      c.userData.ms = ms;
-      c.userData.lit = 1;
       return c;
     });
     const gap = 2.6;
@@ -407,19 +398,14 @@ export const BUILD: Record<string, Build> = {
     arw.rotation.x = Math.PI;
     g.add(arw);
     ud.hov = -1;
-    /* o jogo escolhido abre no meio e os outros ficam fechados, um de cada lado (a fileira dá a volta) */
+    /* todas as caixas ficam fechadas e claras: a escolhida no meio e maior, as outras uma de cada lado (a fileira dá a volta) */
     const place = (c: THREE.Group, i: number, k: number) => {
-      const n = GAMES.length, o = ((i - ud.sel + n + 1) % n) - 1, s = !o, u = c.userData, hv = i === ud.hov && !s;
-      u.goal = s ? 1 : 0;
+      const n = GAMES.length, o = ((i - ud.sel + n + 1) % n) - 1, s = !o, hv = i === ud.hov && !s;
       const x = s ? 0 : o < 0 ? -2.3 + (o + 1) * gap : 3.3 + (o - 1) * gap, z = s ? 0.3 : -0.7, ry = s ? 0.12 : o < 0 ? 0.8 : -0.8, sc = s ? 1 : hv ? 0.86 : 0.75;
       c.position.x += (x - c.position.x) * k;
       c.position.z += (z - c.position.z) * k;
       c.rotation.y += (ry - c.rotation.y) * k;
       c.scale.setScalar(c.scale.x + (sc - c.scale.x) * k);
-      u.lit += ((s || hv ? 1 : 0.62) - u.lit) * k;
-      u.ms.forEach((m: THREE.MeshToonMaterial) => {
-        if (!m.wireframe && m.userData.base) m.color.copy(m.userData.base).multiplyScalar(u.lit);
-      });
     };
     ud.tick = (t: number) => {
       cs.forEach((c, i) => {
@@ -437,7 +423,6 @@ export const BUILD: Record<string, Build> = {
     };
     cs.forEach((c, i) => {
       place(c, i, 1);
-      c.userData.open = c.userData.goal;
       c.userData.tick(0);
     });
     ud.tick(0);
