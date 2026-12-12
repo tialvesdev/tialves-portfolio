@@ -110,172 +110,6 @@ function moon(x: CanvasRenderingContext2D, mx: number, my: number, mr: number) {
     x.fill();
   });
 }
-function scroll(x: CanvasRenderingContext2D, X: number, Y: number, W: number, s: number) {
-  const g = x.createLinearGradient(0, Y - 3 * s, 0, Y + 3 * s);
-  g.addColorStop(0, '#f2d27a');
-  g.addColorStop(0.5, '#c9a24a');
-  g.addColorStop(1, '#7a5a1e');
-  x.fillStyle = g;
-  x.fillRect(X + 5 * s, Y - 2.2 * s, W - 10 * s, 4.4 * s);
-  [X + 4 * s, X + W - 4 * s].forEach((cx) => {
-    x.fillStyle = g;
-    x.beginPath();
-    x.ellipse(cx, Y, 4.5 * s, 7 * s, 0, 0, 7);
-    x.fill();
-    x.fillStyle = '#5a3f12';
-    x.beginPath();
-    x.ellipse(cx, Y, 1.6 * s, 3.4 * s, 0, 0, 7);
-    x.fill();
-  });
-  x.fillStyle = '#f2c75c';
-  x.beginPath();
-  x.moveTo(X + W / 2, Y - 5 * s);
-  x.lineTo(X + W / 2 + 4 * s, Y);
-  x.lineTo(X + W / 2, Y + 5 * s);
-  x.lineTo(X + W / 2 - 4 * s, Y);
-  x.fill();
-}
-function flourish(x: CanvasRenderingContext2D, X: number, Y: number, W: number, col: string) {
-  x.strokeStyle = col;
-  x.lineWidth = 1.2;
-  const m = X + W / 2;
-  [[X, m - 9], [m + 9, X + W]].forEach(([a, b], k) => {
-    x.beginPath();
-    x.moveTo(a, Y);
-    x.lineTo(b, Y);
-    x.stroke();
-    const e = k ? b : a, d = k ? -1 : 1;
-    x.beginPath();
-    x.arc(e + d * 6, Y - 4, 4, 0, 6.3);
-    x.stroke();
-    const q = k ? a : b;
-    x.beginPath();
-    x.moveTo(q, Y);
-    x.quadraticCurveTo(q + d * -14, Y - 9, q + d * -26, Y - 2);
-    x.stroke();
-  });
-  x.fillStyle = col;
-  x.beginPath();
-  x.moveTo(m, Y - 6);
-  x.lineTo(m + 4, Y);
-  x.lineTo(m, Y + 6);
-  x.lineTo(m - 4, Y);
-  x.fill();
-}
-function coverT(x: CanvasRenderingContext2D, w: number, h: number) {
-  const g = x.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, '#0e0a17');
-  g.addColorStop(0.62, '#2b1727');
-  g.addColorStop(1, '#3a1c22');
-  x.fillStyle = g;
-  x.fillRect(0, 0, w, h);
-  stars(x, w, 60, h * 0.3, h * 0.62, 'rgba(255,236,200,.75)', 7);
-  moon(x, w * 0.68, h * 0.47, w * 0.11);
-  x.fillStyle = '#26131f';
-  x.beginPath();
-  x.moveTo(0, h * 0.8);
-  [[0.16, 0.66], [0.32, 0.75], [0.5, 0.62], [0.7, 0.74], [0.86, 0.65], [1, 0.72], [1, 1], [0, 1]].forEach(([a, b]) => x.lineTo(w * a, h * b));
-  x.fill();
-  x.fillStyle = '#140a12';
-  x.beginPath();
-  x.moveTo(0, h * 0.9);
-  [[0.3, 0.8], [0.58, 0.87], [1, 0.79], [1, 1], [0, 1]].forEach(([a, b]) => x.lineTo(w * a, h * b));
-  x.fill();
-  const tx = w * 0.2;
-  x.fillRect(tx, h * 0.66, w * 0.05, h * 0.18);
-  x.fillRect(tx + w * 0.06, h * 0.7, w * 0.035, h * 0.14);
-  x.beginPath();
-  x.moveTo(tx - 2, h * 0.66);
-  x.lineTo(tx + w * 0.025, h * 0.6);
-  x.lineTo(tx + w * 0.05 + 2, h * 0.66);
-  x.fill();
-  x.fillStyle = '#f2c75c';
-  x.fillRect(tx + w * 0.018, h * 0.7, 3, 5);
-  x.fillStyle = '#0e0a17';
-  x.fillRect(0, 0, w, h * 0.3);
-  scroll(x, w * 0.08, h * 0.07, w * 0.84, 1.4);
-  scroll(x, w * 0.08, h * 0.27, w * 0.84, 1.4);
-  x.fillStyle = '#f2c75c';
-  x.font = '600 34px Cinzel,Georgia,serif';
-  x.textAlign = 'center';
-  LS(x, '4px');
-  x.fillText('THURISAN', w / 2 + 2, h * 0.215);
-  x.fillStyle = '#e8d9b5';
-  x.font = '600 10px Jost,sans-serif';
-  LS(x, '3px');
-  x.fillText('MESA VIRTUAL PARA TORMENTA 20', w / 2 + 1, h - 12);
-  LS(x, '0px');
-  x.strokeStyle = 'rgba(201,162,74,.7)';
-  x.lineWidth = 1.5;
-  x.strokeRect(5.5, 5.5, w - 11, h - 11);
-}
-/** Azul de caverna da Hollow Page original, com o clarão e as partículas do site. */
-function cave(x: CanvasRenderingContext2D, w: number, h: number, n: number) {
-  x.fillStyle = '#05060f';
-  x.fillRect(0, 0, w, h);
-  const g = x.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.42, h * 0.75);
-  g.addColorStop(0, 'rgba(52,70,128,.95)');
-  g.addColorStop(1, 'rgba(52,70,128,0)');
-  x.fillStyle = g;
-  x.fillRect(0, 0, w, h);
-  stars(x, w, n, 0, h, 'rgba(190,225,255,.7)', 13);
-}
-function coverO(x: CanvasRenderingContext2D, w: number, h: number) {
-  cave(x, w, h, 70);
-  flourish(x, w * 0.1, h * 0.27, w * 0.8, '#f3f5fb');
-  flourish(x, w * 0.1, h * 0.61, w * 0.8, '#f3f5fb');
-  x.fillStyle = '#f3f5fb';
-  x.textAlign = 'center';
-  x.font = '600 29px Cinzel,Georgia,serif';
-  LS(x, '1px');
-  x.fillText('HOLLOW PAGE', w / 2, h * 0.49);
-  LS(x, '0px');
-  x.fillStyle = '#6fe0ea';
-  x.font = "italic 600 16px 'Cormorant Garamond',Georgia,serif";
-  x.fillText('um mural de fãs para fãs', w / 2, h * 0.78);
-  x.strokeStyle = 'rgba(243,245,251,.55)';
-  x.lineWidth = 1;
-  x.strokeRect(5.5, 5.5, w - 11, h - 11);
-}
-function coverH(x: CanvasRenderingContext2D, w: number, h: number) {
-  x.fillStyle = '#0c0706';
-  x.fillRect(0, 0, w, h);
-  const g = x.createRadialGradient(w / 2, h * 1.1, 0, w / 2, h * 1.1, h * 0.9);
-  g.addColorStop(0, 'rgba(110,38,20,.9)');
-  g.addColorStop(1, 'rgba(110,38,20,0)');
-  x.fillStyle = g;
-  x.fillRect(0, 0, w, h);
-  embers(x, w, h, 70, 11);
-  flourish(x, w * 0.12, h * 0.2, w * 0.76, '#efe6da');
-  flourish(x, w * 0.12, h * 0.6, w * 0.76, '#efe6da');
-  x.fillStyle = '#efe6da';
-  x.textAlign = 'center';
-  x.font = '600 12px Cinzel,Georgia,serif';
-  LS(x, '4px');
-  x.fillText('HOLLOW PAGE', w / 2 + 2, h * 0.33);
-  x.font = '700 40px Cinzel,Georgia,serif';
-  LS(x, '1px');
-  x.fillText('PHARLOOM', w / 2, h * 0.5);
-  LS(x, '0px');
-  x.fillStyle = '#d8c9b4';
-  x.font = "italic 500 15px 'Cormorant Garamond',Georgia,serif";
-  x.fillText('um mapa do reino feito pelos fãs', w / 2, h * 0.75);
-  x.strokeStyle = '#c8323a';
-  x.lineWidth = 1.6;
-  x.beginPath();
-  x.moveTo(-4, h * 0.98);
-  x.quadraticCurveTo(w * 0.22, h * 0.84, w * 0.36, h * 0.9);
-  x.stroke();
-  x.fillStyle = '#efe6da';
-  x.beginPath();
-  x.moveTo(w * 0.36, h * 0.9);
-  x.lineTo(w * 0.31, h * 0.875);
-  x.lineTo(w * 0.315, h * 0.905);
-  x.fill();
-  x.strokeStyle = 'rgba(239,230,218,.55)';
-  x.lineWidth = 1;
-  x.strokeRect(5.5, 5.5, w - 11, h - 11);
-}
 function inside(G: Game): Draw {
   return (x, w, h) => {
     x.fillStyle = '#f3f1ea';
@@ -291,108 +125,6 @@ function inside(G: Game): Draw {
     x.fillStyle = G.c;
     x.fillRect(w - 30, h - 30, 22, 22);
   };
-}
-/** Rótulo do disco. O furo do meio não é pintado: é geometria (um anel), então não serrilha. */
-function discArt(G: Game): Draw {
-  const th = G.n === 'Thurisan';
-  return (x, w, h) => {
-    const c = w / 2;
-    x.clearRect(0, 0, w, h);
-    x.fillStyle = '#cfd4db';
-    x.fillRect(0, 0, w, h);
-    x.save();
-    x.beginPath();
-    x.arc(c, c, c * 0.95, 0, 7);
-    x.clip();
-    if (th) {
-      const g = x.createRadialGradient(c, c * 1.3, 0, c, c, c);
-      g.addColorStop(0, '#3a1c22');
-      g.addColorStop(1, '#0e0a17');
-      x.fillStyle = g;
-      x.fillRect(0, 0, w, h);
-      stars(x, w, 70, 0, h, 'rgba(255,236,200,.7)', 5);
-      moon(x, c * 1.42, c * 0.52, c * 0.14);
-      x.fillStyle = '#140a12';
-      x.beginPath();
-      x.moveTo(0, h * 0.78);
-      [[0.3, 0.7], [0.55, 0.77], [1, 0.68], [1, 1], [0, 1]].forEach(([a, b]) => x.lineTo(w * a, h * b));
-      x.fill();
-      x.strokeStyle = 'rgba(201,162,74,.85)';
-      x.lineWidth = 2;
-      x.beginPath();
-      x.arc(c, c, c * 0.9, 0, 7);
-      x.stroke();
-      x.fillStyle = '#f2c75c';
-      x.font = '600 30px Cinzel,Georgia,serif';
-      x.textAlign = 'center';
-      LS(x, '3px');
-      x.fillText('THURISAN', c + 2, c * 1.52);
-      x.fillStyle = '#e8d9b5';
-      x.font = '600 9px Jost,sans-serif';
-      LS(x, '3px');
-      x.fillText('MESA VIRTUAL', c + 2, c * 1.66);
-      LS(x, '0px');
-    } else if (G.n === 'Hollow Page') {
-      cave(x, w, h, 90);
-      x.fillStyle = '#f3f5fb';
-      x.textAlign = 'center';
-      x.font = '600 24px Cinzel,Georgia,serif';
-      LS(x, '1px');
-      x.fillText('HOLLOW PAGE', c, c * 1.52);
-      LS(x, '0px');
-      flourish(x, c * 0.45, c * 0.46, c * 1.1, '#f3f5fb');
-      x.fillStyle = '#6fe0ea';
-      x.font = '600 9px Jost,sans-serif';
-      LS(x, '3px');
-      x.fillText('MURAL DE FÃS', c + 2, c * 1.67);
-      LS(x, '0px');
-      x.strokeStyle = 'rgba(243,245,251,.45)';
-      x.lineWidth = 1.5;
-      x.beginPath();
-      x.arc(c, c, c * 0.9, 0, 7);
-      x.stroke();
-    } else {
-      x.fillStyle = '#0c0706';
-      x.fillRect(0, 0, w, h);
-      const g = x.createRadialGradient(c, h, 0, c, h, c * 1.3);
-      g.addColorStop(0, 'rgba(110,38,20,.85)');
-      g.addColorStop(1, 'rgba(110,38,20,0)');
-      x.fillStyle = g;
-      x.fillRect(0, 0, w, h);
-      embers(x, w, h, 90, 3);
-      x.fillStyle = '#efe6da';
-      x.textAlign = 'center';
-      x.font = '600 11px Cinzel,Georgia,serif';
-      LS(x, '4px');
-      x.fillText('HOLLOW PAGE', c + 2, c * 0.5);
-      x.font = '700 30px Cinzel,Georgia,serif';
-      LS(x, '1px');
-      x.fillText('PHARLOOM', c, c * 1.58);
-      LS(x, '0px');
-      flourish(x, c * 0.45, c * 1.72, c * 1.1, '#efe6da');
-      x.strokeStyle = '#c8323a';
-      x.lineWidth = 2;
-      x.beginPath();
-      x.arc(c, c, c * 0.82, 2.6, 4.1);
-      x.stroke();
-      x.strokeStyle = 'rgba(239,230,218,.4)';
-      x.lineWidth = 1;
-      x.beginPath();
-      x.arc(c, c, c * 0.9, 0, 7);
-      x.stroke();
-    }
-    x.restore();
-    hub(x, c, ['#c4cad3', '#e6e9ee', '#d3d8df']);
-  };
-}
-/** Miolo do disco: anéis lisos em volta do furo. */
-function hub(x: CanvasRenderingContext2D, c: number, cols: string[]) {
-  [0.24, 0.21, 0.15].forEach((r, i) => {
-    x.fillStyle = cols[i];
-    x.beginPath();
-    x.arc(c, c, c * r, 0, 7);
-    x.fill();
-  });
 }
 function memLabel(G: Game): Draw {
   const th = G.n === 'Thurisan';
@@ -430,6 +162,29 @@ function memLabel(G: Game): Draw {
     x.fillRect(10, 105, w - 72, 4);
   };
 }
+/* ---------- capa e CD: imagens em public/console/arte ---------- */
+const ART = ['thurisan', 'hollow-page', 'pharloom'];
+/** Textura de uma imagem. Até ela carregar fica a cor do jogo, depois a textura é redesenhada. */
+function arte(nome: string, w: number, h: number, s: number, fundo: string, disco = false) {
+  const img = new Image();
+  const t = texHD(w, h, (x, W, H) => {
+    x.fillStyle = disco ? '#cfd4db' : fundo;
+    x.fillRect(0, 0, W, H);
+    if (disco) {
+      x.beginPath();
+      x.arc(W / 2, H / 2, (W / 2) * 0.95, 0, 7);
+      x.clip();
+      x.fillStyle = fundo;
+      x.fillRect(0, 0, W, H);
+    }
+    if (img.complete && img.naturalWidth) x.drawImage(img, 0, 0, W, H);
+  }, s);
+  img.onload = () => t.redraw();
+  img.src = `/console/arte/${nome}.jpg`;
+  return t;
+}
+const cdArte = (gi: number) => arte(`${ART[gi]}-cd`, 256, 256, 4, GAMES[gi].bg, true);
+
 /* ---------- disco de verdade: anel com furo, borda e contorno feitos de geometria ---------- */
 function disc(g: THREE.Object3D, M: MF, R: number, hole: number, th: number, face: THREE.Texture) {
   const fm = M(0xffffff, face);
@@ -463,13 +218,13 @@ function caixa(g: THREE.Group, M: MF, gi: number) {
   const lid = new THREE.Group();
   lid.position.set(-0.71, 0, 0.07);
   g.add(lid);
-  mesh(lid, B(1.42, 1.3, 0.03), [dk, dk, dk, dk, M(0xffffff, texHD(256, 236, [coverT, coverO, coverH][gi], 2)), M(0xffffff, texHD(64, 64, inside(G), 4))], [0.71, 0, 0.015]);
+  mesh(lid, B(1.42, 1.3, 0.03), [dk, dk, dk, dk, M(0xffffff, arte(`${ART[gi]}-capa`, 256, 236, 4, G.bg)), M(0xffffff, texHD(64, 64, inside(G), 4))], [0.71, 0, 0.015]);
   const dsc = new THREE.Group();
   dsc.position.z = 0.07;
   g.add(dsc);
   const dsk = new THREE.Group();
   dsc.add(dsk);
-  disc(dsk, M, 0.58, 0.052, 0.02, texHD(256, 256, discArt(G), 4));
+  disc(dsk, M, 0.58, 0.052, 0.02, cdArte(gi));
   keepDisc(g, dsk);
   const card = new THREE.Group();
   card.position.set(0, 0, 0.06);
@@ -510,7 +265,7 @@ function solto(gi: number): Build {
     ud.camA = 1;
     const d = new THREE.Group();
     g.add(d);
-    disc(d, M, 1, 0.09, 0.05, texHD(256, 256, discArt(GAMES[gi]), 4));
+    disc(d, M, 1, 0.09, 0.05, cdArte(gi));
     let last = 0, speed = 0.0009;
     ud.fast = false;
     ud.tick = (t: number) => {
