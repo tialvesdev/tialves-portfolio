@@ -214,7 +214,8 @@ function caixa(g: THREE.Group, M: MF, gi: number) {
   const G = GAMES[gi], dk = M(DARK), sp = M(num(G.c));
   mesh(g, B(1.42, 1.3, 0.1), dk);
   mesh(g, B(1.3, 1.18, 0.02), M(0x3a3d46), [0, 0, 0.05]);
-  mesh(g, B(0.1, 1.3, 0.16), sp, [-0.72, 0, 0.02]);
+  /* a lombada passa à frente da capa: faces no mesmo plano piscavam */
+  mesh(g, B(0.1, 1.3, 0.17), sp, [-0.72, 0, 0.027]);
   const lid = new THREE.Group();
   lid.position.set(-0.71, 0, 0.07);
   g.add(lid);
