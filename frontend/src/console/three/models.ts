@@ -85,7 +85,7 @@ function inside(G: Game): Draw {
   };
 }
 /* ---------- capa e CD: imagens em public/console/arte ---------- */
-export const ART = ['thurisan', 'hollow-page', 'pharloom'];
+const ART = ['thurisan', 'hollow-page', 'pharloom'];
 /** Textura de uma imagem. Até ela carregar fica a cor do jogo, depois a textura é redesenhada. */
 function arte(nome: string, w: number, h: number, s: number, fundo: string, disco = false) {
   const img = new Image();
@@ -170,10 +170,10 @@ function caixa(g: THREE.Group, M: MF, gi: number) {
     ud.lt = t;
     ud.p = RM ? (ud.out ? 1 : 0) : Math.min(1, Math.max(0, ud.p + ((ud.out ? 1 : -1) * dt) / 1300));
     ud.peek += (ud.peekGoal - ud.peek) * (RM ? 1 : Math.min(1, dt * 0.012));
-    /* abre, o CD sai pela frente e a capa fecha; ao contrário, ele volta para dentro */
-    const abre = trecho(0, 0.35, ud.p), sai = trecho(0.3, 0.75, ud.p), fecha = trecho(0.68, 1, ud.p);
-    lid.rotation.y = -((abre - fecha) * 1.95 + ud.peek * 0.6 * (1 - abre));
-    dsc.position.set(sai * 1.36, 0, 0.07 + Math.sin(sai * Math.PI) * 0.55 + sai * 0.03);
+    /* o CD desliza para fora pelo lado, sem abrir a capa; ao contrário, ele volta para dentro */
+    const sai = trecho(0, 0.9, ud.p);
+    lid.rotation.y = -ud.peek * 0.6 * (1 - trecho(0, 0.2, ud.p));
+    dsc.position.set(sai * 1.36, 0, 0.07);
     dsk.rotation.z += dt * 0.0022 * (0.2 + sai * 0.8);
   };
   return g;
@@ -197,11 +197,30 @@ function solto(gi: number): Build {
       last = t;
       speed += ((ud.fast ? 0.03 : 0.0009) - speed) * 0.03;
       d.rotation.z -= dt * speed;
+      /* balança de leve para mostrar a espessura */
+      ud.ry0 = Math.sin(t / 1400) * 0.3;
     };
   };
 }
 
+/** A caixa do jogo, fechada e sem o CD, que está ao lado dela na tela do projeto. */
+function capa(gi: number): Build {
+  return (g, M) => {
+    caixa(g, M, gi);
+    const ud = g.userData;
+    ud.disc.visible = false;
+    ud.still = 1;
+    ud.ry0 = 0.3;
+    ud.cam = [0, 0, 4.2];
+    ud.camA = 1;
+    ud.tick = (t: number) => (ud.ry0 = Math.sin(t / 1400 + 1) * 0.3);
+  };
+}
+
 export const BUILD: Record<string, Build> = {
+  capa0: capa(0),
+  capa1: capa(1),
+  capa2: capa(2),
   disco0: solto(0),
   disco1: solto(1),
   disco2: solto(2),

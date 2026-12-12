@@ -3,7 +3,6 @@ import { GAMES, type Tx } from '../content';
 import type { SecProps } from '../SectionWindow';
 import { discAt, gameAt, icon } from '../three/stage';
 import { RM } from '../three/engine';
-import { ART } from '../three/models';
 import { play } from '../sound';
 import { Ambiente, type Clima } from './Ambiente';
 
@@ -220,6 +219,7 @@ export function Projetos({ L, jump }: SecProps) {
 function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType<typeof discAt>; onBack: () => void }) {
   const G = GAMES[gi], T = L.games[gi];
   const dsc = icon('d:' + gi, 'disco' + gi);
+  icon('k:' + gi, 'capa' + gi);
   const [run, setRun] = useState<'' | 'boot' | 'held'>('');
   const timer = useRef(0);
   const disco = useRef<HTMLButtonElement>(null);
@@ -280,7 +280,7 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
     };
   }, [dsc]);
 
-  const style = { '--c': G.c, '--gbg': G.bg, '--gfg': G.fg, '--s': G.sc, '--lomba': G.lomba } as React.CSSProperties;
+  const style = { '--c': G.c, '--gbg': G.bg, '--gfg': G.fg, '--s': G.sc } as React.CSSProperties;
   return (
     <div className={`gfull${run ? ' run' : ''}`} style={style} data-g={gi}>
       {CLIMA[gi] && <Ambiente clima={CLIMA[gi]!} />}
@@ -290,7 +290,7 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
       </button>
       <div className="gtopo">
         <div className="gpar">
-          <img className="gcapa" src={`/console/arte/${ART[gi]}-capa.jpg`} alt="" />
+          <span className="vp gcapa" data-vp={'k:' + gi} aria-hidden="true" />
           <button className="gdisco" type="button" ref={disco} onClick={start} aria-label={G.play ? `${L.play} ${G.n}` : `${G.n}: ${L.notYet}`}>
             <span className="vp" data-vp={'d:' + gi} aria-hidden="true" />
           </button>
