@@ -4,6 +4,10 @@ import type { SecProps } from '../SectionWindow';
 import { discAt, gameAt, icon } from '../three/stage';
 import { RM } from '../three/engine';
 import { play } from '../sound';
+import { Ambiente, type Clima } from './Ambiente';
+
+/* o que se move atrás de cada projeto aberto, na ordem de GAMES; o Thurisan é só o pergaminho */
+const CLIMA: (Clima | null)[] = [null, 'sonhos', 'brasas'];
 
 /** Projetos: a estante em carrossel; o jogo escolhido fica no meio, aberto, e os outros de lado. */
 export function Projetos({ L, jump }: SecProps) {
@@ -271,7 +275,8 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
 
   const style = { '--c': G.c, '--gbg': G.bg, '--gfg': G.fg, '--s': G.sc } as React.CSSProperties;
   return (
-    <div className={`gfull${run ? ' run' : ''}`} style={style}>
+    <div className={`gfull${run ? ' run' : ''}`} style={style} data-g={gi}>
+      {CLIMA[gi] && <Ambiente clima={CLIMA[gi]!} />}
       <button className="btn back" type="button" onClick={onBack}>
         <kbd>Esc</kbd>
         <span>{L.shelfBack}</span>
