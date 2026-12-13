@@ -114,4 +114,24 @@ class PortfolioApiTest {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
     }
+
+    @Test
+    void emailWithoutDomainEndingIsRejected() throws Exception {
+        mvc.perform(post("/api/contact")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Ada","email":"ada@example","message":"Olá, gostei do portfólio!"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.email", is("Informe um e-mail válido.")));
+    }
+
+    @Test
+    void corsAllowsTheSiteDomain() throws Exception {
+        mvc.perform(options("/api/contact")
+                        .header("Origin", "https://tialves.com.br")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "https://tialves.com.br"));
+    }
 }

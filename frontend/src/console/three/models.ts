@@ -17,12 +17,24 @@ const decal = (g: THREE.Group, M: MF, w: number, h: number, z: number, draw: Dra
   m.transparent = true;
   return mesh(g, new THREE.PlaneGeometry(w, h), m, [0, 0, z]);
 };
-const LS = (x: CanvasRenderingContext2D, v: string) => {
-  if ('letterSpacing' in x) (x as unknown as { letterSpacing: string }).letterSpacing = v;
-};
-const rnd = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
 /* ---------- artes pintadas em canvas ---------- */
+/** Frente do envelope: a dobra em V e a faixa de correio aéreo. */
+function envelope(x: CanvasRenderingContext2D, w: number, h: number) {
+  x.fillStyle = '#f2e8d3';
+  x.fillRect(0, 0, w, h);
+  x.strokeStyle = '#b7a47c';
+  x.lineWidth = 3;
+  x.beginPath();
+  x.moveTo(4, 4);
+  x.lineTo(w / 2, h * 0.56);
+  x.lineTo(w - 4, 4);
+  x.stroke();
+  for (let i = 0; i * 18 < w; i++) {
+    x.fillStyle = i % 2 ? '#2f78d8' : '#d92b25';
+    x.fillRect(i * 18, h - 14, 10, 14);
+  }
+}
 function topScreen(x: CanvasRenderingContext2D, w: number, h: number) {
   ['#6fb6ff', '#8cc6ff', '#a9d5ff', '#c6e4ff'].forEach((c, i) => {
     x.fillStyle = c;
@@ -43,6 +55,7 @@ function topScreen(x: CanvasRenderingContext2D, w: number, h: number) {
   x.font = dot(10);
   x.fillText(`${TOOLS.length} saves`, w / 2, h - 5);
 }
+
 function botScreen(x: CanvasRenderingContext2D, w: number, h: number) {
   x.fillStyle = '#16181d';
   x.fillRect(0, 0, w, h);
@@ -71,45 +84,6 @@ function formPaper(x: CanvasRenderingContext2D, w: number, h: number) {
   x.fillStyle = '#16181d';
   for (let y = 8; y < h - 6; y += 8) x.fillRect(14, y, ((y * 37) % (w - 40)) + 12, 2);
 }
-function stars(x: CanvasRenderingContext2D, w: number, n: number, y1: number, y2: number, col: string, seed: number) {
-  const r = rnd(seed);
-  x.fillStyle = col;
-  for (let i = 0; i < n; i++) {
-    const s = r() < 0.15 ? 2 : 1.2;
-    x.fillRect(r() * w, y1 + r() * (y2 - y1), s, s);
-  }
-}
-function embers(x: CanvasRenderingContext2D, w: number, h: number, n: number, seed: number) {
-  const r = rnd(seed);
-  for (let i = 0; i < n; i++) {
-    const px = r() * w, py = r() * h, l = 3 + r() * 5;
-    x.strokeStyle = r() < 0.5 ? 'rgba(242,170,87,.75)' : 'rgba(224,112,58,.6)';
-    x.lineWidth = 1;
-    x.beginPath();
-    x.moveTo(px, py);
-    x.lineTo(px + l * 0.35, py + l);
-    x.stroke();
-  }
-}
-function moon(x: CanvasRenderingContext2D, mx: number, my: number, mr: number) {
-  const g = x.createRadialGradient(mx, my, mr * 0.7, mx, my, mr * 2.8);
-  g.addColorStop(0, 'rgba(242,214,138,.35)');
-  g.addColorStop(1, 'rgba(242,214,138,0)');
-  x.fillStyle = g;
-  x.beginPath();
-  x.arc(mx, my, mr * 2.8, 0, 7);
-  x.fill();
-  x.fillStyle = '#f3dc96';
-  x.beginPath();
-  x.arc(mx, my, mr, 0, 7);
-  x.fill();
-  x.fillStyle = 'rgba(185,145,75,.32)';
-  [[-0.32, -0.2, 0.24], [0.34, 0.22, 0.2], [0.02, 0.48, 0.13], [0.4, -0.42, 0.1]].forEach(([a, b, q]) => {
-    x.beginPath();
-    x.arc(mx + a * mr, my + b * mr, q * mr, 0, 7);
-    x.fill();
-  });
-}
 function inside(G: Game): Draw {
   return (x, w, h) => {
     x.fillStyle = '#f3f1ea';
@@ -124,42 +98,6 @@ function inside(G: Game): Draw {
     for (let y = 24; y < h - 10; y += 9) x.fillRect(8, y, ((y * 41) % (w - 40)) + 24, 3);
     x.fillStyle = G.c;
     x.fillRect(w - 30, h - 30, 22, 22);
-  };
-}
-function memLabel(G: Game): Draw {
-  const th = G.n === 'Thurisan';
-  return (x, w, h) => {
-    x.fillStyle = '#fbfbf8';
-    x.fillRect(0, 0, w, h);
-    x.fillStyle = G.c;
-    x.fillRect(0, 0, w, 28);
-    x.fillStyle = '#fff';
-    x.font = '600 16px Jost,sans-serif';
-    LS(x, '2px');
-    x.textAlign = 'left';
-    x.fillText('SAVE', 8, 20);
-    x.textAlign = 'right';
-    x.fillText('01', w - 8, 20);
-    LS(x, '0px');
-    x.save();
-    x.beginPath();
-    x.rect(10, 36, w - 20, 48);
-    x.clip();
-    x.fillStyle = G.bg;
-    x.fillRect(10, 36, w - 20, 48);
-    if (th) {
-      stars(x, w, 30, 36, 84, 'rgba(255,236,200,.7)', 9);
-      moon(x, w * 0.78, 58, 9);
-    } else if (G.n === 'Hollow Page') stars(x, w, 30, 36, 84, 'rgba(190,225,255,.7)', 13);
-    else embers(x, w, h, 40, 5);
-    x.restore();
-    x.fillStyle = G.fg;
-    x.font = `600 ${th ? 20 : G.n === 'Pharloom' ? 17 : 13}px Cinzel,Georgia,serif`;
-    x.textAlign = 'center';
-    x.fillText(G.n.toUpperCase(), w / 2, th ? 67 : 66);
-    x.fillStyle = '#8a8d96';
-    x.fillRect(10, 94, w - 52, 5);
-    x.fillRect(10, 105, w - 72, 4);
   };
 }
 /* ---------- capa e CD: imagens em public/console/arte ---------- */
@@ -209,7 +147,12 @@ function disc(g: THREE.Object3D, M: MF, R: number, hole: number, th: number, fac
 /** Guarda o disco da caixa, para a animação saber de onde ele sai. */
 const keepDisc = (box: THREE.Object3D, d: THREE.Object3D) => (box.userData.disc = d);
 
-/* ---------- caixa de jogo: capa, disco e cartão de memória ---------- */
+/* ---------- caixa de jogo: capa e disco ---------- */
+/** 0 antes de a, 1 depois de b, com arranque e chegada suaves. */
+const trecho = (a: number, b: number, v: number) => {
+  const k = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
 function caixa(g: THREE.Group, M: MF, gi: number) {
   const G = GAMES[gi], dk = M(DARK), sp = M(num(G.lomba));
   mesh(g, B(1.42, 1.3, 0.1), dk);
@@ -227,31 +170,27 @@ function caixa(g: THREE.Group, M: MF, gi: number) {
   dsc.add(dsk);
   disc(dsk, M, 0.58, 0.052, 0.02, cdArte(gi));
   keepDisc(g, dsk);
-  const card = new THREE.Group();
-  card.position.set(0, 0, 0.06);
-  g.add(card);
-  const [kb, km] = pbox(M, 0.62, 0.78, 0.09, 0xc3c9d3);
-  mesh(card, kb, km);
-  mesh(card, new THREE.PlaneGeometry(0.5, 0.46), M(0xffffff, texHD(128, 120, memLabel(G), 3)), [0, 0.08, 0.047]);
-  mesh(card, B(0.42, 0.08, 0.1), M(0xc8a43a), [0, -0.33, 0]);
-  mesh(card, B(0.1, 0.1, 0.1), M(DARK), [0.24, 0.33, 0]);
+  /* o furo do CD também é clicável */
+  dsk.add(new THREE.Mesh(new THREE.CircleGeometry(0.2, 24), new THREE.MeshBasicMaterial({ visible: false })));
   const ud = g.userData;
-  ud.open = 0;
-  ud.goal = 0;
   ud.gi = gi;
   ud.lt = 0;
   ud.lid = lid;
+  /* p conta a tirada do CD (0 fechada, 1 CD ao lado da capa); peek é a ponta que sai com o ponteiro em cima */
+  ud.p = 0;
+  ud.out = false;
+  ud.peek = 0;
+  ud.peekGoal = 0;
   ud.tick = (t: number) => {
     const dt = ud.lt ? Math.min(60, t - ud.lt) : 16;
     ud.lt = t;
-    const e = (ud.open += (ud.goal - ud.open) * (RM ? 1 : Math.min(1, dt * 0.006)));
-    lid.rotation.y = -e * 1.95;
-    dsc.position.set(e * 0.62, e * 0.06, 0.07 + e * 0.34);
-    dsk.rotation.z += dt * 0.0022 * (0.2 + e * 1.8);
-    card.visible = e > 0.05;
-    card.scale.setScalar(0.3 + e * 0.7);
-    card.position.set(e * 1.62, -0.18 * e + (RM ? 0 : Math.sin(t / 700 + 1) * 0.04 * e), 0.06 + e * 0.62);
-    card.rotation.set(-0.05 * e, -0.32 * e, 0.04 * e);
+    ud.p = RM ? (ud.out ? 1 : 0) : Math.min(1, Math.max(0, ud.p + ((ud.out ? 1 : -1) * dt) / 1300));
+    ud.peek += (ud.peekGoal - ud.peek) * (RM ? 1 : Math.min(1, dt * 0.012));
+    /* o CD desliza para fora pelo lado, sem abrir a capa; ao contrário, ele volta para dentro */
+    const sai = trecho(0, 0.9, ud.p);
+    /* com o ponteiro em cima, só a pontinha do CD aparece pelo lado */
+    dsc.position.set(sai * 1.36 + ud.peek * 0.36 * (1 - sai), 0, 0.07);
+    dsk.rotation.z += dt * 0.0022 * (0.2 + sai * 0.8);
   };
   return g;
 }
@@ -274,11 +213,31 @@ function solto(gi: number): Build {
       last = t;
       speed += ((ud.fast ? 0.03 : 0.0009) - speed) * 0.03;
       d.rotation.z -= dt * speed;
+      /* balança de leve para mostrar a espessura */
+      ud.ry0 = Math.sin(t / 1400) * 0.3;
     };
   };
 }
 
+/** A caixa do jogo, fechada e sem o CD, que está ao lado dela na tela do projeto. */
+function capa(gi: number): Build {
+  return (g, M) => {
+    caixa(g, M, gi);
+    const ud = g.userData;
+    ud.disc.visible = false;
+    ud.still = 1;
+    ud.ry0 = 0.22;
+    ud.cam = [0, 0, 4.2];
+    ud.camA = 1;
+    /* na tela do projeto a capa fica parada; só o disco gira */
+    ud.tick = undefined;
+  };
+}
+
 export const BUILD: Record<string, Build> = {
+  capa0: capa(0),
+  capa1: capa(1),
+  capa2: capa(2),
   disco0: solto(0),
   disco1: solto(1),
   disco2: solto(2),
@@ -399,10 +358,20 @@ export const BUILD: Record<string, Build> = {
     arw.rotation.x = Math.PI;
     g.add(arw);
     ud.hov = -1;
-    /* todas as caixas ficam fechadas e claras: a escolhida no meio e maior, as outras uma de cada lado (a fileira dá a volta) */
+    ud.out = false;
+    ud.reset = () => cs.forEach((c) => (c.userData.p = 0));
+    /* a do lado, sob o ponteiro, vira a capa para a câmera; só a do meio mostra a ponta do CD.
+       Todas as caixas ficam fechadas e claras: a escolhida no meio e maior, as outras uma de cada lado (a fileira dá a volta) */
     const place = (c: THREE.Group, i: number, k: number) => {
       const n = GAMES.length, o = ((i - ud.sel + n + 1) % n) - 1, s = !o, hv = i === ud.hov && !s;
-      const x = s ? 0 : o < 0 ? -2.3 + (o + 1) * gap : 3.3 + (o - 1) * gap, z = s ? 0.3 : -0.7, ry = s ? 0.12 : o < 0 ? 0.8 : -0.8, sc = s ? 1.25 : hv ? 1.02 : 0.92;
+      const u = c.userData;
+      /* as vizinhas abrem espaço quando o CD sai */
+      const folga = trecho(0.2, 0.9, cs[ud.sel].userData.p);
+      /* com o CD fora, a capa vai um pouco para a esquerda para os dois ficarem lado a lado */
+      u.out = s && !!ud.out;
+      /* quem já está com a ponta de fora continua dali: o CD não volta antes de sair */
+      u.peekGoal = (s && i === ud.hov) || u.out ? 1 : 0;
+      const x = s ? -0.45 * trecho(0.2, 0.9, u.p) : o < 0 ? -2.3 + (o + 1) * gap - 0.05 * folga : 3.3 + (o - 1) * gap + 0.15 * folga, z = s ? 0.3 : -0.7, ry = s ? 0.12 : hv ? 0.08 : o < 0 ? 0.8 : -0.8, sc = s ? 1.25 : hv ? 1.02 : 0.92;
       c.position.x += (x - c.position.x) * k;
       c.position.z += (z - c.position.z) * k;
       c.rotation.y += (ry - c.rotation.y) * k;
@@ -417,10 +386,10 @@ export const BUILD: Record<string, Build> = {
       });
       const S = cs[ud.sel];
       halo.material.color.set(GAMES[ud.sel].c);
-      halo.position.set(S.position.x + 0.1, -0.98, S.position.z + 0.15);
+      halo.position.set(S.position.x, -0.98, S.position.z + 0.15);
       halo.scale.setScalar(1.2 + (RM ? 0 : Math.sin(t / 300) * 0.05));
-      arw.position.set(S.position.x - 0.35, 1.22 + (RM ? 0 : Math.abs(Math.sin(t / 260)) * 0.14), S.position.z);
-      arw.rotation.y = t / 600;
+      /* parada de frente e no eixo da capa: girando, a pirâmide de quatro lados parecia torta */
+      arw.position.set(S.position.x - 0.03, 1.22 + (RM ? 0 : Math.abs(Math.sin(t / 260)) * 0.14), S.position.z);
     };
     cs.forEach((c, i) => {
       place(c, i, 1);
@@ -493,8 +462,20 @@ export const BUILD: Record<string, Build> = {
     bg.translate(0, 0, -0.62);
     mesh(g, bg, M(BLUE), [0, 0.7, 0]);
     const dg = new THREE.ExtrudeGeometry(arch(0.78, 0.42), { depth: 0.04, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2, curveSegments: 16 });
-    mesh(g, dg, M(0x1f5fb8), [0, 0.7, 0.66]);
-    mesh(g, B(0.3, 0.06, 0.05), M(0xfbfbf8), [0, 0.82, 0.71]);
+    /* a boca, atrás da portinha: só aparece quando ela abre */
+    const boca = mesh(g, new THREE.ShapeGeometry(arch(0.7, 0.36), 16), M(0x10141c), [0, 0.7, 0.668]);
+    boca.userData.noLine = 1;
+    const porta = new THREE.Group();
+    porta.position.set(0, 0.28, 0.69);
+    g.add(porta);
+    mesh(porta, dg, M(0x1f5fb8), [0, 0.42, -0.03]);
+    mesh(porta, B(0.3, 0.06, 0.05), M(0xfbfbf8), [0, 0.54, 0.02]);
+    /* a carta mora dentro da caixa (não se vê) até a hora de postar */
+    const carta = new THREE.Group();
+    carta.position.set(0, 0.7, 0);
+    g.add(carta);
+    const face = M(0xffffff, texHD(256, 164, envelope, 2)), papel = M(0xf2e8d3);
+    mesh(carta, B(0.64, 0.41, 0.02), [papel, papel, papel, papel, face, papel]);
     const flag = new THREE.Group();
     flag.position.set(0.53, 0.62, -0.2);
     g.add(flag);
@@ -504,9 +485,16 @@ export const BUILD: Record<string, Build> = {
     ud.up = false;
     ud.a = Math.PI / 2;
     flag.rotation.x = ud.a;
+    /* t0 marca o começo da postagem: abre a portinha, a carta entra, a portinha fecha */
+    ud.t0 = null;
     ud.tick = () => {
       ud.a += ((ud.up ? 0 : Math.PI / 2) - ud.a) * 0.3;
       flag.rotation.x = ud.a;
+      const dt = ud.t0 === null ? -1 : performance.now() - ud.t0;
+      porta.rotation.x = dt < 0 ? 0 : 1.75 * (trecho(150, 650, dt) - trecho(1950, 2400, dt));
+      const p = dt < 0 ? 1 : trecho(700, 1900, dt);
+      carta.position.set(0, 0.62 + 0.08 * p + Math.sin(p * Math.PI) * 0.1, 2.1 * (1 - p));
+      carta.rotation.x = -1.45 * trecho(0, 0.55, p);
     };
   },
 };
@@ -623,12 +611,12 @@ const LOGO: Record<string, Build> = {
     [-0.3, 0.3].forEach((x) => mesh(g, B(0.22, 0.07, 0.06), w, [x, -0.02, 0.17], [0, 0, x > 0 ? -0.3 : 0.3]));
   },
   Fastify(g, M) {
-    mesh(g, ext(shp([[-0.95, 0.45], [-0.35, 0.75], [0.2, 0.62], [0.78, 0.25], [0.98, -0.08], [0.62, -0.25], [0.2, -0.18], [-0.1, -0.6], [-0.6, -0.72], [-0.82, -0.2]]), 0.24, 0.05), M(0x23272e));
+    mesh(g, ext(shp([[-0.95, 0.45], [-0.35, 0.75], [0.2, 0.62], [0.78, 0.25], [0.98, -0.08], [0.62, -0.25], [0.2, -0.18], [-0.1, -0.6], [-0.6, -0.72], [-0.82, -0.2]]), 0.24, 0.05), M(0xe8912a));
     mesh(g, new THREE.SphereGeometry(0.08, 12, 10), M(0xffffff), [0.35, 0.25, 0.16]);
     mesh(g, new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V3(0.3, 0.18, 0.16), V3(0.25, -0.05, 0.16), V3(0.4, -0.15, 0.16)), 10, 0.025, 6), M(0xffffff));
   },
   'Socket.IO'(g, M) {
-    const m = M(0x2f3440);
+    const m = M(0x1fb38f);
     mesh(g, new THREE.TorusGeometry(0.88, 0.11, 12, 48), m);
     mesh(g, ext(shp([[0.28, 0.62], [-0.42, -0.08], [-0.02, -0.08], [-0.28, -0.62], [0.42, 0.08], [0.02, 0.08]]), 0.16, 0.03), m);
   },
@@ -642,7 +630,7 @@ const LOGO: Record<string, Build> = {
     mesh(g, new THREE.SphereGeometry(0.04, 8, 6), M(0x14181f), [0.27, 0.32, 0.49]);
   },
   Prisma(g, M) {
-    mesh(g, ext(shp([[-0.18, 1], [0.78, -0.72], [-0.12, -1], [-0.86, -0.42]]), 0.24, 0.04), M(0x2d3748));
+    mesh(g, ext(shp([[-0.18, 1], [0.78, -0.72], [-0.12, -1], [-0.86, -0.42]]), 0.24, 0.04), M(0x5a67d8));
     mesh(g, new THREE.TubeGeometry(new THREE.LineCurve3(V3(-0.18, 0.9, 0.17), V3(-0.12, -0.9, 0.17)), 1, 0.035, 6), M(0xffffff));
   },
   'Testing Library'(g, M) {
@@ -683,7 +671,7 @@ const LOGO: Record<string, Build> = {
     const A: P = [0, 1], Bv: P = [-0.95, -0.65], Cv: P = [0.95, -0.65];
     const L = (p: P, q: P, t: number): P => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
     mesh(g, ext(shp([A, Bv, Cv]), 0.05, 0), M(0xf4f5f7), [0, 0, -0.06]);
-    const m = M(0x222730);
+    const m = M(0x049ef4);
     const seg = (a: P, b: P) => mesh(g, new THREE.TubeGeometry(new THREE.LineCurve3(V3(a[0], a[1], 0), V3(b[0], b[1], 0)), 1, 0.04, 6), m);
     ([[A, Bv, Cv], [Bv, Cv, A], [Cv, A, Bv]] as P[][]).forEach(([o, p, q]) => {
       for (let k = 1; k <= 4; k++) seg(L(o, p, k / 4), L(o, q, k / 4));

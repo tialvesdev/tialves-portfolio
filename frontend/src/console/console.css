@@ -220,9 +220,10 @@ h3.big{font-size:64px;line-height:.9;margin:0 0 12px}
 /* projetos no painel */
 .gdet{display:block}
 .gtx,.gtop{display:flex}.gtop{align-items:center;gap:14px}
-.gdet .tag{font:600 11px/1 Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--c)}
+.gdet .tag{font:600 11px/1 Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 62%,var(--ink))}
 .gdet .st{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}.gdet .st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--s)}
-.gdet h3{font-size:68px;line-height:.9;margin:12px 0 10px}
+.gdet h3{font-size:68px;line-height:.9;margin:0 0 8px}
+.gdet .gtop{margin-bottom:12px}
 .gdet>p{margin:0 0 16px}
 .gmain{margin:0;position:relative;border-radius:10px;overflow:hidden;border:0;box-shadow:none;background:var(--gbg)}
 .gmain img{display:block;width:100%;height:clamp(150px,24vh,220px);aspect-ratio:auto;object-fit:cover}
@@ -306,7 +307,7 @@ html[data-modo=noite] .paper{background:radial-gradient(circle at 11px 13px,var(
 #sMain .carta{background:#fffefb;padding:0 44px 36px;overflow:hidden}
 html[data-modo=noite] #sMain .carta{background:#252c3a}
 #sMain .carta::before{content:"";display:block;height:10px;margin:0 -44px 26px;background:repeating-linear-gradient(-45deg,#d92b25 0 14px,transparent 14px 22px,#2f78d8 22px 36px,transparent 36px 44px)}
-#sMain .carta .cab{grid-template-columns:1fr auto;align-items:start;border-bottom:1px solid var(--edge);padding-bottom:16px}
+#sMain .carta .cab{grid-template-columns:1fr auto;align-items:start;border-bottom:0;padding-bottom:4px}
 .sl{position:relative;width:160px;height:106px}
 .stamp{position:absolute;right:0;top:0;width:86px;height:102px;opacity:0}
 /* o selo é colado e a carta é assinada só na hora do envio */
@@ -371,14 +372,15 @@ html[data-modo=noite] .foto{background:linear-gradient(#26375a,#121722)}
 .foto.px img{object-fit:contain;object-position:50% 100%;image-rendering:pixelated;padding:16% 20% 0}
 @media(max-width:860px){.bio .bh{gap:18px;align-items:center}.foto{width:104px}}
 
-#sec[data-k=projetos] .sc{overflow:hidden;display:flex;flex-direction:column}
-#sec[data-k=projetos] .gdet{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:stretch}
-#sec[data-k=projetos] .gmain{flex:1 1 0;min-height:64px;max-height:240px}
-#sec[data-k=projetos] .gmain img{height:100%}
+#sec[data-k=projetos] .sc{overflow:auto;display:flex;flex-direction:column}
+#sec[data-k=projetos] .gdet{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:0}
+#sec[data-k=projetos] #sVp{touch-action:pan-y}
+#sec[data-k=projetos] .gmain{flex:none}
+#sec[data-k=projetos] .gmain img{height:auto;aspect-ratio:16/10;object-position:top}
 #sec[data-k=projetos] .gdet h3{font-size:clamp(40px,7vh,68px)}
 #sec[data-k=projetos] .gdet>p{font-size:clamp(14px,2.1vh,17px)}
-@media(max-height:760px){#sec[data-k=projetos] .gfi{margin-top:10px;padding-top:8px}#sec[data-k=projetos] .gbt{margin-top:10px}#sec[data-k=projetos] .gthumbs{margin-top:6px}#sec[data-k=projetos] .gdet>p{margin-bottom:10px}}
-@media(max-width:860px){#sec[data-k=projetos] .sc{overflow:auto;display:block}#sec[data-k=projetos] .gmain{max-height:none}#sec[data-k=projetos] .gmain img{height:180px}}
+@media(max-height:760px){#sec[data-k=projetos] .gfeito{margin-top:10px;padding-top:8px}#sec[data-k=projetos] .gthumbs{margin-top:6px}#sec[data-k=projetos] .gdet>p{margin-bottom:10px}}
+@media(max-width:860px){#sec[data-k=projetos] .sc{overflow:auto;display:block}}
 
 #sec[data-k=experiencia] .stg{justify-content:flex-start;gap:4px;padding-top:40px}
 #sec[data-k=experiencia] #sVp{height:min(28svh,240px)}
@@ -454,7 +456,6 @@ body{text-shadow:.7px 0 rgba(255,40,70,.32),-.7px 0 rgba(0,180,255,.32)}
 #sec:has(.gfull) .win>.bar,#sec:has(.gfull) .win>.keys,#sec:has(.gfull) .win::before{display:none}
 .gfull{grid-column:1/-1;grid-row:1/-1;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0;background:var(--pane);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3)}
 .gfull>.back{position:absolute;left:32px;top:24px;z-index:1}
-.gtopo{display:grid;justify-items:center;gap:8px;padding:20px 16px 8px}
 .gdisco{all:unset;cursor:pointer;display:block;border-radius:50%;width:min(30svh,250px);aspect-ratio:1;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
 .gdisco:hover{transform:scale(1.05)}
 .gdisco:focus-visible{outline:2px solid var(--sel);outline-offset:6px}
@@ -464,27 +465,6 @@ body{text-shadow:.7px 0 rgba(255,40,70,.32),-.7px 0 rgba(0,180,255,.32)}
 .gload{display:block;width:min(320px,70vw);height:6px;border-radius:6px;background:linear-gradient(var(--c),var(--c)) left/0 100% no-repeat var(--edge);animation:gload 2.2s linear forwards}
 @keyframes gload{to{background-size:100% 100%}}
 .gheld{margin:0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:14px}
-.gcorpo{overflow:auto;scrollbar-width:thin;width:100%;padding:6px max(32px,calc((100% - 1040px)/2)) 28px;display:grid;gap:18px;align-content:start}
-.gcorpo header{text-align:center;display:grid;justify-items:center;gap:4px}
-.gcorpo .gtop{display:flex;gap:16px;align-items:center}
-.gcorpo .tag{font:600 11px/1 Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--c)}
-.gcorpo .st{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}.gcorpo .st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--s)}
-.gcorpo h3{margin:0;font:600 clamp(40px,7vh,64px)/.95 Teko,sans-serif}
-.gcorpo header p{margin:0;max-width:60ch}
-.gmais{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.gmais section{border-top:3px solid var(--c);padding-top:8px}
-.gmais h4{margin:0 0 4px;font:600 24px/1 Teko,sans-serif}
-.gmais p{margin:0;font-size:14px;line-height:1.55}
-.gfotos{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.gfotos figure{margin:0;flex:0 1 380px}
-.gfotos img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top;border-radius:8px}
-.gfotos figcaption{margin-top:4px;font-size:12px;color:var(--soft);text-align:center}
-.gcorpo footer{display:flex;gap:24px;align-items:center;justify-content:center;flex-wrap:wrap;border-top:1px solid var(--edge);padding-top:14px}
-.gcorpo dl{display:flex;gap:28px;margin:0;flex-wrap:wrap}
-.gcorpo dt{font:600 11px/1 Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
-.gcorpo dd{margin:4px 0 0;font-size:14px}
-@media(max-width:860px){.gmais{grid-template-columns:1fr 1fr}.gfull>.back{position:static;justify-self:start;margin:16px 16px 0}.gfull{grid-template-rows:auto auto minmax(0,1fr)}.gtopo{padding-top:4px}.gdisco{width:min(24svh,190px)}.gcorpo{padding-inline:20px}}
-@media(max-width:520px){.gmais{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.xp,.gload{animation:none}}
 
 /* experiência: nome sublinhado e seta, para ler como link */
@@ -563,20 +543,8 @@ html[data-tab] .tabs:has(:focus-visible){width:auto;height:auto;overflow:visible
 html[data-crt=off] .crt{display:none}
 .tg{transition:opacity .4s}.tg.hid{opacity:0;visibility:hidden}
 /* Stack no celular: grade de logos e folha que sobe de baixo */
-.sclose{display:none}
 @media(max-width:860px){
-#sec[data-k=stack] #sGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#sec[data-k=stack] #sGrid .sv .mt{display:none}
-#sec[data-k=stack] #sGrid .sv b{font-size:20px}
-#sec[data-k=stack] #sC{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:8;max-height:62svh;overflow-y:auto;margin:0;padding:30px 22px calc(24px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--pane);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border-top:1px solid var(--edge);transform:translateY(105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
-#sec[data-k=stack] #sC.open{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-#sec[data-k=stack] #sC::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--soft);opacity:.5}
-#sec[data-k=stack] .sclose{all:unset;cursor:pointer;position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink)}
-#sec[data-k=stack] .sclose svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#sec[data-k=stack] .sclose:focus-visible{outline:2px solid var(--sel)}
-#sec[data-k=stack] .win{padding-bottom:0}
 }
-@media(max-width:860px){#sec[data-k=stack] .win:has(#sC.open) #sGrid{padding-bottom:62svh}}
 /* sobre: índice da seção e status */
 .idx{display:flex;flex-direction:column;gap:4px;margin:0 0 22px}
 .idx button{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:baseline;text-align:left;background:none;border:0;padding:8px 0;cursor:pointer;font:600 30px/1 Teko,sans-serif;color:var(--soft);letter-spacing:.02em;transition:color .15s}
@@ -590,3 +558,137 @@ html[data-crt=off] .crt{display:none}
 #sec[data-k=sobre] .bio .blk{animation:blkIn .25s ease both}
 @keyframes blkIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#sec[data-k=sobre] .bio .blk{animation:none}}
+/* projeto aberto: cada um com o próprio fundo (pergaminho, sonhos, brasas) */
+#sec .gfull[data-g]{-webkit-backdrop-filter:none;backdrop-filter:none}
+#sec .gfull[data-g="0"]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .1 0 0 0 .32 -.08'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse 75% 70% at 50% 40%,#fbf5e4,rgba(251,245,228,0)),linear-gradient(180deg,#f7eed6,#ecdcb4);box-shadow:inset 0 0 140px rgba(110,75,20,.34)}
+#sec .gfull[data-g="1"]{background:radial-gradient(ellipse 75% 60% at 50% 30%,#f7fafe,rgba(247,250,254,0)),linear-gradient(180deg,#e9f1fb,#d3e3f4)}
+#sec .gfull[data-g="2"]{background:radial-gradient(ellipse 90% 45% at 50% 108%,rgba(181,39,45,.34),rgba(181,39,45,0)),radial-gradient(ellipse 75% 60% at 50% 30%,#fdf3f2,rgba(253,243,242,0)),linear-gradient(180deg,#f6e2e1,#ecc6c5);box-shadow:inset 0 0 110px rgba(100,14,20,.22)}
+html[data-modo=noite] #sec .gfull[data-g="0"]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .1 0 0 0 .32 -.08'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#2b241b,#1b1611);box-shadow:inset 0 0 140px rgba(0,0,0,.55)}
+html[data-modo=noite] #sec .gfull[data-g="1"]{background:linear-gradient(180deg,#111a30,#090d1a)}
+html[data-modo=noite] #sec .gfull[data-g="2"]{background:radial-gradient(ellipse 90% 45% at 50% 108%,rgba(181,39,45,.42),rgba(181,39,45,0)),linear-gradient(180deg,#1f0d0f,#100607);box-shadow:inset 0 0 110px rgba(0,0,0,.5)}
+.gamb{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.gfull>.gtopo,.gfull>.gcorpo{position:relative;z-index:1}
+
+
+/* projeto aberto: a capa e o CD lado a lado; o voltar fica por cima do topo */
+.gfull>.back{z-index:2}
+.gpar{display:flex;align-items:center;justify-content:center;gap:28px}
+#sec .gfull .gcapa{display:block;width:min(30svh,250px);height:auto;min-height:0;aspect-ratio:1;background:none}
+@media(max-width:860px){.gpar{gap:14px}#sec .gfull .gcapa{width:min(24svh,42vw,190px)}.gpar .gdisco{width:min(24svh,40vw,190px)}}
+/* feito com: os mesmos memory cards da Stack, em tamanho de etiqueta */
+/* feito com: o logo 3D de cada ferramenta ao lado do nome, sem caixa em volta */
+.gfeito{margin-top:18px;padding-top:12px;border-top:1px solid var(--edge)}
+.gfeito h4{margin:0 0 8px;font:600 12px/1 Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.gfeito ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px}
+.gfeito li{display:flex;align-items:center;gap:6px}
+#sec .sbody .gfeito .vp,#sec.wide .sbody .gfeito .vp,#sec .gfull .gfeito .vp{display:block;flex:none;width:34px;height:34px;min-height:0;aspect-ratio:1;background:none}
+.gfeito b{font:600 18px/1 Teko,sans-serif;color:var(--ink);white-space:nowrap}
+.gdet .st[data-dev]::before,.gficha .st[data-dev]::before{border-radius:0}
+/* projeto aberto: a ficha (o que é) à esquerda; as telas e os detalhes (como é) à direita */
+.gfull{grid-template-columns:minmax(320px,390px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.gtopo{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;scrollbar-width:none;padding:68px 28px 24px;border-right:1px solid var(--edge)}
+.gtopo>*{flex:none}
+.gtopo .gpar{justify-content:flex-start;gap:20px}
+#sec .gfull .gtopo .gcapa,.gtopo .gdisco{width:min(21svh,150px)}
+.gtopo .gcall{text-align:left}
+.gtopo .gheld{justify-content:flex-start}
+.gtopo .gload{width:100%}
+.gtopo .gfeito{margin-top:6px}
+.gficha h3{margin:0;font:600 clamp(42px,7vh,62px)/.95 Teko,sans-serif}
+.gficha .gtop{display:flex;gap:14px;align-items:center;margin:6px 0 10px}
+.gficha .tag{font:600 12px/1 Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 62%,var(--ink))}
+.gficha .st{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}.gficha .st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--s)}
+.gficha p{margin:0;font-size:15px;line-height:1.55}
+.gficha .gbt{flex-wrap:wrap;margin-top:14px}
+.gcorpo{overflow:auto;scrollbar-width:thin;min-height:0;min-width:0;display:grid;grid-auto-rows:max-content;gap:16px;align-content:start;padding:68px max(32px,calc((100% - 940px)/2)) 32px}
+.gtela img{width:100%;height:auto;aspect-ratio:16/10;max-height:calc(100svh - 170px);object-fit:cover;object-position:top}
+.gcorpo .gthumbs{margin:0;flex-wrap:wrap}
+.gmais{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px;margin-top:10px}
+.gmais section{border-top:3px solid var(--c);padding-top:8px}
+.gmais h4{margin:0 0 4px;font:600 24px/1 Teko,sans-serif}
+.gmais p{margin:0;font-size:15px;line-height:1.55}
+.gmais section:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-width:860px){
+#sec .gfull .gtopo{overflow:visible;border-right:0;padding:8px 20px 20px}
+.gtopo .gpar{justify-content:center}
+#sec .gfull .gtopo .gcapa,.gtopo .gdisco{width:min(24svh,40vw,190px)}
+.gtopo .gcall{text-align:center}
+.gcorpo{padding:0 20px}
+.gmais{grid-template-columns:1fr}
+}
+/* stack: a ficha na lateral; os saves centralizados no palco */
+#sec[data-k=stack] .stg{justify-content:flex-start;align-items:stretch;padding:76px 32px 0;overflow:auto;scrollbar-width:none}
+#sec[data-k=stack] .smain{width:min(820px,100%);margin:auto;flex:none}
+#sec[data-k=stack] #sGrid{display:block;padding:12px 0}
+#sec[data-k=stack] #sGrid .sub{margin:14px 0 14px;text-align:center}
+.smains,.sresto{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+#sGrid .smains .sv{width:calc((100% - 48px)/5)}
+#sGrid .sresto .sv{width:calc((100% - 48px)/5);max-width:132px}
+#sGrid .sv{position:relative;border:1px solid var(--edge)}
+#sGrid .sv:hover{background:var(--wash)}
+#sGrid .sv:hover b{color:var(--ink)}
+/* o escolhido ganha a seta do console em cima, fundo e nome aceso; sem contorno azul */
+#sGrid .sv:focus-visible{outline:0}
+#sGrid .sv[aria-pressed=true],html[data-modo=noite] #sGrid .sv[aria-pressed=true]{background:var(--wash);border-color:var(--ink);box-shadow:none}
+#sGrid .sv[aria-pressed=true] b{color:var(--ink)}
+#sGrid .sv[aria-pressed=true]::before{content:"";position:absolute;left:50%;top:-10px;margin-left:-11px;border:11px solid transparent;border-bottom:0;border-top:14px solid var(--ink);animation:cursor .8s ease-in-out infinite alternate}
+@keyframes cursor{to{transform:translateY(-5px)}}
+#sec #sGrid .smains .sv .vp{max-height:min(16svh,130px);width:100%}
+#sec #sGrid .sresto .sv .vp{max-height:min(9svh,76px)}
+.smains .sv b{font-size:24px!important;color:var(--ink)!important}
+.sresto .sv b{font-size:18px!important}
+#sec[data-k=stack] .sc .thead{padding-right:0}
+#sec[data-k=stack] .sc .thead .vp{display:block;flex:none;width:92px;height:92px;min-height:0;background:none}
+#sec[data-k=stack] .sc .tdesc{margin:12px 0 0;font-size:16px;line-height:1.55;color:var(--ink);max-width:44ch}
+/* o que dá para clicar no "feito com" */
+.gfeito ul{gap:6px}
+.gfeito button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px;padding:2px 12px 2px 6px;border:1px solid var(--edge);border-radius:8px}
+.gfeito button:hover{background:var(--wash);border-color:var(--ink)}
+.gfeito button:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+/* modal da ferramenta: vidro desfocado */
+.tmod{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:16px;background:var(--veil);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tbox{position:relative;width:min(520px,100%);max-height:calc(100svh - 32px);overflow:auto;box-sizing:border-box;padding:24px 28px 28px;border:1px solid var(--edge);border-radius:12px;background:var(--paper);color:var(--ink)}
+.tx{all:unset;cursor:pointer;position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.tx:hover{background:var(--wash)}.tx:focus-visible{outline:2px solid var(--sel)}
+.tx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.thead{display:flex;align-items:center;gap:16px;padding-right:40px}
+#sec .tmod .thead .vp{display:block;flex:none;width:96px;height:96px;min-height:0;background:none}
+.thead h3{margin:0 0 6px;font:600 44px/.95 Teko,sans-serif}
+.tbox .tdesc{margin:12px 0 0;font-size:15px;line-height:1.55;color:var(--soft)}
+.tbox .sub{margin:18px 0 6px}
+.tuso{list-style:none;margin:0;padding:0}
+.tuso li{padding:10px 0;border-top:1px solid var(--edge)}
+.tuso b{font:600 24px/1 Teko,sans-serif}
+.tuso p{margin:4px 0 0;font-size:15px;line-height:1.5}
+.tuso button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px}
+.tuso button:hover b{text-decoration:underline}
+.tuso button:focus-visible{outline:2px solid var(--sel);outline-offset:3px}
+.tuso svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:860px){
+#sec[data-k=stack] .stg{overflow:visible;padding:8px 16px 32px}
+#sec[data-k=stack] .sc{display:none}
+.smains,.sresto{gap:8px}
+#sGrid .smains .sv{width:calc((100% - 16px)/3)}
+#sGrid .sresto .sv{width:calc((100% - 24px)/4)}
+.smains .sv b{font-size:21px!important}.sresto .sv b{font-size:16px!important;overflow-wrap:anywhere}
+}
+/* carta: nada de caixa em volta do campo; a linha de baixo é que muda de cor */
+#sMain .carta input,#sMain .carta textarea,#sMain .carta input:focus-visible,#sMain .carta textarea:focus-visible{outline:0;border-radius:0}
+#sMain .carta input[aria-invalid=true]{border-bottom-color:var(--act);box-shadow:0 1px 0 var(--act)}
+#sMain .carta textarea[aria-invalid=true]{background:repeating-linear-gradient(transparent 0 31px,var(--act) 31px 32px)}
+#sMain .carta input:focus{border-bottom-color:var(--sel);box-shadow:0 1px 0 var(--sel);caret-color:var(--sel)}
+#sMain .carta textarea:focus{background:repeating-linear-gradient(transparent 0 31px,var(--sel) 31px 32px);caret-color:var(--sel)}
+/* a caixa de correio, grande, no meio do palco */
+#sec .sbody .vp.mbv,#sec.wide .sbody .vp.mbv{position:absolute;left:50%;top:50%;right:auto;bottom:auto;translate:-50% -50%;width:min(620px,96%,74svh);height:auto;aspect-ratio:1;flex:none;pointer-events:none}
+@media(max-width:860px){#sec .sbody .vp.mbv,#sec.wide .sbody .vp.mbv{position:fixed;width:min(96vw,70svh)}}
+/* tela baixa: a Stack encolhe para caber sem passar por cima dos atalhos */
+@media(min-width:861px) and (max-height:760px){
+#sec[data-k=stack] .stg{padding-top:58px}
+#sec[data-k=stack] #sGrid{padding:0}
+#sec[data-k=stack] #sGrid .sub{margin:8px 0 12px}
+.smains,.sresto{gap:8px}
+#sec #sGrid .smains .sv .vp{max-height:11svh}
+#sec #sGrid .sresto .sv .vp{max-height:6svh}
+#sGrid .sresto .sv{padding-bottom:6px}
+}
+#sMain .carta input,#sMain .carta textarea{cursor:text}

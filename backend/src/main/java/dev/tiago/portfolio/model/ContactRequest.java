@@ -6,11 +6,11 @@ import jakarta.validation.constraints.Size;
 
 public record ContactRequest(
         @NotBlank(message = "Informe seu nome.")
-        @Size(max = 80, message = "Use até 80 caracteres.")
+        @Size(min = 2, max = 80, message = "O nome precisa ter entre 2 e 80 caracteres.")
         String name,
 
         @NotBlank(message = "Informe seu e-mail.")
-        @Email(message = "Informe um e-mail válido.")
+        @Email(regexp = "[^\\s@]+@[^\\s@.]+(\\.[^\\s@.]+)*\\.[^\\s@.]{2,}", message = "Informe um e-mail válido.")
         @Size(max = 120, message = "Use até 120 caracteres.")
         String email,
 

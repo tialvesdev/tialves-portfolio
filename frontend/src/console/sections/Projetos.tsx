@@ -1,12 +1,51 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { GAMES, type Tx } from '../content';
+import { GAMES, TOOLS, type Lang, type Tx } from '../content';
 import type { SecProps } from '../SectionWindow';
 import { discAt, gameAt, icon } from '../three/stage';
 import { RM } from '../three/engine';
 import { play } from '../sound';
+import { Ambiente, type Clima } from './Ambiente';
+import { ToolModal } from '../ToolModal';
+
+/* o que se move atrás de cada projeto aberto, na ordem de GAMES; o Thurisan é só o pergaminho */
+const CLIMA: (Clima | null)[] = [null, 'sonhos', 'brasas'];
+
+/** As ferramentas do jogo com os mesmos logos 3D da seção Stack; o que não está lá fica de fora. */
+function Feito({ L, lang, k, jogo }: { L: Tx; lang: Lang; k: string[]; jogo: string }) {
+  const [ti, setTi] = useState<number | null>(null);
+  const cards = k.flatMap((nome) => {
+    const i = TOOLS.findIndex((t) => t.n === (nome === 'Redux Toolkit' ? 'Redux' : nome));
+    if (i < 0) return [];
+    icon('c:' + i, 'cart' + i);
+    return [i];
+  });
+  return (
+    <div className="gfeito">
+      <h4>{L.built}</h4>
+      <ul>
+        {cards.map((i) => (
+          <li key={i}>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => {
+                play('open');
+                setTi(i);
+              }}
+            >
+              <span className="vp" data-vp={'c:' + i} aria-hidden="true" />
+              <b>{TOOLS[i].n}</b>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {ti !== null && <ToolModal L={L} lang={lang} i={ti} first={jogo} onClose={() => setTi(null)} />}
+    </div>
+  );
+}
 
 /** Projetos: a estante em carrossel; o jogo escolhido fica no meio, aberto, e os outros de lado. */
-export function Projetos({ L, jump }: SecProps) {
+export function Projetos({ L, lang, jump }: SecProps) {
   const [full, setFull] = useState(false);
   const from = useRef<ReturnType<typeof discAt>>(null);
   const fullRef = useRef(full);
@@ -14,10 +53,18 @@ export function Projetos({ L, jump }: SecProps) {
   const est = icon('s:projetos', 'estante');
   const [gi, setGi] = useState(() => jump?.game ?? 0);
   const [shot, setShot] = useState(0);
+  /* um clique: o CD sai da capa e, terminada a animação, o projeto abre */
+  const [out, setOut] = useState(false);
   const vp = useRef<HTMLSpanElement>(null);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const set = (i: number) => {
     const n = (i + GAMES.length) % GAMES.length;
-    if (n !== giRef.current) play('move');
+    if (n !== giRef.current) {
+      play('move');
+      clearTimeout(timer.current);
+      setOut(false);
+    }
     setGi(n);
     setShot(0);
   };
@@ -29,6 +76,7 @@ export function Projetos({ L, jump }: SecProps) {
       if (e.state?.tv === 'sec' && fullRef.current) {
         play('back');
         setFull(false);
+        setOut(false);
       }
     };
     addEventListener('popstate', pop);
@@ -38,10 +86,20 @@ export function Projetos({ L, jump }: SecProps) {
   const giRef = useRef(gi);
   giRef.current = gi;
 
+  useLayoutEffect(() => est.ud.reset(), [est]);
+  /* a janela rola no celular: a estante sempre volta do topo */
+  useLayoutEffect(() => {
+    if (!full) document.querySelector('#sec .win')?.scrollTo(0, 0);
+  }, [full]);
+  /* no toque, arrastar o carrossel para o lado troca o jogo */
+  const drag = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+
   useEffect(() => {
     est.ud.sel = gi;
+    est.ud.out = out;
     if (RM) est.ud.tick(0);
-  }, [est, gi]);
+  }, [est, gi, out]);
 
   useEffect(() => {
     const kd = (e: KeyboardEvent) => {
@@ -59,7 +117,7 @@ export function Projetos({ L, jump }: SecProps) {
     let acc = 0, lock = 0;
     const wh = (e: WheelEvent) => {
       /* em tela estreita a roda rola a página, não troca o jogo */
-      if (fullRef.current || matchMedia('(max-width:860px)').matches || (e.target as HTMLElement).closest('#sC')) return;
+      if (fullRef.current || matchMedia('(max-width:860px)').matches || (e.target as HTMLElement).closest('#sC, .tmod')) return;
       const now = performance.now();
       acc += e.deltaY || e.deltaX;
       if (now < lock) return;
@@ -88,16 +146,26 @@ export function Projetos({ L, jump }: SecProps) {
     history.pushState({ tv: 'game', id: 'projetos' }, '');
     setFull(true);
   };
-  openRef.current = open;
+  const activate = () => {
+    clearTimeout(timer.current);
+    /* um segundo clique não espera a animação acabar */
+    if (out || RM) return open();
+    play('open');
+    setOut(true);
+    timer.current = window.setTimeout(open, 1400);
+  };
+  openRef.current = activate;
   if (full)
     return (
       <Detalhes
         L={L}
+        lang={lang}
         gi={gi}
         from={from.current}
         onBack={() => {
           play('back');
           setFull(false);
+          setOut(false);
           if (history.state?.tv === 'game') history.back();
         }}
       />
@@ -111,6 +179,20 @@ export function Projetos({ L, jump }: SecProps) {
           ref={vp}
           data-vp="s:projetos"
           aria-hidden="true"
+          onPointerDown={(e) => {
+            swiped.current = false;
+            drag.current = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY };
+          }}
+          onPointerUp={(e) => {
+            const d = drag.current;
+            drag.current = null;
+            if (!d) return;
+            const dx = e.clientX - d.x;
+            if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(e.clientY - d.y)) return;
+            swiped.current = true;
+            set(gi + (dx < 0 ? 1 : -1));
+          }}
+          onPointerCancel={() => (drag.current = null)}
           onPointerMove={(e) => {
             const h = gameAt(e, e.currentTarget);
             est.ud.hov = h;
@@ -118,9 +200,10 @@ export function Projetos({ L, jump }: SecProps) {
           }}
           onPointerLeave={() => (est.ud.hov = -1)}
           onClick={(e) => {
-            /* um disco do lado vem para o centro; o do centro abre os detalhes */
+            if (swiped.current) return void (swiped.current = false);
+            /* uma capa do lado vem para o centro; a do centro solta o CD e abre os detalhes */
             const h = gameAt(e, e.currentTarget);
-            if (h === gi) open();
+            if (h === gi) activate();
             else if (h >= 0) set(h);
           }}
         />
@@ -136,13 +219,13 @@ export function Projetos({ L, jump }: SecProps) {
       </div>
       <div className="sc" id="sC">
         <div className="gdet" aria-live="polite" style={style}>
+          <h3>{G.n}</h3>
           <div className="gtop">
             <span className="tag">{T.tag}</span>
-            <span className="st" style={{ '--s': G.sc } as React.CSSProperties}>
+            <span className="st" data-dev={!G.play || undefined} style={{ '--s': G.sc } as React.CSSProperties}>
               {T.st}
             </span>
           </div>
-          <h3>{G.n}</h3>
           <p>{T.d}</p>
           <figure className="gmain">
             <img src={src} alt={`${G.n}: ${alt}`} />
@@ -158,32 +241,7 @@ export function Projetos({ L, jump }: SecProps) {
               ))}
             </div>
           )}
-          <dl className="gfi">
-            <div>
-              <dt>{L.platform}</dt>
-              <dd>{L.browser}</dd>
-            </div>
-            <div>
-              <dt>{L.built}</dt>
-              <dd>{G.k.join(', ')}</dd>
-            </div>
-          </dl>
-          <div className="gbt">
-            {G.play ? (
-              <a className="btn go" href={G.play} target="_blank" rel="noopener">
-                {L.play}
-              </a>
-            ) : (
-              <span className="btn go off" aria-disabled="true">
-                {L.soon}
-              </span>
-            )}
-            {G.code && (
-              <a className="btn" href={G.code} target="_blank" rel="noopener">
-                {L.code}
-              </a>
-            )}
-          </div>
+          <Feito L={L} lang={lang} k={G.k} jogo={G.n} />
         </div>
       </div>
     </div>
@@ -191,10 +249,12 @@ export function Projetos({ L, jump }: SecProps) {
 }
 
 /** Tela do jogo: o disco no topo e tudo sobre o projeto. Clicar no disco inicia o jogo numa aba nova. */
-function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType<typeof discAt>; onBack: () => void }) {
+function Detalhes({ L, lang, gi, from, onBack }: { L: Tx; lang: Lang; gi: number; from: ReturnType<typeof discAt>; onBack: () => void }) {
   const G = GAMES[gi], T = L.games[gi];
   const dsc = icon('d:' + gi, 'disco' + gi);
+  icon('k:' + gi, 'capa' + gi);
   const [run, setRun] = useState<'' | 'boot' | 'held'>('');
+  const [shot, setShot] = useState(0);
   const timer = useRef(0);
   const disco = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
@@ -241,7 +301,7 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
   useEffect(() => {
     /* Esc aqui volta para a estante, não para o menu */
     const kd = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' && e.key !== 'Backspace') return;
+      if ((e.key !== 'Escape' && e.key !== 'Backspace') || document.querySelector('.tmod')) return;
       e.preventDefault();
       e.stopPropagation();
       backRef.current();
@@ -256,15 +316,19 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
 
   const style = { '--c': G.c, '--gbg': G.bg, '--gfg': G.fg, '--s': G.sc } as React.CSSProperties;
   return (
-    <div className={`gfull${run ? ' run' : ''}`} style={style}>
+    <div className={`gfull${run ? ' run' : ''}`} style={style} data-g={gi}>
+      {CLIMA[gi] && <Ambiente clima={CLIMA[gi]!} />}
       <button className="btn back" type="button" onClick={onBack}>
         <kbd>Esc</kbd>
         <span>{L.shelfBack}</span>
       </button>
       <div className="gtopo">
-        <button className="gdisco" type="button" ref={disco} onClick={start} aria-label={G.play ? `${L.play} ${G.n}` : `${G.n}: ${L.notYet}`}>
-          <span className="vp" data-vp={'d:' + gi} aria-hidden="true" />
-        </button>
+        <div className="gpar">
+          <span className="vp gcapa" data-vp={'k:' + gi} aria-hidden="true" />
+          <button className="gdisco" type="button" ref={disco} onClick={start} aria-label={G.play ? `${L.play} ${G.n}` : `${G.n}: ${L.notYet}`}>
+            <span className="vp" data-vp={'d:' + gi} aria-hidden="true" />
+          </button>
+        </div>
         <p className="gcall" role="status">
           {run === 'boot' ? `${L.booting} ${G.n}. ${L.newTab}` : G.play ? L.tapPlay : L.notYet}
         </p>
@@ -277,16 +341,49 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
             </a>
           </p>
         )}
-      </div>
-      <div className="gcorpo">
-        <header>
+        <header className="gficha">
+          <h3>{G.n}</h3>
           <div className="gtop">
             <span className="tag">{T.tag}</span>
-            <span className="st">{T.st}</span>
+            <span className="st" data-dev={!G.play || undefined}>
+              {T.st}
+            </span>
           </div>
-          <h3>{G.n}</h3>
           <p>{T.d}</p>
+          <div className="gbt">
+            {G.play ? (
+              <a className="btn go" href={G.play} target="_blank" rel="noopener">
+                {L.play}
+              </a>
+            ) : (
+              <span className="btn go off" aria-disabled="true">
+                {L.soon}
+              </span>
+            )}
+            {G.code && (
+              <a className="btn" href={G.code} target="_blank" rel="noopener">
+                {L.code}
+              </a>
+            )}
+          </div>
         </header>
+        <Feito L={L} lang={lang} k={G.k} jogo={G.n} />
+      </div>
+      <div className="gcorpo">
+        <figure className="gmain gtela">
+          <img src={G.img[shot]} alt={`${G.n}: ${T.shots[shot]}`} />
+          <figcaption>{T.shots[shot]}</figcaption>
+        </figure>
+        {G.img.length > 1 && (
+          <div className="gthumbs" role="group" aria-label={`${L.screens} ${G.n}`}>
+            {G.img.map((src, k) => (
+              <button key={src} type="button" className="gth" aria-pressed={k === shot} onClick={() => setShot(k)}>
+                <img src={src} alt="" />
+                <span>{T.shots[k]}</span>
+              </button>
+            ))}
+          </div>
+        )}
         <div className="gmais">
           {T.more.map(([t, d]) => (
             <section key={t}>
@@ -295,31 +392,6 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
             </section>
           ))}
         </div>
-        <div className="gfotos">
-          {G.img.map((src, k) => (
-            <figure key={src}>
-              <img src={src} alt={`${G.n}: ${T.shots[k]}`} />
-              <figcaption>{T.shots[k]}</figcaption>
-            </figure>
-          ))}
-        </div>
-        <footer>
-          <dl>
-            <div>
-              <dt>{L.platform}</dt>
-              <dd>{L.browser}</dd>
-            </div>
-            <div>
-              <dt>{L.built}</dt>
-              <dd>{G.k.join(', ')}</dd>
-            </div>
-          </dl>
-          {G.code && (
-            <a className="btn go" href={G.code} target="_blank" rel="noopener">
-              {L.code}
-            </a>
-          )}
-        </footer>
       </div>
     </div>
   );

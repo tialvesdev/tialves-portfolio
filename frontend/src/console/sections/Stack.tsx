@@ -1,110 +1,85 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
-import { CATC, TOOLS, WHERE_TO } from '../content';
+import { TOOLS } from '../content';
 import type { SecProps } from '../SectionWindow';
 import { icon } from '../three/stage';
 import { play } from '../sound';
+import { ToolInfo, ToolModal } from '../ToolModal';
 
-/** Stack: o cartão de memória; cada ferramenta é um save com o próprio logo 3D. */
-export function Stack({ L, openSec }: SecProps) {
+/** As que vão em destaque; o resto vem menor, embaixo. */
+const PRINCIPAIS = ['React', 'TypeScript', 'Figma', 'Node.js', 'Java'];
+
+/** Stack: o cartão de memória; o save escolhido aparece na lateral (no celular, numa janela). */
+export function Stack({ L, lang, openSec }: SecProps) {
   TOOLS.forEach((_, i) => icon('c:' + i, 'cart' + i));
-  const [ti, setTi] = useState(0);
-  /* no celular o detalhe abre numa folha que sobe de baixo */
-  const [folha, setFolha] = useState(false);
+  const [ti, setTi] = useState(() => TOOLS.findIndex((t) => t.n === PRINCIPAIS[0]));
+  const [modal, setModal] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
-  const set = (i: number) => {
-    const n = Math.max(0, Math.min(TOOLS.length - 1, i));
-    if (n !== tiRef.current) play('move');
-    setTi(n);
-  };
-  const tiRef = useRef(ti);
-  tiRef.current = ti;
+  const todos = TOOLS.map((t, i) => ({ t, i }));
+  const main = PRINCIPAIS.map((n) => todos.find((x) => x.t.n === n)!);
+  const resto = todos.filter((x) => !PRINCIPAIS.includes(x.t.n));
 
+  /* as setas percorrem os saves: de lado na ordem, para cima e para baixo pela fileira vizinha */
   useEffect(() => {
     const kd = (e: KeyboardEvent) => {
-      if (!grid.current?.contains(document.activeElement) && document.activeElement !== document.body) return;
+      if (!['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
       const s = [...(grid.current?.querySelectorAll<HTMLElement>('.sv') ?? [])];
-      const c = s.filter((b) => b.offsetTop === s[0]?.offsetTop).length || 1;
-      const m = ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: c, ArrowUp: -c } as Record<string, number>)[e.key];
-      if (!m) return;
+      const cur = s.find((b) => b.getAttribute('aria-pressed') === 'true');
+      if (!cur) return;
       e.preventDefault();
-      const n = Math.max(0, Math.min(TOOLS.length - 1, tiRef.current + m));
-      if (n !== tiRef.current) play('move');
-      setTi(n);
-      grid.current?.querySelector<HTMLElement>('#tv' + n)?.focus({ preventScroll: true });
+      let next: HTMLElement | undefined;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') next = s[s.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1)];
+      else {
+        const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, dir = e.key === 'ArrowDown' ? 1 : -1;
+        const longe = (b: HTMLElement) => {
+          const q = b.getBoundingClientRect();
+          return (q.top - r.top) * dir * 1000 + Math.abs(q.left + q.width / 2 - cx);
+        };
+        next = s.filter((b) => (b.getBoundingClientRect().top - r.top) * dir > 10).sort((a, b) => longe(a) - longe(b))[0];
+      }
+      next?.focus();
     };
     addEventListener('keydown', kd);
     return () => removeEventListener('keydown', kd);
   }, []);
 
-  useEffect(() => {
-    if (!folha) return;
-    /* Esc fecha a folha antes de fechar a seção */
-    const kd = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.preventDefault();
-      e.stopPropagation();
-      setFolha(false);
-    };
-    addEventListener('keydown', kd, true);
-    return () => removeEventListener('keydown', kd, true);
-  }, [folha]);
+  const escolher = (i: number) => {
+    if (i !== ti) play('move');
+    setTi(i);
+  };
+  const save = ({ t, i }: (typeof todos)[number], n: number) => (
+    <button
+      key={t.n}
+      type="button"
+      className="sv"
+      aria-pressed={i === ti}
+      style={{ animationDelay: `${n * 35}ms` }}
+      onFocus={() => escolher(i)}
+      onClick={() => {
+        escolher(i);
+        if (matchMedia('(max-width:860px)').matches) setModal(true);
+      }}
+    >
+      <span className="vp" data-vp={'c:' + i} aria-hidden="true" />
+      <b>{t.n}</b>
+    </button>
+  );
 
-  const t = TOOLS[ti];
   return (
     <div className="sbody">
       <div className="stg">
         <div className="smain" id="sMain">
-          <div className="saves" id="sGrid" ref={grid} role="listbox" aria-label={L.s.stack[0]}>
-            {TOOLS.map((x, i) => (
-              <button key={x.n} type="button" className="sv" role="option" id={'tv' + i} aria-selected={i === ti} style={{ animationDelay: `${i * 35}ms` }} onClick={() => {
-                set(i);
-                if (matchMedia('(max-width:860px)').matches) setFolha(true);
-              }}>
-                <span className="vp" data-vp={'c:' + i} aria-hidden="true" />
-                <b>{x.n}</b>
-                <span className="mt">{L.cats[x.cat]}</span>
-              </button>
-            ))}
+          <div className="saves" id="sGrid" ref={grid}>
+            <h3 className="sub">{L.mainTools}</h3>
+            <div className="smains">{main.map(save)}</div>
+            <h3 className="sub">{L.alsoTools}</h3>
+            <div className="sresto">{resto.map((x, n) => save(x, n + main.length))}</div>
           </div>
         </div>
       </div>
-      <div className={folha ? 'sc open' : 'sc'} id="sC">
-        <button type="button" className="sclose" aria-label={L.close} onClick={() => setFolha(false)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
-        <div aria-live="polite">
-          <span className="lbl">
-            {L.save} {String(ti + 1).padStart(2, '0')} {L.of} {TOOLS.length}
-          </span>
-          <h3 className="big">{t.n}</h3>
-          <p className="tcat" style={{ '--c': CATC[t.cat] } as CSSProperties}>
-            {L.cats[t.cat]}
-          </p>
-          <h4 className="sub">{L.used}</h4>
-          <ul className="onde">
-            {t.where.map((p) => {
-              const label = p === 'PORT' ? L.port : p, to = WHERE_TO[p];
-              return (
-                <li key={p}>
-                  {to ? (
-                    <button type="button" aria-label={`${L.goTo} ${label}`} onClick={() => openSec(to.sec, to)}>
-                      <span>{label}</span>
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M5 12h14M13 6l6 6-6 6" />
-                      </svg>
-                    </button>
-                  ) : (
-                    label
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+      <div className="sc" id="sC" aria-live="polite">
+        <ToolInfo key={ti} L={L} lang={lang} i={ti} openSec={openSec} />
       </div>
+      {modal && <ToolModal L={L} lang={lang} i={ti} openSec={openSec} onClose={() => setModal(false)} />}
     </div>
   );
 }

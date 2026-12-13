@@ -7,7 +7,7 @@ import { play } from '../sound';
 /* linha do tempo: de 2020 até meados de 2026, em anos com fração de mês */
 const Y0 = 2020, Y1 = 2026.5, SPAN = Y1 - Y0;
 const ROWS = [
-  { id: 'exp-pwc', n: 'PwC Brasil', a: 2023, b: 2026 + 4 / 12, k: 'work', y: 'pwcY' },
+  { id: 'exp-pwc', n: 'PwC Brasil', a: 2023 + 8 / 12, b: 2026 + 4 / 12, k: 'work', y: 'pwcY' },
   { id: 'exp-eluti', n: 'ELUTI', a: 2020 + 5 / 12, b: 2022 + 3 / 12, k: 'work', y: 'elY' },
   { id: 'exp-sptech', n: 'SPTech', a: 2023, b: 2026, k: 'edu', y: 'spY' },
   { id: 'exp-etec', n: 'ETEC', a: 2021, b: 2023, k: 'edu', y: 'etY' },
@@ -99,6 +99,7 @@ export function Experiencia({ L, jump }: SecProps) {
             <article className="xp" key={row.id} aria-live="polite" style={{ '--c': COL[row.k] } as CSSProperties}>
               <h3>{row.n}</h3>
               <p className="xr">{role[row.id]}</p>
+              {row.id === 'exp-pwc' && <p className="xr">{e.pwcR0}</p>}
               <span className="yr">{e[row.y]}</span>
               {e.more[row.id].map((x) => (
                 <p key={x}>{x}</p>
@@ -117,6 +118,7 @@ export function Experiencia({ L, jump }: SecProps) {
               <Seta />
             </button>
             <span className="rl">{e.pwcR}</span>
+            <span className="rl">{e.pwcR0}</span>
             <ul>
               {e.pwc.map((x) => (
                 <li key={x}>{x}</li>

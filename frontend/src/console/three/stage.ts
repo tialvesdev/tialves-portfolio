@@ -331,6 +331,8 @@ function camFor(o: Obj, r: DOMRect, big: boolean) {
     cam.position.set(0, 0.7, 4.6).multiplyScalar(Math.max(1, 1 / asp) * 1.3);
     cam.lookAt(0, 0, 0);
   }
+  /* a câmera é uma só para todos os modelos: sem isto, o clique usava a posição do último desenhado */
+  cam.updateMatrixWorld();
 }
 function stepTop(t: number, dt: number) {
   fit(T);
@@ -343,21 +345,29 @@ function stepTop(t: number, dt: number) {
   const roof = document.querySelector('#sec .win')?.getBoundingClientRect().top ?? 0;
   /* e param no topo da folha da Stack, quando ela está aberta no celular */
   const chao = document.querySelector('#sC.open')?.getBoundingClientRect().top ?? innerHeight;
-  document.querySelectorAll<HTMLElement>('#sec [data-vp]').forEach((el, idx) => {
+  /* a camada 3D fica acima do modal: com ele aberto, só o que está dentro dele é desenhado */
+  const alvo = document.querySelector('.tmod') ? '.tmod [data-vp]' : '#sec [data-vp]';
+  document.querySelectorAll<HTMLElement>(alvo).forEach((el, idx) => {
     const o = ICON[el.dataset.vp!];
     if (!o) return;
     const r = el.getBoundingClientRect();
-    const L = Math.max(r.left, 0), Rr = Math.min(r.right, innerWidth), Tt = Math.max(r.top, roof), Bb = Math.min(r.bottom, innerHeight, chao);
+    /* a camada 3D fica por cima de tudo: o que rolou para fora do painel precisa ser cortado aqui */
+    /* a capa e o disco não entram no corte: o disco chega voando de fora do painel */
+    const rola = el.closest('.gpar') ? undefined : el.closest('.sc, .gcorpo, .gtopo, #sec[data-k=stack] .stg')?.getBoundingClientRect();
+    /* e o que ainda está surgindo com o painel espera aparecer */
+    const bloco = el.closest('.gcorpo>*');
+    if (bloco && +getComputedStyle(bloco).opacity < 0.5) return;
+    const L = Math.max(r.left, 0), Rr = Math.min(r.right, innerWidth), Tt = Math.max(r.top, roof, rola?.top ?? 0), Bb = Math.min(r.bottom, innerHeight, chao, rola?.bottom ?? innerHeight);
     if (Rr - L < 2 || Bb - Tt < 2) return;
     for (const q in ICON) ICON[q].root.visible = ICON[q] === o;
-    const big = el.id === 'sVp', on = big || !!el.closest('[aria-selected=true]');
+    const big = el.id === 'sVp', on = big || !!el.closest('[aria-selected=true], .sv[aria-pressed=true], .sv:hover, .tmod');
     if (!RM) o.ry += dt * (on ? (big ? 0.6 : 1.8) : 0.45);
     /* os logos balançam de frente: girando por inteiro, viravam um risco de perfil */
     const logo = el.dataset.vp!.startsWith('c:');
     o.spin.rotation.set(0, o.ud.still ? o.ud.ry0 ?? 0.08 : logo ? Math.sin(o.ry) * 0.55 : o.ry, 0);
     o.root.position.y = on && !big && !RM ? Math.sin(t / 260) * 0.08 : 0;
     if (o.ud.up !== undefined && S.cur === 'contato') o.ud.up = S.mailFlag;
-    if (el.id === 'mbV') o.spin.rotation.set(0, -0.6, 0);
+    if (el.id === 'mbV') o.spin.rotation.set(0, -0.5, 0);
     o.ud.theme?.(document.documentElement.dataset.modo === 'noite');
     if (o.ud.tick && !RM) o.ud.tick(t);
     if (big && S.cur === 'experiencia') o.ud.feed = cl((since - 500) / 2200);
@@ -379,10 +389,13 @@ export function gameAt(e: { clientX: number; clientY: number }, el: HTMLElement)
   P.root.visible = true;
   P.root.updateMatrixWorld(true);
   rc.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), T.cam);
-  const h = rc.intersectObject(P.root, true)[0];
-  let n: THREE.Object3D | null = h ? h.object : null;
-  while (n && n.userData.gi === undefined) n = n.parent;
-  return n ? n.userData.gi : -1;
+  /* o anel no chão e a seta não contam: vale a primeira coisa atingida que seja de uma caixa */
+  for (const h of rc.intersectObject(P.root, true)) {
+    let n: THREE.Object3D | null = h.object;
+    while (n && n.userData.gi === undefined) n = n.parent;
+    if (n) return n.userData.gi;
+  }
+  return -1;
 }
 
 /** Onde o disco do jogo aparece na tela da estante: centro e diâmetro, em pixels. */
