@@ -1,16 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { GAMES, TOOLS, type Tx } from '../content';
+import { GAMES, TOOLS, type Lang, type Tx } from '../content';
 import type { SecProps } from '../SectionWindow';
 import { discAt, gameAt, icon } from '../three/stage';
 import { RM } from '../three/engine';
 import { play } from '../sound';
 import { Ambiente, type Clima } from './Ambiente';
+import { ToolModal } from '../ToolModal';
 
 /* o que se move atrás de cada projeto aberto, na ordem de GAMES; o Thurisan é só o pergaminho */
 const CLIMA: (Clima | null)[] = [null, 'sonhos', 'brasas'];
 
 /** As ferramentas do jogo com os mesmos logos 3D da seção Stack; o que não está lá fica de fora. */
-function Feito({ L, k }: { L: Tx; k: string[] }) {
+function Feito({ L, lang, k, jogo }: { L: Tx; lang: Lang; k: string[]; jogo: string }) {
+  const [ti, setTi] = useState<number | null>(null);
   const cards = k.flatMap((nome) => {
     const i = TOOLS.findIndex((t) => t.n === (nome === 'Redux Toolkit' ? 'Redux' : nome));
     if (i < 0) return [];
@@ -23,17 +25,27 @@ function Feito({ L, k }: { L: Tx; k: string[] }) {
       <ul>
         {cards.map((i) => (
           <li key={i}>
-            <span className="vp" data-vp={'c:' + i} aria-hidden="true" />
-            <b>{TOOLS[i].n}</b>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => {
+                play('open');
+                setTi(i);
+              }}
+            >
+              <span className="vp" data-vp={'c:' + i} aria-hidden="true" />
+              <b>{TOOLS[i].n}</b>
+            </button>
           </li>
         ))}
       </ul>
+      {ti !== null && <ToolModal L={L} lang={lang} i={ti} first={jogo} onClose={() => setTi(null)} />}
     </div>
   );
 }
 
 /** Projetos: a estante em carrossel; o jogo escolhido fica no meio, aberto, e os outros de lado. */
-export function Projetos({ L, jump }: SecProps) {
+export function Projetos({ L, lang, jump }: SecProps) {
   const [full, setFull] = useState(false);
   const from = useRef<ReturnType<typeof discAt>>(null);
   const fullRef = useRef(full);
@@ -105,7 +117,7 @@ export function Projetos({ L, jump }: SecProps) {
     let acc = 0, lock = 0;
     const wh = (e: WheelEvent) => {
       /* em tela estreita a roda rola a página, não troca o jogo */
-      if (fullRef.current || matchMedia('(max-width:860px)').matches || (e.target as HTMLElement).closest('#sC')) return;
+      if (fullRef.current || matchMedia('(max-width:860px)').matches || (e.target as HTMLElement).closest('#sC, .tmod')) return;
       const now = performance.now();
       acc += e.deltaY || e.deltaX;
       if (now < lock) return;
@@ -147,6 +159,7 @@ export function Projetos({ L, jump }: SecProps) {
     return (
       <Detalhes
         L={L}
+        lang={lang}
         gi={gi}
         from={from.current}
         onBack={() => {
@@ -228,7 +241,7 @@ export function Projetos({ L, jump }: SecProps) {
               ))}
             </div>
           )}
-          <Feito L={L} k={G.k} />
+          <Feito L={L} lang={lang} k={G.k} jogo={G.n} />
         </div>
       </div>
     </div>
@@ -236,7 +249,7 @@ export function Projetos({ L, jump }: SecProps) {
 }
 
 /** Tela do jogo: o disco no topo e tudo sobre o projeto. Clicar no disco inicia o jogo numa aba nova. */
-function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType<typeof discAt>; onBack: () => void }) {
+function Detalhes({ L, lang, gi, from, onBack }: { L: Tx; lang: Lang; gi: number; from: ReturnType<typeof discAt>; onBack: () => void }) {
   const G = GAMES[gi], T = L.games[gi];
   const dsc = icon('d:' + gi, 'disco' + gi);
   icon('k:' + gi, 'capa' + gi);
@@ -288,7 +301,7 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
   useEffect(() => {
     /* Esc aqui volta para a estante, não para o menu */
     const kd = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' && e.key !== 'Backspace') return;
+      if ((e.key !== 'Escape' && e.key !== 'Backspace') || document.querySelector('.tmod')) return;
       e.preventDefault();
       e.stopPropagation();
       backRef.current();
@@ -354,7 +367,7 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
             )}
           </div>
         </header>
-        <Feito L={L} k={G.k} />
+        <Feito L={L} lang={lang} k={G.k} jogo={G.n} />
       </div>
       <div className="gcorpo">
         <figure className="gmain gtela">

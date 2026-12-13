@@ -543,20 +543,8 @@ html[data-tab] .tabs:has(:focus-visible){width:auto;height:auto;overflow:visible
 html[data-crt=off] .crt{display:none}
 .tg{transition:opacity .4s}.tg.hid{opacity:0;visibility:hidden}
 /* Stack no celular: grade de logos e folha que sobe de baixo */
-.sclose{display:none}
 @media(max-width:860px){
-#sec[data-k=stack] #sGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#sec[data-k=stack] #sGrid .sv .mt{display:none}
-#sec[data-k=stack] #sGrid .sv b{font-size:20px}
-#sec[data-k=stack] #sC{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:8;max-height:62svh;overflow-y:auto;margin:0;padding:30px 22px calc(24px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--pane);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border-top:1px solid var(--edge);transform:translateY(105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
-#sec[data-k=stack] #sC.open{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-#sec[data-k=stack] #sC::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--soft);opacity:.5}
-#sec[data-k=stack] .sclose{all:unset;cursor:pointer;position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink)}
-#sec[data-k=stack] .sclose svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#sec[data-k=stack] .sclose:focus-visible{outline:2px solid var(--sel)}
-#sec[data-k=stack] .win{padding-bottom:0}
 }
-@media(max-width:860px){#sec[data-k=stack] .win:has(#sC.open) #sGrid{padding-bottom:62svh}}
 /* sobre: índice da seção e status */
 .idx{display:flex;flex-direction:column;gap:4px;margin:0 0 22px}
 .idx button{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:baseline;text-align:left;background:none;border:0;padding:8px 0;cursor:pointer;font:600 30px/1 Teko,sans-serif;color:var(--soft);letter-spacing:.02em;transition:color .15s}
@@ -581,7 +569,6 @@ html[data-modo=noite] #sec .gfull[data-g="2"]{background:radial-gradient(ellipse
 .gamb{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .gfull>.gtopo,.gfull>.gcorpo{position:relative;z-index:1}
 
-#sec[data-k=stack] .tdesc{font-size:16px;line-height:1.55;color:var(--ink);margin:12px 0 4px;max-width:44ch}
 
 /* projeto aberto: a capa e o CD lado a lado; o voltar fica por cima do topo */
 .gfull>.back{z-index:2}
@@ -628,4 +615,51 @@ html[data-modo=noite] #sec .gfull[data-g="2"]{background:radial-gradient(ellipse
 .gtopo .gcall{text-align:center}
 .gcorpo{padding:0 20px}
 .gmais{grid-template-columns:1fr}
+}
+/* stack: cinco em destaque e o resto menor, na tela toda */
+#sec[data-k=stack] .stg{grid-column:1/-1;grid-row:2;justify-content:flex-start;padding:12px 40px 0;overflow:auto;scrollbar-width:none}
+#sec[data-k=stack] .win>.bar{grid-column:1/-1}
+#sec[data-k=stack] .win>.keys{grid-column:1/-1}
+/* sem a coluna de vidro da esquerda: ela ficava por cima dos títulos */
+#sec[data-k=stack] .win::before{display:none}
+#sec[data-k=stack] .smain{width:min(1100px,100%);margin:auto;flex:none}
+#sec[data-k=stack] #sGrid{display:block}
+#sec[data-k=stack] #sGrid .sub{margin:14px 0 8px}
+.smains,.sresto{display:grid;gap:10px}
+.smains{grid-template-columns:repeat(5,minmax(0,1fr))}.sresto{grid-template-columns:repeat(8,minmax(0,1fr))}
+#sGrid .sv{border:1px solid var(--edge)}
+#sGrid .sv:hover,#sGrid .sv:focus-visible{background:var(--wash);border-color:var(--ink)}
+#sGrid .sv:hover b,#sGrid .sv:focus-visible b{color:var(--ink)}
+#sec #sGrid .smains .sv .vp{max-height:min(20svh,170px);width:100%}
+#sec #sGrid .sresto .sv .vp{max-height:min(10svh,84px)}
+.smains .sv b{font-size:28px!important;color:var(--ink)!important}
+.sresto .sv b{font-size:18px!important}
+/* o que dá para clicar no "feito com" */
+.gfeito ul{gap:6px}
+.gfeito button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px;padding:2px 12px 2px 6px;border:1px solid var(--edge);border-radius:8px}
+.gfeito button:hover{background:var(--wash);border-color:var(--ink)}
+.gfeito button:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+/* modal da ferramenta: vidro desfocado */
+.tmod{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:16px;background:var(--veil);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tbox{position:relative;width:min(520px,100%);max-height:calc(100svh - 32px);overflow:auto;box-sizing:border-box;padding:24px 28px 28px;border:1px solid var(--edge);border-radius:12px;background:var(--paper);color:var(--ink)}
+.tx{all:unset;cursor:pointer;position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.tx:hover{background:var(--wash)}.tx:focus-visible{outline:2px solid var(--sel)}
+.tx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.thead{display:flex;align-items:center;gap:16px;padding-right:40px}
+#sec .tmod .thead .vp{display:block;flex:none;width:96px;height:96px;min-height:0;background:none}
+.thead h3{margin:0 0 6px;font:600 44px/.95 Teko,sans-serif}
+.tbox .tdesc{margin:12px 0 0;font-size:15px;line-height:1.55;color:var(--soft)}
+.tbox .sub{margin:18px 0 6px}
+.tuso{list-style:none;margin:0;padding:0}
+.tuso li{padding:10px 0;border-top:1px solid var(--edge)}
+.tuso b{font:600 24px/1 Teko,sans-serif}
+.tuso p{margin:4px 0 0;font-size:15px;line-height:1.5}
+.tuso button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px}
+.tuso button:hover b{text-decoration:underline}
+.tuso button:focus-visible{outline:2px solid var(--sel);outline-offset:3px}
+.tuso svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:860px){
+#sec[data-k=stack] .stg{overflow:visible;padding:8px 16px 32px}
+.smains{grid-template-columns:repeat(3,minmax(0,1fr))}.sresto{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.smains .sv b{font-size:21px!important}.sresto .sv b{font-size:16px!important;overflow-wrap:anywhere}
 }

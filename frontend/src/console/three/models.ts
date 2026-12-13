@@ -344,7 +344,8 @@ export const BUILD: Record<string, Build> = {
     ud.hov = -1;
     ud.out = false;
     ud.reset = () => cs.forEach((c) => (c.userData.p = 0));
-    /* todas as caixas ficam fechadas e claras: a escolhida no meio e maior, as outras uma de cada lado (a fileira dá a volta) */
+    /* a do lado, sob o ponteiro, vira a capa para a câmera; só a do meio mostra a ponta do CD.
+       Todas as caixas ficam fechadas e claras: a escolhida no meio e maior, as outras uma de cada lado (a fileira dá a volta) */
     const place = (c: THREE.Group, i: number, k: number) => {
       const n = GAMES.length, o = ((i - ud.sel + n + 1) % n) - 1, s = !o, hv = i === ud.hov && !s;
       const u = c.userData;
@@ -353,8 +354,8 @@ export const BUILD: Record<string, Build> = {
       /* com o CD fora, a capa vai um pouco para a esquerda para os dois ficarem lado a lado */
       u.out = s && !!ud.out;
       /* quem já está com a ponta de fora continua dali: o CD não volta antes de sair */
-      u.peekGoal = i === ud.hov || u.out ? 1 : 0;
-      const x = s ? -0.45 * trecho(0.2, 0.9, u.p) : o < 0 ? -2.3 + (o + 1) * gap - 0.05 * folga : 3.3 + (o - 1) * gap + 0.15 * folga, z = s ? 0.3 : -0.7, ry = s ? 0.12 : o < 0 ? 0.8 : -0.8, sc = s ? 1.25 : hv ? 1.02 : 0.92;
+      u.peekGoal = (s && i === ud.hov) || u.out ? 1 : 0;
+      const x = s ? -0.45 * trecho(0.2, 0.9, u.p) : o < 0 ? -2.3 + (o + 1) * gap - 0.05 * folga : 3.3 + (o - 1) * gap + 0.15 * folga, z = s ? 0.3 : -0.7, ry = s ? 0.12 : hv ? 0.08 : o < 0 ? 0.8 : -0.8, sc = s ? 1.25 : hv ? 1.02 : 0.92;
       c.position.x += (x - c.position.x) * k;
       c.position.z += (z - c.position.z) * k;
       c.rotation.y += (ry - c.rotation.y) * k;

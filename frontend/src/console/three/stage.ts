@@ -345,7 +345,9 @@ function stepTop(t: number, dt: number) {
   const roof = document.querySelector('#sec .win')?.getBoundingClientRect().top ?? 0;
   /* e param no topo da folha da Stack, quando ela está aberta no celular */
   const chao = document.querySelector('#sC.open')?.getBoundingClientRect().top ?? innerHeight;
-  document.querySelectorAll<HTMLElement>('#sec [data-vp]').forEach((el, idx) => {
+  /* a camada 3D fica acima do modal: com ele aberto, só o que está dentro dele é desenhado */
+  const alvo = document.querySelector('.tmod') ? '.tmod [data-vp]' : '#sec [data-vp]';
+  document.querySelectorAll<HTMLElement>(alvo).forEach((el, idx) => {
     const o = ICON[el.dataset.vp!];
     if (!o) return;
     const r = el.getBoundingClientRect();
@@ -358,7 +360,7 @@ function stepTop(t: number, dt: number) {
     const L = Math.max(r.left, 0), Rr = Math.min(r.right, innerWidth), Tt = Math.max(r.top, roof, rola?.top ?? 0), Bb = Math.min(r.bottom, innerHeight, chao, rola?.bottom ?? innerHeight);
     if (Rr - L < 2 || Bb - Tt < 2) return;
     for (const q in ICON) ICON[q].root.visible = ICON[q] === o;
-    const big = el.id === 'sVp', on = big || !!el.closest('[aria-selected=true]');
+    const big = el.id === 'sVp', on = big || !!el.closest('[aria-selected=true], .sv:hover, .sv:focus-visible, .tmod');
     if (!RM) o.ry += dt * (on ? (big ? 0.6 : 1.8) : 0.45);
     /* os logos balançam de frente: girando por inteiro, viravam um risco de perfil */
     const logo = el.dataset.vp!.startsWith('c:');
