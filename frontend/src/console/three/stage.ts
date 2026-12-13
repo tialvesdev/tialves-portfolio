@@ -347,7 +347,12 @@ function stepTop(t: number, dt: number) {
     const o = ICON[el.dataset.vp!];
     if (!o) return;
     const r = el.getBoundingClientRect();
-    const L = Math.max(r.left, 0), Rr = Math.min(r.right, innerWidth), Tt = Math.max(r.top, roof), Bb = Math.min(r.bottom, innerHeight, chao);
+    /* a camada 3D fica por cima de tudo: o que rolou para fora do painel precisa ser cortado aqui */
+    const rola = el.closest('.sc, .gcorpo')?.getBoundingClientRect();
+    /* e o que ainda está surgindo com o painel espera aparecer */
+    const bloco = el.closest('.gcorpo>*');
+    if (bloco && +getComputedStyle(bloco).opacity < 0.5) return;
+    const L = Math.max(r.left, 0), Rr = Math.min(r.right, innerWidth), Tt = Math.max(r.top, roof, rola?.top ?? 0), Bb = Math.min(r.bottom, innerHeight, chao, rola?.bottom ?? innerHeight);
     if (Rr - L < 2 || Bb - Tt < 2) return;
     for (const q in ICON) ICON[q].root.visible = ICON[q] === o;
     const big = el.id === 'sVp', on = big || !!el.closest('[aria-selected=true]');

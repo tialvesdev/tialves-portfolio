@@ -160,7 +160,7 @@ function caixa(g: THREE.Group, M: MF, gi: number) {
   ud.gi = gi;
   ud.lt = 0;
   ud.lid = lid;
-  /* p conta a tirada do CD (0 fechada, 1 CD ao lado da capa); peek é a fresta do ponteiro em cima */
+  /* p conta a tirada do CD (0 fechada, 1 CD ao lado da capa); peek é a ponta que sai com o ponteiro em cima */
   ud.p = 0;
   ud.out = false;
   ud.peek = 0;
@@ -172,8 +172,8 @@ function caixa(g: THREE.Group, M: MF, gi: number) {
     ud.peek += (ud.peekGoal - ud.peek) * (RM ? 1 : Math.min(1, dt * 0.012));
     /* o CD desliza para fora pelo lado, sem abrir a capa; ao contrário, ele volta para dentro */
     const sai = trecho(0, 0.9, ud.p);
-    lid.rotation.y = -ud.peek * 0.6 * (1 - trecho(0, 0.2, ud.p));
-    dsc.position.set(sai * 1.36, 0, 0.07);
+    /* com o ponteiro em cima, só a pontinha do CD aparece pelo lado */
+    dsc.position.set(sai * 1.36 + ud.peek * 0.36 * (1 - sai), 0, 0.07);
     dsk.rotation.z += dt * 0.0022 * (0.2 + sai * 0.8);
   };
   return g;
@@ -351,7 +351,7 @@ export const BUILD: Record<string, Build> = {
       const folga = trecho(0.2, 0.9, cs[ud.sel].userData.p);
       /* com o CD fora, a capa vai um pouco para a esquerda para os dois ficarem lado a lado */
       u.out = s && !!ud.out;
-      u.peekGoal = s && i === ud.hov && !u.out ? 1 : 0;
+      u.peekGoal = i === ud.hov && !u.out ? 1 : 0;
       const x = s ? -0.45 * trecho(0.2, 0.9, u.p) : o < 0 ? -2.3 + (o + 1) * gap - 0.05 * folga : 3.3 + (o - 1) * gap + 0.15 * folga, z = s ? 0.3 : -0.7, ry = s ? 0.12 : o < 0 ? 0.8 : -0.8, sc = s ? 1.25 : hv ? 1.02 : 0.92;
       c.position.x += (x - c.position.x) * k;
       c.position.z += (z - c.position.z) * k;
@@ -367,10 +367,10 @@ export const BUILD: Record<string, Build> = {
       });
       const S = cs[ud.sel];
       halo.material.color.set(GAMES[ud.sel].c);
-      halo.position.set(S.position.x + 0.1, -0.98, S.position.z + 0.15);
+      halo.position.set(S.position.x, -0.98, S.position.z + 0.15);
       halo.scale.setScalar(1.2 + (RM ? 0 : Math.sin(t / 300) * 0.05));
-      arw.position.set(S.position.x - 0.35, 1.22 + (RM ? 0 : Math.abs(Math.sin(t / 260)) * 0.14), S.position.z);
-      arw.rotation.y = t / 600;
+      /* parada de frente e no eixo da capa: girando, a pirâmide de quatro lados parecia torta */
+      arw.position.set(S.position.x - 0.03, 1.22 + (RM ? 0 : Math.abs(Math.sin(t / 260)) * 0.14), S.position.z);
     };
     cs.forEach((c, i) => {
       place(c, i, 1);

@@ -74,7 +74,7 @@ export function Ambiente({ clima }: { clima: Clima }) {
           cx.drawImage(s, -p.tam / 2, -p.tam / 2, p.tam, p.tam);
           cx.restore();
         } else {
-          cx.strokeStyle = i % 3 ? '#c4561f' : '#e8873c';
+          cx.strokeStyle = i % 3 ? '#b5272d' : '#e2574f';
           cx.lineWidth = 1.6;
           cx.beginPath();
           cx.moveTo(p.x, p.y);

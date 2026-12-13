@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { GAMES, type Tx } from '../content';
+import { GAMES, TOOLS, type Tx } from '../content';
 import type { SecProps } from '../SectionWindow';
 import { discAt, gameAt, icon } from '../three/stage';
 import { RM } from '../three/engine';
@@ -8,6 +8,29 @@ import { Ambiente, type Clima } from './Ambiente';
 
 /* o que se move atrás de cada projeto aberto, na ordem de GAMES; o Thurisan é só o pergaminho */
 const CLIMA: (Clima | null)[] = [null, 'sonhos', 'brasas'];
+
+/** As ferramentas do jogo como os mesmos memory cards da seção Stack; o que não tem card lá fica de fora. */
+function Feito({ L, k }: { L: Tx; k: string[] }) {
+  const cards = k.flatMap((nome) => {
+    const i = TOOLS.findIndex((t) => t.n === (nome === 'Redux Toolkit' ? 'Redux' : nome));
+    if (i < 0) return [];
+    icon('c:' + i, 'cart' + i);
+    return [i];
+  });
+  return (
+    <div className="gfeito">
+      <h4>{L.built}</h4>
+      <ul>
+        {cards.map((i) => (
+          <li key={i}>
+            <span className="vp" data-vp={'c:' + i} aria-hidden="true" />
+            <b>{TOOLS[i].n}</b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /** Projetos: a estante em carrossel; o jogo escolhido fica no meio, aberto, e os outros de lado. */
 export function Projetos({ L, jump }: SecProps) {
@@ -183,30 +206,14 @@ export function Projetos({ L, jump }: SecProps) {
       </div>
       <div className="sc" id="sC">
         <div className="gdet" aria-live="polite" style={style}>
+          <h3>{G.n}</h3>
           <div className="gtop">
             <span className="tag">{T.tag}</span>
             <span className="st" style={{ '--s': G.sc } as React.CSSProperties}>
               {T.st}
             </span>
           </div>
-          <h3>{G.n}</h3>
           <p>{T.d}</p>
-          <div className="gbt">
-            {G.play ? (
-              <a className="btn go" href={G.play} target="_blank" rel="noopener">
-                {L.play}
-              </a>
-            ) : (
-              <span className="btn go off" aria-disabled="true">
-                {L.soon}
-              </span>
-            )}
-            {G.code && (
-              <a className="btn" href={G.code} target="_blank" rel="noopener">
-                {L.code}
-              </a>
-            )}
-          </div>
           <figure className="gmain">
             <img src={src} alt={`${G.n}: ${alt}`} />
             <figcaption>{alt}</figcaption>
@@ -221,16 +228,7 @@ export function Projetos({ L, jump }: SecProps) {
               ))}
             </div>
           )}
-          <dl className="gfi">
-            <div>
-              <dt>{L.platform}</dt>
-              <dd>{L.browser}</dd>
-            </div>
-            <div>
-              <dt>{L.built}</dt>
-              <dd>{G.k.join(', ')}</dd>
-            </div>
-          </dl>
+          <Feito L={L} k={G.k} />
         </div>
       </div>
     </div>
@@ -332,11 +330,11 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
       </div>
       <div className="gcorpo">
         <header>
+          <h3>{G.n}</h3>
           <div className="gtop">
             <span className="tag">{T.tag}</span>
             <span className="st">{T.st}</span>
           </div>
-          <h3>{G.n}</h3>
           <p>{T.d}</p>
           <div className="gbt">
             {G.play ? (
@@ -372,16 +370,7 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
           ))}
         </div>
         <footer>
-          <dl>
-            <div>
-              <dt>{L.platform}</dt>
-              <dd>{L.browser}</dd>
-            </div>
-            <div>
-              <dt>{L.built}</dt>
-              <dd>{G.k.join(', ')}</dd>
-            </div>
-          </dl>
+          <Feito L={L} k={G.k} />
         </footer>
       </div>
     </div>

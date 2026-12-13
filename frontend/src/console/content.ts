@@ -13,7 +13,7 @@ const pt = {
   mouse: 'Só com o mouse: clique num objeto', back: 'Voltar ao menu', keyBack: 'volta ao menu', keyGame: 'ou rolar trocam o jogo', keyDetails: 'ou clique na capa: detalhes', touch: 'Deslize para escolher, toque para abrir', tapDetails: 'Deslize para trocar, toque na capa para ver detalhes', sending: 'Enviando a carta', sentMsg: 'Carta enviada. Respondo por e-mail.',
   keySaves: 'percorrem os saves', close: 'Fechar', night: 'Modo noturno', crtOn: 'Ligar o efeito de TV', crtOff: 'Desligar o efeito de TV', day: 'Modo claro', lang: 'Idioma', soundOn: 'Ligar o som', soundOff: 'Silenciar',
   view: 'Ver detalhes', shelfBack: 'Voltar à estante', tapPlay: 'Clique no disco para jogar', notYet: 'Ainda não está no ar', booting: 'Iniciando', newTab: 'Abrindo em uma nova aba', blocked: 'O navegador segurou a nova aba. Abra por aqui:', openG: 'Abrir',
-  play: 'Jogar', soon: 'Jogar em breve', code: 'Ver código', platform: 'Plataforma', browser: 'Navegador', built: 'Feito com', screens: 'Telas de',
+  play: 'Jogar', soon: 'Jogar em breve', code: 'Ver código', built: 'Feito com', screens: 'Telas de',
   tool: {
     'React': 'Biblioteca para montar interfaces em componentes que se atualizam quando os dados mudam.',
     'TypeScript': 'JavaScript com tipos, que aponta erros antes de o código rodar.',
@@ -108,7 +108,7 @@ const en: Tx = {
   mouse: 'Mouse only: click an object', back: 'Back to menu', keyBack: 'back to menu', keyGame: 'or scroll to switch games', keyDetails: 'or click the cover: details', touch: 'Swipe to choose, tap to open', tapDetails: 'Swipe to switch, tap the cover for details', sending: 'Sending the letter', sentMsg: 'Letter sent. I will reply by email.',
   keySaves: 'move through the saves', close: 'Close', night: 'Night mode', crtOn: 'Turn on the TV effect', crtOff: 'Turn off the TV effect', day: 'Light mode', lang: 'Language', soundOn: 'Turn sound on', soundOff: 'Mute',
   view: 'See details', shelfBack: 'Back to the shelf', tapPlay: 'Click the disc to play', notYet: 'Not live yet', booting: 'Starting', newTab: 'Opening in a new tab', blocked: 'Your browser held the new tab. Open it here:', openG: 'Open',
-  play: 'Play', soon: 'Coming soon', code: 'View code', platform: 'Platform', browser: 'Browser', built: 'Built with', screens: 'Screens of',
+  play: 'Play', soon: 'Coming soon', code: 'View code', built: 'Built with', screens: 'Screens of',
   tool: {
     'React': 'Library for building interfaces out of components that update when data changes.',
     'TypeScript': 'JavaScript with types, which catches mistakes before the code runs.',
@@ -202,7 +202,7 @@ const de: Tx = {
   mouse: 'Nur mit der Maus: ein Objekt anklicken', back: 'Zurück zum Menü', keyBack: 'zurück zum Menü', keyGame: 'oder scrollen wechselt das Spiel', keyDetails: 'oder Cover anklicken: Details', touch: 'Wischen zum Wählen, tippen zum Öffnen', tapDetails: 'Wischen zum Wechseln, Cover antippen für Details', sending: 'Brief wird gesendet', sentMsg: 'Brief gesendet. Ich antworte per E-Mail.',
   keySaves: 'durch die Spielstände', close: 'Schließen', night: 'Nachtmodus', crtOn: 'TV-Effekt einschalten', crtOff: 'TV-Effekt ausschalten', day: 'Hellmodus', lang: 'Sprache', soundOn: 'Ton einschalten', soundOff: 'Stummschalten',
   view: 'Details ansehen', shelfBack: 'Zurück zum Regal', tapPlay: 'Zum Spielen auf die Disc klicken', notYet: 'Noch nicht online', booting: 'Startet', newTab: 'Wird in einem neuen Tab geöffnet', blocked: 'Der Browser hat den neuen Tab blockiert. Hier öffnen:', openG: 'Öffnen',
-  play: 'Spielen', soon: 'Bald spielbar', code: 'Code ansehen', platform: 'Plattform', browser: 'Browser', built: 'Gebaut mit', screens: 'Bilder von',
+  play: 'Spielen', soon: 'Bald spielbar', code: 'Code ansehen', built: 'Gebaut mit', screens: 'Bilder von',
   tool: {
     'React': 'Bibliothek für Oberflächen aus Komponenten, die sich bei Datenänderungen aktualisieren.',
     'TypeScript': 'JavaScript mit Typen, das Fehler vor dem Ausführen findet.',
@@ -295,9 +295,9 @@ export const TX: Record<Lang, Tx> = { pt, en, de };
 
 export type Game = { n: string; c: string; lomba: string; bg: string; fg: string; sc: string; play: string; code: string; img: string[]; k: string[] };
 export const GAMES: Game[] = [
-  { n: 'Thurisan', c: '#b5272d', lomba: '#d4a53a', bg: '#1a1220', fg: '#f2c75c', sc: '#3c9a4c', play: 'https://thurisan.com.br', img: ['/console/t2.jpg', '/console/t3.jpg', '/console/t1.jpg'], code: '', k: ['React', 'TypeScript', 'Vite', 'Fastify', 'Prisma', 'Socket.IO', 'PostgreSQL'] },
+  { n: 'Thurisan', c: '#d9a514', lomba: '#d4a53a', bg: '#1a1220', fg: '#f2c75c', sc: '#3c9a4c', play: 'https://thurisan.com.br', img: ['/console/t2.jpg', '/console/t3.jpg', '/console/t1.jpg'], code: '', k: ['React', 'TypeScript', 'Vite', 'Fastify', 'Prisma', 'Socket.IO', 'PostgreSQL'] },
   { n: 'Hollow Page', c: '#3f7fb8', lomba: '#3f7fb8', bg: '#0a0d1c', fg: '#f3f5fb', sc: '#3c9a4c', play: 'https://hollow-page.onrender.com', img: ['/console/o1.jpg', '/console/o2.jpg'], code: 'https://github.com/tialvesdev/hollow-page', k: ['React', 'TypeScript', 'Vite', 'Node.js', 'Express', 'PostgreSQL'] },
-  { n: 'Pharloom', c: '#c9773e', lomba: '#b5272d', bg: '#0c0706', fg: '#f3eee8', sc: '#f2aa57', play: '', img: ['/console/h2.jpg', '/console/h1.jpg'], code: 'https://github.com/tialvesdev/hollow-page-pharloom', k: ['React', 'Redux Toolkit', 'Java', 'Spring Boot', 'PostgreSQL'] },
+  { n: 'Pharloom', c: '#b5272d', lomba: '#b5272d', bg: '#0c0706', fg: '#f3eee8', sc: '#f2aa57', play: '', img: ['/console/h2.jpg', '/console/h1.jpg'], code: 'https://github.com/tialvesdev/hollow-page-pharloom', k: ['React', 'Redux Toolkit', 'Java', 'Spring Boot', 'PostgreSQL'] },
 ];
 
 export type Cat = keyof Tx['cats'];
