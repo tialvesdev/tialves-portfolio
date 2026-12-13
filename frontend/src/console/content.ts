@@ -38,7 +38,7 @@ const pt = {
   } as Record<string, string>,
   save: 'Save', of: 'de', used: 'Onde usei', port: 'este portfólio', goTo: 'Ir para',
   to: 'Para', name: 'Seu nome', email: 'Seu e-mail', msg: 'Mensagem', send: 'Pôr na caixa', posted: 'Postada',
-  errName: 'Escreva seu nome.', errMail: 'Confira o seu e-mail.', errMsg: 'A mensagem precisa ter pelo menos 10 letras.',
+  errName: 'Escreva seu nome, com pelo menos 2 letras.', errMail: 'Confira o e-mail, no formato nome@dominio.com.', errMsg: 'A mensagem precisa ter pelo menos 10 letras.',
   fail: 'Não consegui enviar agora. Use o e-mail ao lado.', copy: 'Copiar', copied: 'Copiado', copyFail: 'Selecione o e-mail',
   cats: { front: 'Front-end', back: 'Back-end', data: 'Dados', ship: 'Entrega e qualidade', design: 'Design e 3D' },
   s: {
@@ -133,7 +133,7 @@ const en: Tx = {
   } as Record<string, string>,
   save: 'Save', of: 'of', used: 'Where I used it', port: 'this portfolio', goTo: 'Go to',
   to: 'To', name: 'Your name', email: 'Your email', msg: 'Message', send: 'Drop it in the box', posted: 'Posted',
-  errName: 'Write your name.', errMail: 'Check your email.', errMsg: 'The message needs at least 10 characters.',
+  errName: 'Write your name, at least 2 letters.', errMail: 'Check the email, like name@domain.com.', errMsg: 'The message needs at least 10 characters.',
   fail: 'Could not send it right now. Use the email on the side.', copy: 'Copy', copied: 'Copied', copyFail: 'Select the email',
   cats: { front: 'Front-end', back: 'Back-end', data: 'Data', ship: 'Delivery and quality', design: 'Design and 3D' },
   s: {
@@ -227,7 +227,7 @@ const de: Tx = {
   } as Record<string, string>,
   save: 'Spielstand', of: 'von', used: 'Wo ich es genutzt habe', port: 'dieses Portfolio', goTo: 'Gehe zu',
   to: 'An', name: 'Dein Name', email: 'Deine E-Mail', msg: 'Nachricht', send: 'Einwerfen', posted: 'Versandt',
-  errName: 'Schreib deinen Namen.', errMail: 'Prüf deine E-Mail.', errMsg: 'Die Nachricht braucht mindestens 10 Zeichen.',
+  errName: 'Schreib deinen Namen, mindestens 2 Buchstaben.', errMail: 'Prüf die E-Mail, im Format name@domain.com.', errMsg: 'Die Nachricht braucht mindestens 10 Zeichen.',
   fail: 'Senden hat gerade nicht geklappt. Nutz die E-Mail daneben.', copy: 'Kopieren', copied: 'Kopiert', copyFail: 'E-Mail markieren',
   cats: { front: 'Front-end', back: 'Back-end', data: 'Daten', ship: 'Auslieferung und Qualität', design: 'Design und 3D' },
   s: {

@@ -14,7 +14,8 @@ spring:
 portfolio:
   cors:
     # Origens do front-end, separadas por vírgula. Em produção: CORS_ALLOWED_ORIGINS=https://seu-dominio
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+    # O domínio do site entra sempre, mesmo que a variável do painel não o tenha.
+    allowed-origins: https://tialves.com.br,https://www.tialves.com.br,${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
   contact:
     # Quantas mensagens recentes manter em memória.
     max-stored: 200

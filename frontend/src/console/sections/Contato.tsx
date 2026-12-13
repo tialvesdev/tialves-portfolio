@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
-import { sendContact } from '../../api/client';
+import { ContactError, sendContact } from '../../api/client';
 import { CONTATO } from '../content';
 import type { SecProps } from '../SectionWindow';
 import { S, emit } from '../store';
@@ -76,6 +76,16 @@ function Stamp() {
 }
 
 const DRAFT = 'tialves-carta';
+/* os mesmos limites valem na API (ContactRequest.java) */
+const EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/;
+const FIELDS = ['name', 'email', 'message'] as const;
+type Field = (typeof FIELDS)[number];
+const ERR = { name: 'errName', email: 'errMail', message: 'errMsg' } as const;
+const valid: Record<Field, (v: string) => boolean> = {
+  name: (v) => v.length >= 2 && v.length <= 80,
+  email: (v) => v.length <= 120 && EMAIL.test(v),
+  message: (v) => v.length >= 10 && v.length <= 2000,
+};
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function mailClean() {
   document.querySelectorAll('#mbV,.envl').forEach((n) => n.remove());
@@ -142,6 +152,7 @@ export function Contato({ L, lang, back }: SecProps) {
   const f = useRef<HTMLFormElement>(null);
   const [st, setSt] = useState<{ k: '' | 'erro'; t: string }>({ k: '', t: '' });
   const [busy, setBusy] = useState(false);
+  const [bad, setBad] = useState<Field[]>([]);
   const [cp, setCp] = useState(L.copy);
   const alive = useRef(true);
 
@@ -170,8 +181,10 @@ export function Contato({ L, lang, back }: SecProps) {
       /* sem armazenamento */
     }
   }, []);
-  const keep = () => {
-    f.current?.querySelectorAll('[aria-invalid]').forEach((n) => n.removeAttribute('aria-invalid'));
+  const keep = (e: FormEvent<HTMLFormElement>) => {
+    /* o aviso some assim que o campo fica certo */
+    const t = e.target as HTMLInputElement, k = t.name as Field;
+    if (bad.includes(k) && valid[k](t.value.trim())) setBad((b) => b.filter((x) => x !== k));
     try {
       sessionStorage.setItem(DRAFT, JSON.stringify(Object.fromEntries(new FormData(f.current!))));
     } catch {
@@ -195,33 +208,47 @@ export function Contato({ L, lang, back }: SecProps) {
       })
       .catch(() => setCp(L.copyFail));
   };
+  const aviso = (k: Field) =>
+    bad.includes(k) && (
+      <small className="ferr" id={'err-' + k}>
+        {L[ERR[k]]}
+      </small>
+    );
+  const marca = (k: Field) => ({ 'aria-invalid': bad.includes(k) || undefined, 'aria-describedby': bad.includes(k) ? 'err-' + k : undefined });
+  const marcar = (errados: Field[]) => {
+    setBad(errados);
+    (f.current!.elements.namedItem(errados[0]) as HTMLElement).focus();
+    play('error');
+  };
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const el = f.current!;
     if (busy) return;
     const d = Object.fromEntries(new FormData(el)) as Record<string, string>;
-    const bad = !d.name.trim() ? L.errName : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email) ? L.errMail : d.message.trim().length < 10 ? L.errMsg : '';
-    if (bad) {
-      const field = el.elements.namedItem(bad === L.errName ? 'name' : bad === L.errMail ? 'email' : 'message') as HTMLElement;
-      field.setAttribute('aria-invalid', 'true');
-      field.focus();
-      play('error');
-      return setSt({ k: 'erro', t: bad });
+    const msg = { name: d.name.trim(), email: d.email.trim(), message: d.message.trim() };
+    const errados = FIELDS.filter((k) => !valid[k](msg[k]));
+    if (errados.length) {
+      setSt({ k: '', t: '' });
+      return marcar(errados);
     }
+    setBad([]);
     play('send');
     setSt({ k: '', t: '' });
     setBusy(true);
-    const send = sendContact({ name: d.name.trim(), email: d.email.trim(), message: d.message.trim() });
+    const send = sendContact(msg);
     send.catch(() => undefined);
     await postAnim(el, d.name.trim());
     emit('aviso', L.sending);
     try {
       await send;
-    } catch {
+    } catch (err) {
       emit('aviso', alive.current ? '' : L.fail);
       if (!alive.current) return;
       setBusy(false);
       restore();
+      /* se a API recusou um campo, o aviso vai para ele */
+      const recusados = err instanceof ContactError ? FIELDS.filter((k) => k in err.fieldErrors) : [];
+      if (recusados.length) return marcar(recusados);
       play('error');
       setSt({ k: 'erro', t: L.fail });
       return;
@@ -261,19 +288,28 @@ export function Contato({ L, lang, back }: SecProps) {
               </div>
             </div>
             <div className="duo">
-              <label>
-                {L.name}
-                <input name="name" autoComplete="name" maxLength={80} required />
-              </label>
-              <label>
-                {L.email}
-                <input name="email" type="email" autoComplete="email" maxLength={120} required />
-              </label>
+              <div className="campo">
+                <label>
+                  {L.name}
+                  <input name="name" autoComplete="name" minLength={2} maxLength={80} required {...marca('name')} />
+                </label>
+                {aviso('name')}
+              </div>
+              <div className="campo">
+                <label>
+                  {L.email}
+                  <input name="email" type="email" autoComplete="email" maxLength={120} required {...marca('email')} />
+                </label>
+                {aviso('email')}
+              </div>
             </div>
-            <label>
-              {L.msg}
-              <textarea name="message" rows={6} minLength={10} maxLength={2000} required />
-            </label>
+            <div className="campo">
+              <label>
+                {L.msg}
+                <textarea name="message" rows={6} minLength={10} maxLength={2000} required {...marca('message')} />
+              </label>
+              {aviso('message')}
+            </div>
             <div className="env">
               <button className="btn go" type="submit">
                 {L.send}

@@ -23,7 +23,9 @@ function Feito({ L, k }: { L: Tx; k: string[] }) {
       <ul>
         {cards.map((i) => (
           <li key={i}>
-            <span className="vp" data-vp={'c:' + i} aria-hidden="true" />
+            <span className="rotulo">
+              <span className="vp" data-vp={'c:' + i} aria-hidden="true" />
+            </span>
             <b>{TOOLS[i].n}</b>
           </li>
         ))}
@@ -209,7 +211,7 @@ export function Projetos({ L, jump }: SecProps) {
           <h3>{G.n}</h3>
           <div className="gtop">
             <span className="tag">{T.tag}</span>
-            <span className="st" style={{ '--s': G.sc } as React.CSSProperties}>
+            <span className="st" data-dev={!G.play || undefined} style={{ '--s': G.sc } as React.CSSProperties}>
               {T.st}
             </span>
           </div>
@@ -333,7 +335,9 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
           <h3>{G.n}</h3>
           <div className="gtop">
             <span className="tag">{T.tag}</span>
-            <span className="st">{T.st}</span>
+            <span className="st" data-dev={!G.play || undefined}>
+              {T.st}
+            </span>
           </div>
           <p>{T.d}</p>
           <div className="gbt">
