@@ -323,10 +323,10 @@ export const TOOLS: Tool[] = [
   T('Redux', '#7a5ac8', ['PwC Brasil', 'Pharloom'], 'front'),
   T('Jest', '#a8326e', ['PwC Brasil'], 'ship'),
   T('Testing Library', '#e33332', ['PwC Brasil'], 'ship'),
-  T('Fastify', '#4a4f5c', ['Thurisan'], 'back'),
-  T('Socket.IO', '#2f3440', ['Thurisan'], 'back'),
-  T('Prisma', '#3f5873', ['Thurisan'], 'data'),
-  T('Three.js', '#2a2f3a', ['PORT'], 'design'),
+  T('Fastify', '#e8912a', ['Thurisan'], 'back'),
+  T('Socket.IO', '#1fb38f', ['Thurisan'], 'back'),
+  T('Prisma', '#5a67d8', ['Thurisan'], 'data'),
+  T('Three.js', '#049ef4', ['PORT'], 'design'),
 ];
 
 /** Para onde cada "Onde usei" leva. Sem entrada, o item fica só como texto. */

@@ -691,3 +691,4 @@ html[data-modo=noite] #sec .gfull[data-g="2"]{background:radial-gradient(ellipse
 #sec #sGrid .sresto .sv .vp{max-height:6svh}
 #sGrid .sresto .sv{padding-bottom:6px}
 }
+#sMain .carta input,#sMain .carta textarea{cursor:text}

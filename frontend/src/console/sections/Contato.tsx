@@ -112,13 +112,6 @@ async function postAnim(f: HTMLFormElement, name: string) {
   await wait(1500);
   const stg = f.closest('.stg') as HTMLElement;
   const Sb = stg.getBoundingClientRect(), R = f.getBoundingClientRect();
-  const mb = document.createElement('span');
-  mb.id = 'mbV';
-  mb.className = 'vp mbv';
-  mb.dataset.vp = 's:contato';
-  mb.setAttribute('aria-hidden', 'true');
-  stg.appendChild(mb);
-  mb.animate([{ transform: 'translateY(40px) scale(.2)' }, { transform: 'scale(1.05)', offset: 0.7 }, { transform: 'none' }], { duration: 550, easing: 'ease-out', fill: 'both' });
   [...f.children].forEach((c) => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }));
   await f.animate([{ transform: 'none' }, { transform: 'perspective(1100px) rotateX(58deg) scale(.72,.55)', offset: 0.5 }, { transform: 'scale(.42,.26)' }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' }).finished;
   f.style.visibility = 'hidden';
@@ -136,11 +129,18 @@ async function postAnim(f: HTMLFormElement, name: string) {
   fl.style.zIndex = '4';
   await fl.animate([{ transform: 'rotateX(180deg)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out', fill: 'both' }).finished;
   await wait(150);
-  /* daqui em diante é em 3D: a portinha abre, a carta entra e a bandeira sobe */
-  const caixa = getIcon('s:contato')!;
-  caixa.ud.t0 = performance.now();
-  await env.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.6)' }], { duration: 200, fill: 'forwards' }).finished;
+  /* primeiro a carta some, só depois vem a caixa: o 3D é desenhado por cima de tudo e os dois não podem se cruzar */
+  await env.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(30px) scale(.35)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' }).finished;
   env.remove();
+  /* daqui em diante é em 3D: a portinha abre, a carta entra e a bandeira sobe */
+  const mb = document.createElement('span');
+  mb.id = 'mbV';
+  mb.className = 'vp mbv';
+  mb.dataset.vp = 's:contato';
+  mb.setAttribute('aria-hidden', 'true');
+  stg.appendChild(mb);
+  getIcon('s:contato')!.ud.t0 = performance.now();
+  mb.animate([{ transform: 'translateY(40px) scale(.2)' }, { transform: 'scale(1.05)', offset: 0.7 }, { transform: 'none' }], { duration: 450, easing: 'ease-out', fill: 'both' });
   await wait(2300);
   S.mailFlag = true;
   play('click');

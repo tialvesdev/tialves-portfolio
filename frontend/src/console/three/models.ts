@@ -611,12 +611,12 @@ const LOGO: Record<string, Build> = {
     [-0.3, 0.3].forEach((x) => mesh(g, B(0.22, 0.07, 0.06), w, [x, -0.02, 0.17], [0, 0, x > 0 ? -0.3 : 0.3]));
   },
   Fastify(g, M) {
-    mesh(g, ext(shp([[-0.95, 0.45], [-0.35, 0.75], [0.2, 0.62], [0.78, 0.25], [0.98, -0.08], [0.62, -0.25], [0.2, -0.18], [-0.1, -0.6], [-0.6, -0.72], [-0.82, -0.2]]), 0.24, 0.05), M(0x23272e));
+    mesh(g, ext(shp([[-0.95, 0.45], [-0.35, 0.75], [0.2, 0.62], [0.78, 0.25], [0.98, -0.08], [0.62, -0.25], [0.2, -0.18], [-0.1, -0.6], [-0.6, -0.72], [-0.82, -0.2]]), 0.24, 0.05), M(0xe8912a));
     mesh(g, new THREE.SphereGeometry(0.08, 12, 10), M(0xffffff), [0.35, 0.25, 0.16]);
     mesh(g, new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V3(0.3, 0.18, 0.16), V3(0.25, -0.05, 0.16), V3(0.4, -0.15, 0.16)), 10, 0.025, 6), M(0xffffff));
   },
   'Socket.IO'(g, M) {
-    const m = M(0x2f3440);
+    const m = M(0x1fb38f);
     mesh(g, new THREE.TorusGeometry(0.88, 0.11, 12, 48), m);
     mesh(g, ext(shp([[0.28, 0.62], [-0.42, -0.08], [-0.02, -0.08], [-0.28, -0.62], [0.42, 0.08], [0.02, 0.08]]), 0.16, 0.03), m);
   },
@@ -630,7 +630,7 @@ const LOGO: Record<string, Build> = {
     mesh(g, new THREE.SphereGeometry(0.04, 8, 6), M(0x14181f), [0.27, 0.32, 0.49]);
   },
   Prisma(g, M) {
-    mesh(g, ext(shp([[-0.18, 1], [0.78, -0.72], [-0.12, -1], [-0.86, -0.42]]), 0.24, 0.04), M(0x2d3748));
+    mesh(g, ext(shp([[-0.18, 1], [0.78, -0.72], [-0.12, -1], [-0.86, -0.42]]), 0.24, 0.04), M(0x5a67d8));
     mesh(g, new THREE.TubeGeometry(new THREE.LineCurve3(V3(-0.18, 0.9, 0.17), V3(-0.12, -0.9, 0.17)), 1, 0.035, 6), M(0xffffff));
   },
   'Testing Library'(g, M) {
@@ -671,7 +671,7 @@ const LOGO: Record<string, Build> = {
     const A: P = [0, 1], Bv: P = [-0.95, -0.65], Cv: P = [0.95, -0.65];
     const L = (p: P, q: P, t: number): P => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
     mesh(g, ext(shp([A, Bv, Cv]), 0.05, 0), M(0xf4f5f7), [0, 0, -0.06]);
-    const m = M(0x222730);
+    const m = M(0x049ef4);
     const seg = (a: P, b: P) => mesh(g, new THREE.TubeGeometry(new THREE.LineCurve3(V3(a[0], a[1], 0), V3(b[0], b[1], 0)), 1, 0.04, 6), m);
     ([[A, Bv, Cv], [Bv, Cv, A], [Cv, A, Bv]] as P[][]).forEach(([o, p, q]) => {
       for (let k = 1; k <= 4; k++) seg(L(o, p, k / 4), L(o, q, k / 4));
