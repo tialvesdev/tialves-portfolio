@@ -9,7 +9,7 @@ import { Ambiente, type Clima } from './Ambiente';
 /* o que se move atrás de cada projeto aberto, na ordem de GAMES; o Thurisan é só o pergaminho */
 const CLIMA: (Clima | null)[] = [null, 'sonhos', 'brasas'];
 
-/** As ferramentas do jogo como os mesmos memory cards da seção Stack; o que não tem card lá fica de fora. */
+/** As ferramentas do jogo com os mesmos logos 3D da seção Stack; o que não está lá fica de fora. */
 function Feito({ L, k }: { L: Tx; k: string[] }) {
   const cards = k.flatMap((nome) => {
     const i = TOOLS.findIndex((t) => t.n === (nome === 'Redux Toolkit' ? 'Redux' : nome));
@@ -23,9 +23,7 @@ function Feito({ L, k }: { L: Tx; k: string[] }) {
       <ul>
         {cards.map((i) => (
           <li key={i}>
-            <span className="rotulo">
-              <span className="vp" data-vp={'c:' + i} aria-hidden="true" />
-            </span>
+            <span className="vp" data-vp={'c:' + i} aria-hidden="true" />
             <b>{TOOLS[i].n}</b>
           </li>
         ))}
@@ -243,6 +241,7 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
   const dsc = icon('d:' + gi, 'disco' + gi);
   icon('k:' + gi, 'capa' + gi);
   const [run, setRun] = useState<'' | 'boot' | 'held'>('');
+  const [shot, setShot] = useState(0);
   const timer = useRef(0);
   const disco = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
@@ -329,9 +328,7 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
             </a>
           </p>
         )}
-      </div>
-      <div className="gcorpo">
-        <header>
+        <header className="gficha">
           <h3>{G.n}</h3>
           <div className="gtop">
             <span className="tag">{T.tag}</span>
@@ -357,6 +354,23 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
             )}
           </div>
         </header>
+        <Feito L={L} k={G.k} />
+      </div>
+      <div className="gcorpo">
+        <figure className="gmain gtela">
+          <img src={G.img[shot]} alt={`${G.n}: ${T.shots[shot]}`} />
+          <figcaption>{T.shots[shot]}</figcaption>
+        </figure>
+        {G.img.length > 1 && (
+          <div className="gthumbs" role="group" aria-label={`${L.screens} ${G.n}`}>
+            {G.img.map((src, k) => (
+              <button key={src} type="button" className="gth" aria-pressed={k === shot} onClick={() => setShot(k)}>
+                <img src={src} alt="" />
+                <span>{T.shots[k]}</span>
+              </button>
+            ))}
+          </div>
+        )}
         <div className="gmais">
           {T.more.map(([t, d]) => (
             <section key={t}>
@@ -365,17 +379,6 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
             </section>
           ))}
         </div>
-        <div className="gfotos">
-          {G.img.map((src, k) => (
-            <figure key={src}>
-              <img src={src} alt={`${G.n}: ${T.shots[k]}`} />
-              <figcaption>{T.shots[k]}</figcaption>
-            </figure>
-          ))}
-        </div>
-        <footer>
-          <Feito L={L} k={G.k} />
-        </footer>
       </div>
     </div>
   );

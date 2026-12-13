@@ -210,10 +210,11 @@ function capa(gi: number): Build {
     const ud = g.userData;
     ud.disc.visible = false;
     ud.still = 1;
-    ud.ry0 = 0.3;
+    ud.ry0 = 0.22;
     ud.cam = [0, 0, 4.2];
     ud.camA = 1;
-    ud.tick = (t: number) => (ud.ry0 = Math.sin(t / 1400 + 1) * 0.3);
+    /* na tela do projeto a capa fica parada; só o disco gira */
+    ud.tick = undefined;
   };
 }
 
@@ -351,7 +352,8 @@ export const BUILD: Record<string, Build> = {
       const folga = trecho(0.2, 0.9, cs[ud.sel].userData.p);
       /* com o CD fora, a capa vai um pouco para a esquerda para os dois ficarem lado a lado */
       u.out = s && !!ud.out;
-      u.peekGoal = i === ud.hov && !u.out ? 1 : 0;
+      /* quem já está com a ponta de fora continua dali: o CD não volta antes de sair */
+      u.peekGoal = i === ud.hov || u.out ? 1 : 0;
       const x = s ? -0.45 * trecho(0.2, 0.9, u.p) : o < 0 ? -2.3 + (o + 1) * gap - 0.05 * folga : 3.3 + (o - 1) * gap + 0.15 * folga, z = s ? 0.3 : -0.7, ry = s ? 0.12 : o < 0 ? 0.8 : -0.8, sc = s ? 1.25 : hv ? 1.02 : 0.92;
       c.position.x += (x - c.position.x) * k;
       c.position.z += (z - c.position.z) * k;
