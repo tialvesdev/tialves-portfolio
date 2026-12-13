@@ -52,6 +52,13 @@ export function Projetos({ L, jump }: SecProps) {
   giRef.current = gi;
 
   useLayoutEffect(() => est.ud.reset(), [est]);
+  /* a janela rola no celular: a estante sempre volta do topo */
+  useLayoutEffect(() => {
+    if (!full) document.querySelector('#sec .win')?.scrollTo(0, 0);
+  }, [full]);
+  /* no toque, arrastar o carrossel para o lado troca o jogo */
+  const drag = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
 
   useEffect(() => {
     est.ud.sel = gi;
@@ -136,6 +143,20 @@ export function Projetos({ L, jump }: SecProps) {
           ref={vp}
           data-vp="s:projetos"
           aria-hidden="true"
+          onPointerDown={(e) => {
+            swiped.current = false;
+            drag.current = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY };
+          }}
+          onPointerUp={(e) => {
+            const d = drag.current;
+            drag.current = null;
+            if (!d) return;
+            const dx = e.clientX - d.x;
+            if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(e.clientY - d.y)) return;
+            swiped.current = true;
+            set(gi + (dx < 0 ? 1 : -1));
+          }}
+          onPointerCancel={() => (drag.current = null)}
           onPointerMove={(e) => {
             const h = gameAt(e, e.currentTarget);
             est.ud.hov = h;
@@ -143,6 +164,7 @@ export function Projetos({ L, jump }: SecProps) {
           }}
           onPointerLeave={() => (est.ud.hov = -1)}
           onClick={(e) => {
+            if (swiped.current) return void (swiped.current = false);
             /* uma capa do lado vem para o centro; a do centro solta o CD e abre os detalhes */
             const h = gameAt(e, e.currentTarget);
             if (h === gi) activate();
@@ -169,6 +191,22 @@ export function Projetos({ L, jump }: SecProps) {
           </div>
           <h3>{G.n}</h3>
           <p>{T.d}</p>
+          <div className="gbt">
+            {G.play ? (
+              <a className="btn go" href={G.play} target="_blank" rel="noopener">
+                {L.play}
+              </a>
+            ) : (
+              <span className="btn go off" aria-disabled="true">
+                {L.soon}
+              </span>
+            )}
+            {G.code && (
+              <a className="btn" href={G.code} target="_blank" rel="noopener">
+                {L.code}
+              </a>
+            )}
+          </div>
           <figure className="gmain">
             <img src={src} alt={`${G.n}: ${alt}`} />
             <figcaption>{alt}</figcaption>
@@ -193,22 +231,6 @@ export function Projetos({ L, jump }: SecProps) {
               <dd>{G.k.join(', ')}</dd>
             </div>
           </dl>
-          <div className="gbt">
-            {G.play ? (
-              <a className="btn go" href={G.play} target="_blank" rel="noopener">
-                {L.play}
-              </a>
-            ) : (
-              <span className="btn go off" aria-disabled="true">
-                {L.soon}
-              </span>
-            )}
-            {G.code && (
-              <a className="btn" href={G.code} target="_blank" rel="noopener">
-                {L.code}
-              </a>
-            )}
-          </div>
         </div>
       </div>
     </div>
@@ -316,6 +338,22 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
           </div>
           <h3>{G.n}</h3>
           <p>{T.d}</p>
+          <div className="gbt">
+            {G.play ? (
+              <a className="btn go" href={G.play} target="_blank" rel="noopener">
+                {L.play}
+              </a>
+            ) : (
+              <span className="btn go off" aria-disabled="true">
+                {L.soon}
+              </span>
+            )}
+            {G.code && (
+              <a className="btn" href={G.code} target="_blank" rel="noopener">
+                {L.code}
+              </a>
+            )}
+          </div>
         </header>
         <div className="gmais">
           {T.more.map(([t, d]) => (
@@ -344,11 +382,6 @@ function Detalhes({ L, gi, from, onBack }: { L: Tx; gi: number; from: ReturnType
               <dd>{G.k.join(', ')}</dd>
             </div>
           </dl>
-          {G.code && (
-            <a className="btn go" href={G.code} target="_blank" rel="noopener">
-              {L.code}
-            </a>
-          )}
         </footer>
       </div>
     </div>

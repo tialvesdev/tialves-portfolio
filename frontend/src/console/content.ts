@@ -10,7 +10,7 @@ export const MODEL: Record<SecId, string> = { sobre: 'controle', projetos: 'cd',
 
 const pt = {
   role: 'Desenvolvedor full stack', skip: 'Clique ou aperte uma tecla para pular', pick: 'ou rolar escolhe', opens: 'abre', theme: 'tema',
-  mouse: 'Só com o mouse: clique num objeto', back: 'Voltar ao menu', keyBack: 'volta ao menu', keyGame: 'ou rolar trocam o jogo', keyDetails: 'ou clique na capa: detalhes', touch: 'Deslize para escolher, toque para abrir', tapDetails: 'Toque na capa para ver detalhes', sending: 'Enviando a carta', sentMsg: 'Carta enviada. Respondo por e-mail.',
+  mouse: 'Só com o mouse: clique num objeto', back: 'Voltar ao menu', keyBack: 'volta ao menu', keyGame: 'ou rolar trocam o jogo', keyDetails: 'ou clique na capa: detalhes', touch: 'Deslize para escolher, toque para abrir', tapDetails: 'Deslize para trocar, toque na capa para ver detalhes', sending: 'Enviando a carta', sentMsg: 'Carta enviada. Respondo por e-mail.',
   keySaves: 'percorrem os saves', close: 'Fechar', night: 'Modo noturno', crtOn: 'Ligar o efeito de TV', crtOff: 'Desligar o efeito de TV', day: 'Modo claro', lang: 'Idioma', soundOn: 'Ligar o som', soundOff: 'Silenciar',
   view: 'Ver detalhes', shelfBack: 'Voltar à estante', tapPlay: 'Clique no disco para jogar', notYet: 'Ainda não está no ar', booting: 'Iniciando', newTab: 'Abrindo em uma nova aba', blocked: 'O navegador segurou a nova aba. Abra por aqui:', openG: 'Abrir',
   play: 'Jogar', soon: 'Jogar em breve', code: 'Ver código', platform: 'Plataforma', browser: 'Navegador', built: 'Feito com', screens: 'Telas de',
@@ -57,12 +57,13 @@ const pt = {
   aboutIdx: ['Inspiração', 'O que faço'],
   avail: 'Disponível',
   games: [
-    { tag: 'Mesa virtual', st: 'No ar', d: 'Mesa virtual para Tormenta 20, em português. Fichas, rolagens no servidor, mapa, tokens e iniciativa em tempo real.', shots: ['Tela de entrada'],
+    { tag: 'Mesa virtual', st: 'No ar', d: 'Mesa virtual para Tormenta 20, em português. Fichas, rolagens no servidor, mapa, tokens e iniciativa em tempo real.', shots: ['Mesa do jogador', 'Mesa do Mestre', 'Tela de entrada'],
       more: [
         ['A mesa', 'Ficha completa em cinco abas, rolagens feitas no servidor, diário da sessão e tudo atualizando em tempo real para o grupo.'],
         ['Para quem mestra', 'Mapas e cenas, bestiário, tokens escondidos, névoa e pontos de luz, além de régua, cone e área para medir ao vivo.'],
         ['Campanhas', 'Cria a campanha, chama o grupo por código, link ou e-mail e marca a agenda.'],
         ['No celular', 'Mapa, ficha e diário em abas, com zoom de pinça no mapa.'],
+        ['Por dentro', 'O servidor monta uma visão para o Mestre e outra para os jogadores: fichas de NPC e tokens escondidos nunca chegam ao navegador deles. Os dados rolam no servidor, o Socket.IO leva as mudanças à mesa e as regras de Tormenta 20 ficam num pacote próprio, com testes.'],
       ],
     },
     { tag: 'Mural de fãs', st: 'No ar', d: 'Um mural de fãs para fãs, para encontrar e compartilhar artes de Hollow Knight.', shots: ['Início', 'Mural'],
@@ -104,7 +105,7 @@ export type Tx = typeof pt;
 
 const en: Tx = {
   role: 'Full stack developer', skip: 'Click or press any key to skip', pick: 'or scroll to choose', opens: 'opens', theme: 'theme',
-  mouse: 'Mouse only: click an object', back: 'Back to menu', keyBack: 'back to menu', keyGame: 'or scroll to switch games', keyDetails: 'or click the cover: details', touch: 'Swipe to choose, tap to open', tapDetails: 'Tap the cover for details', sending: 'Sending the letter', sentMsg: 'Letter sent. I will reply by email.',
+  mouse: 'Mouse only: click an object', back: 'Back to menu', keyBack: 'back to menu', keyGame: 'or scroll to switch games', keyDetails: 'or click the cover: details', touch: 'Swipe to choose, tap to open', tapDetails: 'Swipe to switch, tap the cover for details', sending: 'Sending the letter', sentMsg: 'Letter sent. I will reply by email.',
   keySaves: 'move through the saves', close: 'Close', night: 'Night mode', crtOn: 'Turn on the TV effect', crtOff: 'Turn off the TV effect', day: 'Light mode', lang: 'Language', soundOn: 'Turn sound on', soundOff: 'Mute',
   view: 'See details', shelfBack: 'Back to the shelf', tapPlay: 'Click the disc to play', notYet: 'Not live yet', booting: 'Starting', newTab: 'Opening in a new tab', blocked: 'Your browser held the new tab. Open it here:', openG: 'Open',
   play: 'Play', soon: 'Coming soon', code: 'View code', platform: 'Platform', browser: 'Browser', built: 'Built with', screens: 'Screens of',
@@ -151,12 +152,13 @@ const en: Tx = {
   aboutIdx: ['Inspiration', 'What I do'],
   avail: 'Available',
   games: [
-    { tag: 'Virtual tabletop', st: 'Live', d: 'Virtual tabletop for Tormenta 20, in Portuguese. Character sheets, server-side rolls, map, tokens and initiative in real time.', shots: ['Login screen'],
+    { tag: 'Virtual tabletop', st: 'Live', d: 'Virtual tabletop for Tormenta 20, in Portuguese. Character sheets, server-side rolls, map, tokens and initiative in real time.', shots: ['Player table', 'Game master table', 'Login screen'],
       more: [
         ['The table', 'A full character sheet in five tabs, rolls made on the server, a session journal and everything live for the whole group.'],
         ['For the game master', 'Maps and scenes, a bestiary, hidden tokens, fog and light points, plus ruler, cone and area measured live.'],
         ['Campaigns', 'Create a campaign, invite the group by code, link or email and set the schedule.'],
         ['On the phone', 'Map, sheet and journal in tabs, with pinch zoom on the map.'],
+        ['Under the hood', 'The server builds one view for the game master and another for the players: NPC sheets and hidden tokens never reach their browsers. Dice roll on the server, Socket.IO pushes changes to the table and the Tormenta 20 rules live in their own tested package.'],
       ],
     },
     { tag: 'Fan wall', st: 'Live', d: 'A wall made by fans for fans, to find and share Hollow Knight art. The site is in Portuguese.', shots: ['Home', 'Wall'],
@@ -197,7 +199,7 @@ const en: Tx = {
 
 const de: Tx = {
   role: 'Full-Stack-Entwickler', skip: 'Klicken oder eine Taste drücken zum Überspringen', pick: 'oder scrollen zum Wählen', opens: 'öffnet', theme: 'Thema',
-  mouse: 'Nur mit der Maus: ein Objekt anklicken', back: 'Zurück zum Menü', keyBack: 'zurück zum Menü', keyGame: 'oder scrollen wechselt das Spiel', keyDetails: 'oder Cover anklicken: Details', touch: 'Wischen zum Wählen, tippen zum Öffnen', tapDetails: 'Cover antippen für Details', sending: 'Brief wird gesendet', sentMsg: 'Brief gesendet. Ich antworte per E-Mail.',
+  mouse: 'Nur mit der Maus: ein Objekt anklicken', back: 'Zurück zum Menü', keyBack: 'zurück zum Menü', keyGame: 'oder scrollen wechselt das Spiel', keyDetails: 'oder Cover anklicken: Details', touch: 'Wischen zum Wählen, tippen zum Öffnen', tapDetails: 'Wischen zum Wechseln, Cover antippen für Details', sending: 'Brief wird gesendet', sentMsg: 'Brief gesendet. Ich antworte per E-Mail.',
   keySaves: 'durch die Spielstände', close: 'Schließen', night: 'Nachtmodus', crtOn: 'TV-Effekt einschalten', crtOff: 'TV-Effekt ausschalten', day: 'Hellmodus', lang: 'Sprache', soundOn: 'Ton einschalten', soundOff: 'Stummschalten',
   view: 'Details ansehen', shelfBack: 'Zurück zum Regal', tapPlay: 'Zum Spielen auf die Disc klicken', notYet: 'Noch nicht online', booting: 'Startet', newTab: 'Wird in einem neuen Tab geöffnet', blocked: 'Der Browser hat den neuen Tab blockiert. Hier öffnen:', openG: 'Öffnen',
   play: 'Spielen', soon: 'Bald spielbar', code: 'Code ansehen', platform: 'Plattform', browser: 'Browser', built: 'Gebaut mit', screens: 'Bilder von',
@@ -244,12 +246,13 @@ const de: Tx = {
   aboutIdx: ['Inspiration', 'Was ich mache'],
   avail: 'Verfügbar',
   games: [
-    { tag: 'Virtueller Spieltisch', st: 'Online', d: 'Virtueller Spieltisch für Tormenta 20, auf Portugiesisch. Charakterbögen, Würfe auf dem Server, Karte, Tokens und Initiative in Echtzeit.', shots: ['Anmeldeseite'],
+    { tag: 'Virtueller Spieltisch', st: 'Online', d: 'Virtueller Spieltisch für Tormenta 20, auf Portugiesisch. Charakterbögen, Würfe auf dem Server, Karte, Tokens und Initiative in Echtzeit.', shots: ['Spielertisch', 'Tisch der Spielleitung', 'Anmeldeseite'],
       more: [
         ['Der Tisch', 'Ein vollständiger Charakterbogen in fünf Tabs, Würfe auf dem Server, ein Sitzungstagebuch und alles live für die ganze Gruppe.'],
         ['Für die Spielleitung', 'Karten und Szenen, ein Bestiarium, versteckte Tokens, Nebel und Lichtpunkte, dazu Lineal, Kegel und Fläche live gemessen.'],
         ['Kampagnen', 'Kampagne anlegen, die Gruppe per Code, Link oder E-Mail einladen und Termine festlegen.'],
         ['Am Handy', 'Karte, Bogen und Tagebuch in Tabs, mit Pinch-Zoom auf der Karte.'],
+        ['Unter der Haube', 'Der Server baut eine Ansicht für die Spielleitung und eine andere für die Spielenden: NPC-Bögen und versteckte Tokens erreichen deren Browser nie. Gewürfelt wird auf dem Server, Socket.IO bringt Änderungen an den Tisch und die Regeln von Tormenta 20 liegen in einem eigenen, getesteten Paket.'],
       ],
     },
     { tag: 'Fan-Wand', st: 'Online', d: 'Eine Wand von Fans für Fans, um Kunst zu Hollow Knight zu finden und zu teilen. Die Seite ist auf Portugiesisch.', shots: ['Startseite', 'Wand'],
@@ -292,7 +295,7 @@ export const TX: Record<Lang, Tx> = { pt, en, de };
 
 export type Game = { n: string; c: string; lomba: string; bg: string; fg: string; sc: string; play: string; code: string; img: string[]; k: string[] };
 export const GAMES: Game[] = [
-  { n: 'Thurisan', c: '#b5272d', lomba: '#d4a53a', bg: '#1a1220', fg: '#f2c75c', sc: '#3c9a4c', play: 'https://thurisan.com.br', img: ['/console/t1.jpg'], code: '', k: ['React', 'TypeScript', 'Vite', 'Fastify', 'Prisma', 'Socket.IO', 'PostgreSQL'] },
+  { n: 'Thurisan', c: '#b5272d', lomba: '#d4a53a', bg: '#1a1220', fg: '#f2c75c', sc: '#3c9a4c', play: 'https://thurisan.com.br', img: ['/console/t2.jpg', '/console/t3.jpg', '/console/t1.jpg'], code: '', k: ['React', 'TypeScript', 'Vite', 'Fastify', 'Prisma', 'Socket.IO', 'PostgreSQL'] },
   { n: 'Hollow Page', c: '#3f7fb8', lomba: '#3f7fb8', bg: '#0a0d1c', fg: '#f3f5fb', sc: '#3c9a4c', play: 'https://hollow-page.onrender.com', img: ['/console/o1.jpg', '/console/o2.jpg'], code: 'https://github.com/tialvesdev/hollow-page', k: ['React', 'TypeScript', 'Vite', 'Node.js', 'Express', 'PostgreSQL'] },
   { n: 'Pharloom', c: '#c9773e', lomba: '#b5272d', bg: '#0c0706', fg: '#f3eee8', sc: '#f2aa57', play: '', img: ['/console/h2.jpg', '/console/h1.jpg'], code: 'https://github.com/tialvesdev/hollow-page-pharloom', k: ['React', 'Redux Toolkit', 'Java', 'Spring Boot', 'PostgreSQL'] },
 ];
