@@ -5,7 +5,7 @@ import { CONTATO } from '../content';
 import type { SecProps } from '../SectionWindow';
 import { S, emit } from '../store';
 import { RM } from '../three/engine';
-import { icon } from '../three/stage';
+import { getIcon, icon } from '../three/stage';
 import { play } from '../sound';
 
 const ICO = {
@@ -90,6 +90,8 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function mailClean() {
   document.querySelectorAll('#mbV,.envl').forEach((n) => n.remove());
   S.mailFlag = false;
+  const caixa = getIcon('s:contato');
+  if (caixa) caixa.ud.t0 = null;
 }
 /** A carta dobra, entra no envelope, voa até a caixa e a bandeira abaixa. */
 async function postAnim(f: HTMLFormElement, name: string) {
@@ -116,7 +118,6 @@ async function postAnim(f: HTMLFormElement, name: string) {
   mb.dataset.vp = 's:contato';
   mb.setAttribute('aria-hidden', 'true');
   stg.appendChild(mb);
-  S.mailFlag = true;
   mb.animate([{ transform: 'translateY(40px) scale(.2)' }, { transform: 'scale(1.05)', offset: 0.7 }, { transform: 'none' }], { duration: 550, easing: 'ease-out', fill: 'both' });
   [...f.children].forEach((c) => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }));
   await f.animate([{ transform: 'none' }, { transform: 'perspective(1100px) rotateX(58deg) scale(.72,.55)', offset: 0.5 }, { transform: 'scale(.42,.26)' }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' }).finished;
@@ -135,15 +136,15 @@ async function postAnim(f: HTMLFormElement, name: string) {
   fl.style.zIndex = '4';
   await fl.animate([{ transform: 'rotateX(180deg)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out', fill: 'both' }).finished;
   await wait(150);
-  const M = mb.getBoundingClientRect(), tx = M.left + M.width * 0.5 - (Sb.left + cx), ty = M.top + M.height * 0.4 - (Sb.top + cy);
-  await env.animate(
-    [{ transform: 'none' }, { transform: `translate(${tx * 0.55}px,${ty * 0.55 - 70}px) rotate(-8deg) scale(.6)`, offset: 0.55 }, { transform: `translate(${tx}px,${ty}px) rotate(-14deg) scale(.14)`, opacity: 0.2 }],
-    { duration: 850, easing: 'ease-in', fill: 'forwards' },
-  ).finished;
+  /* daqui em diante é em 3D: a portinha abre, a carta entra e a bandeira sobe */
+  const caixa = getIcon('s:contato')!;
+  caixa.ud.t0 = performance.now();
+  await env.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.6)' }], { duration: 200, fill: 'forwards' }).finished;
   env.remove();
-  await wait(200);
-  S.mailFlag = false;
-  await wait(550);
+  await wait(2300);
+  S.mailFlag = true;
+  play('click');
+  await wait(1100);
 }
 
 /** Contato: os canais no painel e a carta no palco. A carta vai pela API do portfólio (Resend). */

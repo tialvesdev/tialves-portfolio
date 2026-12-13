@@ -307,7 +307,7 @@ html[data-modo=noite] .paper{background:radial-gradient(circle at 11px 13px,var(
 #sMain .carta{background:#fffefb;padding:0 44px 36px;overflow:hidden}
 html[data-modo=noite] #sMain .carta{background:#252c3a}
 #sMain .carta::before{content:"";display:block;height:10px;margin:0 -44px 26px;background:repeating-linear-gradient(-45deg,#d92b25 0 14px,transparent 14px 22px,#2f78d8 22px 36px,transparent 36px 44px)}
-#sMain .carta .cab{grid-template-columns:1fr auto;align-items:start;border-bottom:1px solid var(--edge);padding-bottom:16px}
+#sMain .carta .cab{grid-template-columns:1fr auto;align-items:start;border-bottom:0;padding-bottom:4px}
 .sl{position:relative;width:160px;height:106px}
 .stamp{position:absolute;right:0;top:0;width:86px;height:102px;opacity:0}
 /* o selo é colado e a carta é assinada só na hora do envio */
@@ -616,24 +616,30 @@ html[data-modo=noite] #sec .gfull[data-g="2"]{background:radial-gradient(ellipse
 .gcorpo{padding:0 20px}
 .gmais{grid-template-columns:1fr}
 }
-/* stack: cinco em destaque e o resto menor, na tela toda */
-#sec[data-k=stack] .stg{grid-column:1/-1;grid-row:2;justify-content:flex-start;padding:12px 40px 0;overflow:auto;scrollbar-width:none}
-#sec[data-k=stack] .win>.bar{grid-column:1/-1}
-#sec[data-k=stack] .win>.keys{grid-column:1/-1}
-/* sem a coluna de vidro da esquerda: ela ficava por cima dos títulos */
-#sec[data-k=stack] .win::before{display:none}
-#sec[data-k=stack] .smain{width:min(1100px,100%);margin:auto;flex:none}
-#sec[data-k=stack] #sGrid{display:block}
-#sec[data-k=stack] #sGrid .sub{margin:14px 0 8px}
-.smains,.sresto{display:grid;gap:10px}
-.smains{grid-template-columns:repeat(5,minmax(0,1fr))}.sresto{grid-template-columns:repeat(8,minmax(0,1fr))}
-#sGrid .sv{border:1px solid var(--edge)}
-#sGrid .sv:hover,#sGrid .sv:focus-visible{background:var(--wash);border-color:var(--ink)}
-#sGrid .sv:hover b,#sGrid .sv:focus-visible b{color:var(--ink)}
-#sec #sGrid .smains .sv .vp{max-height:min(20svh,170px);width:100%}
-#sec #sGrid .sresto .sv .vp{max-height:min(10svh,84px)}
-.smains .sv b{font-size:28px!important;color:var(--ink)!important}
+/* stack: a ficha na lateral; os saves centralizados no palco */
+#sec[data-k=stack] .stg{justify-content:flex-start;align-items:stretch;padding:76px 32px 0;overflow:auto;scrollbar-width:none}
+#sec[data-k=stack] .smain{width:min(820px,100%);margin:auto;flex:none}
+#sec[data-k=stack] #sGrid{display:block;padding:12px 0}
+#sec[data-k=stack] #sGrid .sub{margin:14px 0 14px;text-align:center}
+.smains,.sresto{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+#sGrid .smains .sv{width:calc((100% - 48px)/5)}
+#sGrid .sresto .sv{width:calc((100% - 48px)/5);max-width:132px}
+#sGrid .sv{position:relative;border:1px solid var(--edge)}
+#sGrid .sv:hover{background:var(--wash)}
+#sGrid .sv:hover b{color:var(--ink)}
+/* o escolhido ganha a seta do console em cima, fundo e nome aceso; sem contorno azul */
+#sGrid .sv:focus-visible{outline:0}
+#sGrid .sv[aria-pressed=true],html[data-modo=noite] #sGrid .sv[aria-pressed=true]{background:var(--wash);border-color:var(--ink);box-shadow:none}
+#sGrid .sv[aria-pressed=true] b{color:var(--ink)}
+#sGrid .sv[aria-pressed=true]::before{content:"";position:absolute;left:50%;top:-10px;margin-left:-11px;border:11px solid transparent;border-bottom:0;border-top:14px solid var(--ink);animation:cursor .8s ease-in-out infinite alternate}
+@keyframes cursor{to{transform:translateY(-5px)}}
+#sec #sGrid .smains .sv .vp{max-height:min(16svh,130px);width:100%}
+#sec #sGrid .sresto .sv .vp{max-height:min(9svh,76px)}
+.smains .sv b{font-size:24px!important;color:var(--ink)!important}
 .sresto .sv b{font-size:18px!important}
+#sec[data-k=stack] .sc .thead{padding-right:0}
+#sec[data-k=stack] .sc .thead .vp{display:block;flex:none;width:92px;height:92px;min-height:0;background:none}
+#sec[data-k=stack] .sc .tdesc{margin:12px 0 0;font-size:16px;line-height:1.55;color:var(--ink);max-width:44ch}
 /* o que dá para clicar no "feito com" */
 .gfeito ul{gap:6px}
 .gfeito button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px;padding:2px 12px 2px 6px;border:1px solid var(--edge);border-radius:8px}
@@ -660,6 +666,28 @@ html[data-modo=noite] #sec .gfull[data-g="2"]{background:radial-gradient(ellipse
 .tuso svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:860px){
 #sec[data-k=stack] .stg{overflow:visible;padding:8px 16px 32px}
-.smains{grid-template-columns:repeat(3,minmax(0,1fr))}.sresto{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#sec[data-k=stack] .sc{display:none}
+.smains,.sresto{gap:8px}
+#sGrid .smains .sv{width:calc((100% - 16px)/3)}
+#sGrid .sresto .sv{width:calc((100% - 24px)/4)}
 .smains .sv b{font-size:21px!important}.sresto .sv b{font-size:16px!important;overflow-wrap:anywhere}
+}
+/* carta: nada de caixa em volta do campo; a linha de baixo é que muda de cor */
+#sMain .carta input,#sMain .carta textarea,#sMain .carta input:focus-visible,#sMain .carta textarea:focus-visible{outline:0;border-radius:0}
+#sMain .carta input[aria-invalid=true]{border-bottom-color:var(--act);box-shadow:0 1px 0 var(--act)}
+#sMain .carta textarea[aria-invalid=true]{background:repeating-linear-gradient(transparent 0 31px,var(--act) 31px 32px)}
+#sMain .carta input:focus{border-bottom-color:var(--sel);box-shadow:0 1px 0 var(--sel);caret-color:var(--sel)}
+#sMain .carta textarea:focus{background:repeating-linear-gradient(transparent 0 31px,var(--sel) 31px 32px);caret-color:var(--sel)}
+/* a caixa de correio, grande, no meio do palco */
+#sec .sbody .vp.mbv,#sec.wide .sbody .vp.mbv{position:absolute;left:50%;top:50%;right:auto;bottom:auto;translate:-50% -50%;width:min(620px,96%,74svh);height:auto;aspect-ratio:1;flex:none;pointer-events:none}
+@media(max-width:860px){#sec .sbody .vp.mbv,#sec.wide .sbody .vp.mbv{position:fixed;width:min(96vw,70svh)}}
+/* tela baixa: a Stack encolhe para caber sem passar por cima dos atalhos */
+@media(min-width:861px) and (max-height:760px){
+#sec[data-k=stack] .stg{padding-top:58px}
+#sec[data-k=stack] #sGrid{padding:0}
+#sec[data-k=stack] #sGrid .sub{margin:8px 0 12px}
+.smains,.sresto{gap:8px}
+#sec #sGrid .smains .sv .vp{max-height:11svh}
+#sec #sGrid .sresto .sv .vp{max-height:6svh}
+#sGrid .sresto .sv{padding-bottom:6px}
 }

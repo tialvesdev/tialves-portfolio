@@ -19,6 +19,22 @@ const decal = (g: THREE.Group, M: MF, w: number, h: number, z: number, draw: Dra
 };
 
 /* ---------- artes pintadas em canvas ---------- */
+/** Frente do envelope: a dobra em V e a faixa de correio aéreo. */
+function envelope(x: CanvasRenderingContext2D, w: number, h: number) {
+  x.fillStyle = '#f2e8d3';
+  x.fillRect(0, 0, w, h);
+  x.strokeStyle = '#b7a47c';
+  x.lineWidth = 3;
+  x.beginPath();
+  x.moveTo(4, 4);
+  x.lineTo(w / 2, h * 0.56);
+  x.lineTo(w - 4, 4);
+  x.stroke();
+  for (let i = 0; i * 18 < w; i++) {
+    x.fillStyle = i % 2 ? '#2f78d8' : '#d92b25';
+    x.fillRect(i * 18, h - 14, 10, 14);
+  }
+}
 function topScreen(x: CanvasRenderingContext2D, w: number, h: number) {
   ['#6fb6ff', '#8cc6ff', '#a9d5ff', '#c6e4ff'].forEach((c, i) => {
     x.fillStyle = c;
@@ -446,8 +462,20 @@ export const BUILD: Record<string, Build> = {
     bg.translate(0, 0, -0.62);
     mesh(g, bg, M(BLUE), [0, 0.7, 0]);
     const dg = new THREE.ExtrudeGeometry(arch(0.78, 0.42), { depth: 0.04, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2, curveSegments: 16 });
-    mesh(g, dg, M(0x1f5fb8), [0, 0.7, 0.66]);
-    mesh(g, B(0.3, 0.06, 0.05), M(0xfbfbf8), [0, 0.82, 0.71]);
+    /* a boca, atrás da portinha: só aparece quando ela abre */
+    const boca = mesh(g, new THREE.ShapeGeometry(arch(0.7, 0.36), 16), M(0x10141c), [0, 0.7, 0.668]);
+    boca.userData.noLine = 1;
+    const porta = new THREE.Group();
+    porta.position.set(0, 0.28, 0.69);
+    g.add(porta);
+    mesh(porta, dg, M(0x1f5fb8), [0, 0.42, -0.03]);
+    mesh(porta, B(0.3, 0.06, 0.05), M(0xfbfbf8), [0, 0.54, 0.02]);
+    /* a carta mora dentro da caixa (não se vê) até a hora de postar */
+    const carta = new THREE.Group();
+    carta.position.set(0, 0.7, 0);
+    g.add(carta);
+    const face = M(0xffffff, texHD(256, 164, envelope, 2)), papel = M(0xf2e8d3);
+    mesh(carta, B(0.64, 0.41, 0.02), [papel, papel, papel, papel, face, papel]);
     const flag = new THREE.Group();
     flag.position.set(0.53, 0.62, -0.2);
     g.add(flag);
@@ -457,9 +485,16 @@ export const BUILD: Record<string, Build> = {
     ud.up = false;
     ud.a = Math.PI / 2;
     flag.rotation.x = ud.a;
+    /* t0 marca o começo da postagem: abre a portinha, a carta entra, a portinha fecha */
+    ud.t0 = null;
     ud.tick = () => {
       ud.a += ((ud.up ? 0 : Math.PI / 2) - ud.a) * 0.3;
       flag.rotation.x = ud.a;
+      const dt = ud.t0 === null ? -1 : performance.now() - ud.t0;
+      porta.rotation.x = dt < 0 ? 0 : 1.75 * (trecho(150, 650, dt) - trecho(1950, 2400, dt));
+      const p = dt < 0 ? 1 : trecho(700, 1900, dt);
+      carta.position.set(0, 0.62 + 0.08 * p + Math.sin(p * Math.PI) * 0.1, 2.1 * (1 - p));
+      carta.rotation.x = -1.45 * trecho(0, 0.55, p);
     };
   },
 };
