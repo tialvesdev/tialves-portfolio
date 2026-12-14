@@ -251,6 +251,8 @@ export function Projetos({ L, lang, jump }: SecProps) {
 /** As fotos de um bloco: uma, ou duas como cartas na mão (clicar troca a da frente), como na landing da Hollow Page. */
 function Fotos({ nomes, alt }: { nomes: string[]; alt: string }) {
   const [frente, setFrente] = useState(0);
+  /* só anima depois do primeiro clique */
+  const [virou, setVirou] = useState(false);
   const src = (n: string) => `/console/det/${n}.webp`;
   if (nomes.length === 1)
     return (
@@ -261,10 +263,11 @@ function Fotos({ nomes, alt }: { nomes: string[]; alt: string }) {
   return (
     <button
       type="button"
-      className="gfotos par"
+      className={`gfotos par${virou ? ' virou' : ''}`}
       aria-label={`${alt}, ${frente + 1} / 2`}
       onClick={() => {
         play('move');
+        setVirou(true);
         setFrente((f) => 1 - f);
       }}
     >
@@ -299,6 +302,23 @@ function Detalhes({ L, lang, gi, from, onBack }: { L: Tx; lang: Lang; gi: number
   }, [dsc, from]);
   const backRef = useRef(onBack);
   backRef.current = onBack;
+
+  /* cada bloco entra quando a rolagem chega nele */
+  const corpo = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const blocos = corpo.current?.querySelectorAll('.gsec') ?? [];
+    const olho = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add('vis');
+          olho.unobserve(e.target);
+        }),
+      { threshold: 0.2 },
+    );
+    blocos.forEach((b) => olho.observe(b));
+    return () => olho.disconnect();
+  }, [gi, lang]);
 
   const stop = () => {
     clearTimeout(timer.current);
@@ -395,12 +415,13 @@ function Detalhes({ L, lang, gi, from, onBack }: { L: Tx; lang: Lang; gi: number
         </header>
         <Feito L={L} lang={lang} k={G.k} jogo={G.n} />
       </div>
-      <div className="gcorpo">
+      <div className="gcorpo" ref={corpo}>
         {T.more.map(([t, d], k) => (
           <section key={t} className={`gsec${k % 2 ? ' inv' : ''}${G.fotos[k]?.length ? '' : ' so'}`}>
-            {!!G.fotos[k]?.length && <Fotos nomes={G.fotos[k]} alt={`${G.n}: ${t}`} />}
-            <div>
-              <h4>{t}</h4>
+            {!!G.fotos[k]?.length && <Fotos nomes={G.fotos[k]} alt={`${G.n}: ${t.replace(/\*/g, '')}`} />}
+            <div className="gtxt">
+              {/* a parte entre asteriscos é o destaque, na cor do jogo */}
+              <h4>{t.split('*').map((x, i) => (i % 2 ? <em key={i}>{x}</em> : x))}</h4>
               <p>{d}</p>
             </div>
           </section>

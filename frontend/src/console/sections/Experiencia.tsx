@@ -32,7 +32,7 @@ export function Experiencia({ L, lang, jump }: SecProps) {
 
   const [open, setOpen] = useState<string | null>(null);
   const row = ROWS.find((r) => r.id === open);
-  const lingua = e.lgs.findIndex((_, i) => open === 'exp-lang-' + i);
+  const linguas = open === 'exp-lang';
   const escola = row?.id === 'exp-sptech' || row?.id === 'exp-etec' ? ESCOLA[row.id][lang] : null;
   /* o que ainda falta escrever só aparece no computador de quem desenvolve */
   const falta = import.meta.env.DEV ? <p className="falta">[ falta escrever ]</p> : null;
@@ -120,18 +120,25 @@ export function Experiencia({ L, lang, jump }: SecProps) {
                   ) : (
                     falta
                   )}
-                  {(escola.story || falta) && <h4 className="sub">{e.story}</h4>}
-                  {escola.story ? <p>{escola.story}</p> : falta}
+                  {(escola.story.length > 0 || falta) && <h4 className="sub">{e.story}</h4>}
+                  {escola.story.length ? escola.story.map((x) => <p key={x}>{x}</p>) : falta}
                 </>
               )}
             </article>
           )}
-          {lingua >= 0 && (
-            <article className="xp" key={open} aria-live="polite" style={{ '--c': COL.edu } as CSSProperties}>
-              <h3>{e.lgs[lingua][0]}</h3>
-              <p className="xr">{e.lgs[lingua][1]}</p>
-              {(e.lgs[lingua][2] || falta) && <h4 className="sub">{e.how}</h4>}
-              {e.lgs[lingua][2] ? <p>{e.lgs[lingua][2]}</p> : falta}
+          {linguas && (
+            <article className="xp" aria-live="polite" style={{ '--c': COL.edu } as CSSProperties}>
+              <h3>{e.langs}</h3>
+              <ul className="niveis">
+                {e.lgs.map(([nome, nivel]) => (
+                  <li key={nome}>
+                    <b>{nome}</b>
+                    <span>{nivel}</span>
+                  </li>
+                ))}
+              </ul>
+              {(e.langsText || falta) && <h4 className="sub">{e.how}</h4>}
+              {e.langsText ? <p>{e.langsText}</p> : falta}
             </article>
           )}
         </div>
@@ -186,15 +193,13 @@ export function Experiencia({ L, lang, jump }: SecProps) {
             <span className="rl">{e.etR}</span>
           </section>
           <p className="ph">{e.langs}</p>
-          {e.lgs.map(([nome, nivel], i) => (
-            <section className="pe go lingua" id={'exp-lang-' + i} key={nome} onClick={() => go('exp-lang-' + i)}>
-              <button type="button" aria-pressed={lingua === i}>
-                <u>{nome}</u>
-                <Seta />
-              </button>
-              <span className="yr">{nivel}</span>
-            </section>
-          ))}
+          <section className="pe go" id="exp-lang" onClick={() => go('exp-lang')}>
+            <button type="button" aria-pressed={linguas}>
+              <u>{e.how}</u>
+              <Seta />
+            </button>
+            <span className="rl">{e.lgs.map(([nome, nivel]) => `${nome} (${nivel.toLowerCase()})`).join(', ')}</span>
+          </section>
         </div>
       </div>
     </div>
