@@ -4,9 +4,14 @@ import { useEffect, useState } from 'react';
 
 export type Fontes = { titulo: string; texto: string };
 
-/** Na ordem de GAMES. `padrao` vale enquanto o site não responde, ou se o projeto não está no ar. */
-const PROJETOS: { padrao: Fontes; site?: string; titulo?: string; texto?: string }[] = [
-  { padrao: { titulo: 'Cinzel', texto: 'Fira Sans' }, site: '/fonte/thurisan', titulo: '--f-title', texto: '--f-ui' },
+/** Na ordem de GAMES. `padrao` vale enquanto o site não responde, ou se o projeto não está no ar.
+    `antiga`: o que o site publicado ainda mostra antes de uma reestilização; enquanto for isso, vale o `padrao`. */
+const PROJETOS: { padrao: Fontes; antiga?: Fontes; site?: string; titulo?: string; texto?: string }[] = [
+  {
+    padrao: { titulo: 'Alegreya Sans SC', texto: 'Alegreya Sans' },
+    antiga: { titulo: 'Cinzel', texto: 'Fira Sans' },
+    site: '/fonte/thurisan', titulo: '--f-title', texto: '--f-ui',
+  },
   { padrao: { titulo: 'Cinzel', texto: 'Poppins' }, site: '/fonte/hollow', titulo: '--f-titulo', texto: '--f-texto' },
   { padrao: { titulo: 'Cinzel', texto: 'Alegreya Sans' } },
 ];
@@ -43,7 +48,9 @@ async function ler(i: number): Promise<Partial<Fontes>> {
     const folhas = [...css.matchAll(/<link[^>]+href="(\/[^"]+\.css)"/g)].map((m) => m[1]);
     css = (await Promise.all(folhas.map(pega))).join('\n');
   }
-  const titulo = familia(css, p.titulo!), texto = familia(css, p.texto!);
+  let titulo = familia(css, p.titulo!), texto = familia(css, p.texto!);
+  if (titulo === p.antiga?.titulo) titulo = undefined;
+  if (texto === p.antiga?.texto) texto = undefined;
   return { ...(titulo && { titulo }), ...(texto && { texto }) };
 }
 
