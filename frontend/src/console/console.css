@@ -788,7 +788,7 @@ html[data-modo=noite] #sMain .carta{border-image:repeating-linear-gradient(-45de
 /* tela do projeto: título grande com destaque na cor do jogo, e cada bloco entra na rolagem */
 .gcorpo>*{animation:none}
 .gcorpo{gap:64px;overflow-x:hidden}
-.gsec .gtxt h4{margin:0 0 14px;padding:0;border:0;font:700 clamp(26px,4.4cqi,38px)/1.15 Cinzel,serif;text-wrap:balance;color:var(--ink)}
+.gsec .gtxt h4{margin:0 0 14px;padding:0;border:0;font:700 clamp(26px,4.4cqi,38px)/1.15 var(--fp-titulo),Cinzel,serif;text-wrap:balance;color:var(--ink)}
 .gsec h4 em{font-style:normal;color:color-mix(in srgb,var(--c) 68%,var(--ink))}
 html[data-modo=noite] .gsec h4 em{color:color-mix(in srgb,var(--c) 75%,#fff)}
 .gsec .gtxt h4::after{content:"";display:block;width:56px;height:3px;margin-top:14px;background:var(--c);transform-origin:left;transition:transform .7s .45s cubic-bezier(.2,.8,.2,1)}
@@ -807,3 +807,8 @@ html[data-modo=noite] .gsec h4 em{color:color-mix(in srgb,var(--c) 75%,#fff)}
 .xp .niveis li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--edge)}
 .xp .niveis b{font:600 24px/1 Teko,sans-serif}
 #sec[data-k=experiencia] #sMain{flex:none}
+
+/* tela do projeto: nome, textos e destaques nas fontes do próprio projeto */
+#sec .gfull .gficha h3{font-family:var(--fp-titulo),serif;font-weight:700;font-size:clamp(32px,5.4vh,46px);line-height:1.05}
+#sec .gfull .gficha p,#sec .gfull .gficha .st,#sec .gfull .gficha .tag,#sec .gfull .gsec p,#sec .gfull .gcall{font-family:var(--fp-texto),Jost,sans-serif}
+.pe ul{margin-bottom:0}

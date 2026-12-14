@@ -6,6 +6,7 @@ import { RM } from '../three/engine';
 import { play } from '../sound';
 import { Ambiente, type Clima } from './Ambiente';
 import { ToolModal } from '../ToolModal';
+import { useFontes } from '../fontes';
 
 /* o que se move atrás de cada projeto aberto, na ordem de GAMES; o Thurisan é só o pergaminho */
 const CLIMA: (Clima | null)[] = [null, 'sonhos', 'brasas'];
@@ -281,6 +282,7 @@ function Fotos({ nomes, alt }: { nomes: string[]; alt: string }) {
 /** Tela do jogo: o disco no topo e tudo sobre o projeto. Clicar no disco inicia o jogo numa aba nova. */
 function Detalhes({ L, lang, gi, from, onBack }: { L: Tx; lang: Lang; gi: number; from: ReturnType<typeof discAt>; onBack: () => void }) {
   const G = GAMES[gi], T = L.games[gi];
+  const fontes = useFontes(gi);
   const dsc = icon('d:' + gi, 'disco' + gi);
   icon('k:' + gi, 'capa' + gi);
   const [run, setRun] = useState<'' | 'boot' | 'held'>('');
@@ -360,7 +362,10 @@ function Detalhes({ L, lang, gi, from, onBack }: { L: Tx; lang: Lang; gi: number
     };
   }, [dsc]);
 
-  const style = { '--c': G.c, '--gbg': G.bg, '--gfg': G.fg, '--s': G.sc } as React.CSSProperties;
+  const style = {
+    '--c': G.c, '--gbg': G.bg, '--gfg': G.fg, '--s': G.sc,
+    '--fp-titulo': `"${fontes.titulo}"`, '--fp-texto': `"${fontes.texto}"`,
+  } as React.CSSProperties;
   return (
     <div className={`gfull${run ? ' run' : ''}`} style={style} data-g={gi}>
       {CLIMA[gi] && <Ambiente clima={CLIMA[gi]!} />}

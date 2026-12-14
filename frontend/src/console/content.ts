@@ -97,7 +97,11 @@ const pt = {
     elY: 'jun. 2020 a mar. 2022', elR: 'Operador de caixa, setor de reciclagem de metais',
     el: ['Abertura, fechamento e conferência diária do caixa', 'Pagamento a fornecedores a partir da pesagem e da cotação dos materiais', 'Atendimento ao público e registro das operações'],
     spY: '2023 a 2025', spR: 'Análise e Desenvolvimento de Sistemas', etY: 'jan. 2021 a jun. 2022', etR: 'Curso técnico',
-    lgs: [['Português', 'Nativo', 'Língua materna.'], ['Inglês', 'Fluente', ''], ['Alemão', 'Básico', '']], learned: 'O que aprendi', story: 'Como foi', how: 'Como aprendi', langsText: '',
+    lgs: [['Português', 'Nativo'], ['Inglês', 'C2'], ['Alemão', 'A2']], todos: 'Português, inglês e alemão', story: 'Como foi', auto: 'Por conta própria',
+    bio: ['Sou de Ferraz de Vasconcelos, no Alto Tietê, em São Paulo. Meu pai é baiano e meus avós maternos são de Alagoas e de Sergipe. Minha mãe já nasceu aqui em São Paulo.', 'Tenho altas habilidades e aprendo com muita facilidade, principalmente idiomas.', 'Inglês aprendi de forma autônoma, sem nunca ter feito uma aula específica, e sou certificado no nível C2.', 'Alemão eu comecei a estudar e estou trazendo para o dia a dia, com cursos e estudos por conta própria, que têm rendido bastante.'],
+    sp: ['Primeiro contato com React e TypeScript', 'Primeiro contato com Spring Boot', 'Contato com Android', 'Aperfeiçoei o Figma, aqui e na PwC Brasil', 'Dei aula de banco de dados e de programação web'],
+    et: ['Primeiro contato com programação, Java e JavaScript', 'PHP com Laravel', 'React Native', 'Líder de classe no segundo e no terceiro semestre'],
+    aut: ['Dart e Flutter'],
   },
   contact: 'Para falar de vaga ou de projeto, escreva a carta ou me chame direto.',
 };
@@ -192,7 +196,11 @@ const en: Tx = {
     elY: 'Jun. 2020 to Mar. 2022', elR: 'Cashier, metal recycling',
     el: ['Opening, closing and daily reconciliation of the register', 'Paying suppliers based on the weighing and pricing of materials', 'Customer service and record keeping of every transaction'],
     spY: '2023 to 2025', spR: 'Systems Analysis and Development', etY: 'Jan 2021 to Jun 2022', etR: 'Technical course',
-    lgs: [['Portuguese', 'Native', 'My mother tongue.'], ['English', 'Fluent', ''], ['German', 'Basic', '']], learned: 'What I learned', story: 'How it went', how: 'How I learned them', langsText: '',
+    lgs: [['Portuguese', 'Native'], ['English', 'C2'], ['German', 'A2']], todos: 'Portuguese, English and German', story: 'How it went', auto: 'On my own',
+    bio: ['I am from Ferraz de Vasconcelos, in the Alto Tietê region of São Paulo. My father is from Bahia and my maternal grandparents are from Alagoas and Sergipe. My mother was born here in São Paulo.', 'I am gifted, so I learn very easily, especially languages.', 'I learned English on my own, without ever taking a dedicated class, and I am certified at level C2.', 'I have started studying German and I am bringing it into my daily life, with courses and self-study, which have been paying off.'],
+    sp: ['First contact with React and TypeScript', 'First contact with Spring Boot', 'Contact with Android', 'Sharpened my Figma here and at PwC Brasil', 'Taught databases and web programming'],
+    et: ['First contact with programming, Java and JavaScript', 'PHP with Laravel', 'React Native', 'Class representative in the second and third semesters'],
+    aut: ['Dart and Flutter'],
   },
   contact: 'To talk about a job or a project, write the letter or reach me directly.',
 };
@@ -286,7 +294,11 @@ const de: Tx = {
     elY: 'Jun. 2020 bis Mär. 2022', elR: 'Kassierer, Metallrecycling',
     el: ['Öffnen, Abschließen und täglicher Abgleich der Kasse', 'Bezahlung von Lieferanten nach Wiegen und Bewertung der Materialien', 'Kundenbetreuung und Erfassung aller Vorgänge'],
     spY: '2023 bis 2025', spR: 'Systemanalyse und -entwicklung', etY: 'Jan. 2021 bis Juni 2022', etR: 'Technische Ausbildung',
-    lgs: [['Portugiesisch', 'Muttersprache', 'Meine Muttersprache.'], ['Englisch', 'Fließend', ''], ['Deutsch', 'Grundkenntnisse', '']], learned: 'Was ich gelernt habe', story: 'Wie es war', how: 'Wie ich sie gelernt habe', langsText: '',
+    lgs: [['Portugiesisch', 'Muttersprache'], ['Englisch', 'C2'], ['Deutsch', 'A2']], todos: 'Portugiesisch, Englisch und Deutsch', story: 'Wie es war', auto: 'Auf eigene Faust',
+    bio: ['Ich komme aus Ferraz de Vasconcelos in der Region Alto Tietê in São Paulo. Mein Vater stammt aus Bahia, meine Großeltern mütterlicherseits aus Alagoas und Sergipe. Meine Mutter wurde schon hier in São Paulo geboren.', 'Ich bin hochbegabt und lerne sehr leicht, vor allem Sprachen.', 'Englisch habe ich selbstständig gelernt, ohne je einen eigenen Kurs besucht zu haben, und ich bin auf Niveau C2 zertifiziert.', 'Deutsch habe ich angefangen zu lernen und hole es in meinen Alltag, mit Kursen und Selbststudium, was sich schon deutlich auszahlt.'],
+    sp: ['Erster Kontakt mit React und TypeScript', 'Erster Kontakt mit Spring Boot', 'Kontakt mit Android', 'Figma vertieft, hier und bei PwC Brasil', 'Datenbanken und Webprogrammierung unterrichtet'],
+    et: ['Erster Kontakt mit Programmieren, Java und JavaScript', 'PHP mit Laravel', 'React Native', 'Klassensprecher im zweiten und dritten Semester'],
+    aut: ['Dart und Flutter'],
   },
   contact: 'Für einen Job oder ein Projekt schreib den Brief oder melde dich direkt.',
 };
@@ -342,32 +354,32 @@ export const WHERE_TO: Record<string, Jump> = {
 
 export const CONTATO = { email: 'tialves.dev@gmail.com', github: 'https://github.com/tialvesdev', linkedin: 'https://www.linkedin.com/in/ti-alves/' };
 
-/** Escola: o que aprendi e como foi, em cada uma. Vazio não aparece no site publicado. */
-export const ESCOLA: Record<'exp-sptech' | 'exp-etec', Record<Lang, { learned: string[]; story: string[] }>> = {
+/** Escola: como foi cada uma (o que aprendi está nos tópicos, em exp.sp e exp.et). */
+export const ESCOLA: Record<'exp-sptech' | 'exp-etec', Record<Lang, { story: string[] }>> = {
   'exp-sptech': {
-    pt: { learned: [], story: [
+    pt: { story: [
       'Fiz parte de uma organização criada pelos próprios alunos para ensinar programação a quem entrava na faculdade sem nunca ter programado. Dei aula de banco de dados e de programação web: HTML, CSS e JavaScript.',
       'No ano e meio de estágio na PwC Brasil, passei por uma simbiose entre a empresa e a SPTech: as duas se mantinham em contato, trocavam feedbacks sobre mim e me guiavam para um bom plano de carreira.',
     ] },
-    en: { learned: [], story: [
+    en: { story: [
       'I was part of an organisation the students created to teach programming to people who arrived at college having never coded. I taught databases and web programming: HTML, CSS and JavaScript.',
       'During the year and a half I interned at PwC Brasil, the company and SPTech worked together on my development: they stayed in touch, exchanged feedback about me and guided me towards a good career plan.',
     ] },
-    de: { learned: [], story: [
+    de: { story: [
       'Ich war Teil einer von Studierenden gegründeten Organisation, die denen Programmieren beibrachte, die ohne Vorkenntnisse ins Studium kamen. Ich habe Datenbanken und Webprogrammierung unterrichtet: HTML, CSS und JavaScript.',
       'In den anderthalb Jahren meines Praktikums bei PwC Brasil haben das Unternehmen und die SPTech zusammengearbeitet: Sie blieben in Kontakt, tauschten Feedback über mich aus und begleiteten mich zu einem guten Karriereplan.',
     ] },
   },
   'exp-etec': {
-    pt: { learned: ['Primeiro contato com programação', 'Primeiro contato com Java e com JavaScript', 'PHP com Laravel'], story: [
+    pt: { story: [
       'Foi onde comecei a programar e onde me encontrei no front-end.',
       'Fui líder de classe por um ano, no segundo e no terceiro semestre.',
     ] },
-    en: { learned: ['My first contact with programming', 'My first contact with Java and JavaScript', 'PHP with Laravel'], story: [
+    en: { story: [
       'It is where I started coding and where I found my place in front-end.',
       'I was class representative for a year, in the second and third semesters.',
     ] },
-    de: { learned: ['Erster Kontakt mit dem Programmieren', 'Erster Kontakt mit Java und JavaScript', 'PHP mit Laravel'], story: [
+    de: { story: [
       'Dort habe ich angefangen zu programmieren und mich im Front-End gefunden.',
       'Ein Jahr lang war ich Klassensprecher, im zweiten und dritten Semester.',
     ] },

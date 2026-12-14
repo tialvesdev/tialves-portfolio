@@ -4,7 +4,11 @@
     {
       "source": "/kit",
       "destination": "/index.html"
-    }
+    },
+    { "source": "/fonte/thurisan", "destination": "https://thurisan.com.br/" },
+    { "source": "/fonte/thurisan/:path*", "destination": "https://thurisan.com.br/:path*" },
+    { "source": "/fonte/hollow", "destination": "https://hollow-page.onrender.com/" },
+    { "source": "/fonte/hollow/:path*", "destination": "https://hollow-page.onrender.com/:path*" }
   ],
   "headers": [
     {

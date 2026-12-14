@@ -34,8 +34,6 @@ export function Experiencia({ L, lang, jump }: SecProps) {
   const row = ROWS.find((r) => r.id === open);
   const linguas = open === 'exp-lang';
   const escola = row?.id === 'exp-sptech' || row?.id === 'exp-etec' ? ESCOLA[row.id][lang] : null;
-  /* o que ainda falta escrever só aparece no computador de quem desenvolve */
-  const falta = import.meta.env.DEV ? <p className="falta">[ falta escrever ]</p> : null;
   const role = { 'exp-pwc': e.pwcR, 'exp-eluti': e.elR, 'exp-sptech': e.spR, 'exp-etec': e.etR };
 
   const go = (id: string) => {
@@ -110,18 +108,10 @@ export function Experiencia({ L, lang, jump }: SecProps) {
               ))}
               {escola && (
                 <>
-                  {(escola.learned.length > 0 || falta) && <h4 className="sub">{e.learned}</h4>}
-                  {escola.learned.length ? (
-                    <ul>
-                      {escola.learned.map((x) => (
-                        <li key={x}>{x}</li>
-                      ))}
-                    </ul>
-                  ) : (
-                    falta
-                  )}
-                  {(escola.story.length > 0 || falta) && <h4 className="sub">{e.story}</h4>}
-                  {escola.story.length ? escola.story.map((x) => <p key={x}>{x}</p>) : falta}
+                  <h4 className="sub">{e.story}</h4>
+                  {escola.story.map((x) => (
+                    <p key={x}>{x}</p>
+                  ))}
                 </>
               )}
             </article>
@@ -137,8 +127,9 @@ export function Experiencia({ L, lang, jump }: SecProps) {
                   </li>
                 ))}
               </ul>
-              {(e.langsText || falta) && <h4 className="sub">{e.how}</h4>}
-              {e.langsText ? <p>{e.langsText}</p> : falta}
+              {e.bio.map((x) => (
+                <p key={x}>{x}</p>
+              ))}
             </article>
           )}
         </div>
@@ -183,6 +174,11 @@ export function Experiencia({ L, lang, jump }: SecProps) {
               <Seta />
             </button>
             <span className="rl">{e.spR}</span>
+            <ul>
+              {e.sp.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
           </section>
           <section className="pe go" id="exp-etec" onClick={() => go('exp-etec')}>
             <span className="yr">{e.etY}</span>
@@ -191,14 +187,33 @@ export function Experiencia({ L, lang, jump }: SecProps) {
               <Seta />
             </button>
             <span className="rl">{e.etR}</span>
+            <ul>
+              {e.et.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </section>
+          <section className="pe">
+            <b>{e.auto}</b>
+            <ul>
+              {e.aut.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
           </section>
           <p className="ph">{e.langs}</p>
           <section className="pe go" id="exp-lang" onClick={() => go('exp-lang')}>
             <button type="button" aria-pressed={linguas}>
-              <u>{e.how}</u>
+              <u>{e.todos}</u>
               <Seta />
             </button>
-            <span className="rl">{e.lgs.map(([nome, nivel]) => `${nome} (${nivel.toLowerCase()})`).join(', ')}</span>
+            <ul>
+              {e.lgs.map(([nome, nivel]) => (
+                <li key={nome}>
+                  {nome}: {nivel}
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
       </div>
