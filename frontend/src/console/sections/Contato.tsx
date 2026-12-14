@@ -276,6 +276,7 @@ export function Contato({ L, lang, back }: SecProps) {
               <div>
                 <span className="lbl">{L.to}</span>
                 <b>Tiago Alves</b>
+                <span className="end">tialves.dev@gmail.com</span>
               </div>
               <div className="sl">
                 <Stamp />
@@ -288,6 +289,9 @@ export function Contato({ L, lang, back }: SecProps) {
                 </span>
               </div>
             </div>
+            <p className="ola" aria-hidden="true">
+              {L.hi}
+            </p>
             <div className="duo">
               <div className="campo">
                 <label>

@@ -37,7 +37,7 @@ const pt = {
     'Three.js': 'Biblioteca para desenhar 3D no navegador.',
   } as Record<string, string>,
   used: 'Onde usei', mainTools: 'Principais', alsoTools: 'Também uso', port: 'este portfólio', goTo: 'Ir para',
-  to: 'Para', name: 'Seu nome', email: 'Seu e-mail', msg: 'Mensagem', send: 'Pôr na caixa', posted: 'Postada',
+  to: 'Para', name: 'Seu nome', email: 'Seu e-mail', msg: 'Mensagem', send: 'Pôr na caixa', hi: 'Oi, Tiago!', posted: 'Postada',
   errName: 'Escreva seu nome, com pelo menos 2 letras.', errMail: 'Confira o e-mail, no formato nome@dominio.com.', errMsg: 'A mensagem precisa ter pelo menos 10 letras.',
   fail: 'Não consegui enviar agora. Use o e-mail ao lado.', copy: 'Copiar', copied: 'Copiado', copyFail: 'Selecione o e-mail',
   cats: { front: 'Front-end', back: 'Back-end', data: 'Dados', ship: 'Entrega e qualidade', design: 'Design e 3D' },
@@ -88,7 +88,7 @@ const pt = {
       'exp-pwc': ['Front-end e UI de setembro de 2023 a abril de 2026: estágio até dezembro de 2024 e depois júnior. Em um ambiente de micro-frontends com React, TypeScript, Angular e Nest.js.', 'As telas conversavam com APIs REST por Axios e Fetch, com o estado em Redux e Context API. Testei com Jest e Testing Library, trabalhei com pipelines de CI/CD, desenhei interfaces no Figma e montei soluções em Appian.'],
       'exp-eluti': ['Operador de caixa no setor de reciclagem de metais, de junho de 2020 a março de 2022.', 'Abria, fechava e conferia o caixa todos os dias, pagava os fornecedores a partir da pesagem e da cotação dos materiais, atendia o público e registrava as operações.'],
       'exp-sptech': ['Análise e Desenvolvimento de Sistemas, de 2023 a 2025.', 'Cursei a faculdade no mesmo período em que trabalhei na PwC Brasil.'],
-      'exp-etec': ['Curso técnico, de 2021 a 2022.', 'Feito na mesma época em que eu trabalhava na ELUTI.'],
+      'exp-etec': ['Curso técnico, de janeiro de 2021 a junho de 2022.', 'Feito na mesma época em que eu trabalhava na ELUTI.'],
     } as Record<string, string[]>,
     work: 'Trabalho', edu: 'Formação', langs: 'Idiomas', line: 'Linha do tempo',
     pwcY: 'set. 2023 a abr. 2026', pwcR: 'Desenvolvedor júnior, front-end e UI, desde jan. 2025', pwcR0: 'Estagiário, set. 2023 a dez. 2024',
@@ -96,8 +96,8 @@ const pt = {
     gag: 'Caçador de bugs: na PwC eu era chamado para resolvê-los.',
     elY: 'jun. 2020 a mar. 2022', elR: 'Operador de caixa, setor de reciclagem de metais',
     el: ['Abertura, fechamento e conferência diária do caixa', 'Pagamento a fornecedores a partir da pesagem e da cotação dos materiais', 'Atendimento ao público e registro das operações'],
-    spY: '2023 a 2025', spR: 'Análise e Desenvolvimento de Sistemas', etY: '2021 a 2022', etR: 'Curso técnico',
-    lg: 'Português nativo, inglês fluente, alemão básico',
+    spY: '2023 a 2025', spR: 'Análise e Desenvolvimento de Sistemas', etY: 'jan. 2021 a jun. 2022', etR: 'Curso técnico',
+    lgs: [['Português', 'Nativo', 'Língua materna.'], ['Inglês', 'Fluente', ''], ['Alemão', 'Básico', '']], learned: 'O que aprendi', story: 'Como foi', how: 'Como aprendi',
   },
   contact: 'Para falar de vaga ou de projeto, escreva a carta ou me chame direto.',
 };
@@ -132,7 +132,7 @@ const en: Tx = {
     'Three.js': 'Library for drawing 3D in the browser.',
   } as Record<string, string>,
   used: 'Where I used it', mainTools: 'Main', alsoTools: 'Also use', port: 'this portfolio', goTo: 'Go to',
-  to: 'To', name: 'Your name', email: 'Your email', msg: 'Message', send: 'Drop it in the box', posted: 'Posted',
+  to: 'To', name: 'Your name', email: 'Your email', msg: 'Message', send: 'Drop it in the box', hi: 'Hi Tiago!', posted: 'Posted',
   errName: 'Write your name, at least 2 letters.', errMail: 'Check the email, like name@domain.com.', errMsg: 'The message needs at least 10 characters.',
   fail: 'Could not send it right now. Use the email on the side.', copy: 'Copy', copied: 'Copied', copyFail: 'Select the email',
   cats: { front: 'Front-end', back: 'Back-end', data: 'Data', ship: 'Delivery and quality', design: 'Design and 3D' },
@@ -183,7 +183,7 @@ const en: Tx = {
       'exp-pwc': ['Front-end and UI from September 2023 to April 2026: intern until December 2024, then junior. In a micro-frontend setup with React, TypeScript, Angular and Nest.js.', 'The screens talked to REST APIs through Axios and Fetch, with state in Redux and Context API. I tested with Jest and Testing Library, worked with CI/CD pipelines, designed interfaces in Figma and built solutions in Appian.'],
       'exp-eluti': ['Cashier in a metal recycling business, from June 2020 to March 2022.', 'I opened, closed and checked the till every day, paid suppliers based on the weight and price of the materials, served the public and recorded the transactions.'],
       'exp-sptech': ['Systems Analysis and Development, from 2023 to 2025.', 'I studied during the same period I worked at PwC Brasil.'],
-      'exp-etec': ['Technical course, from 2021 to 2022.', 'Taken while I was working at ELUTI.'],
+      'exp-etec': ['Technical course, from January 2021 to June 2022.', 'Taken while I was working at ELUTI.'],
     } as Record<string, string[]>,
     work: 'Work', edu: 'Education', langs: 'Languages', line: 'Timeline',
     pwcY: 'Sep. 2023 to Apr. 2026', pwcR: 'Junior developer, front-end and UI, from Jan. 2025', pwcR0: 'Intern, Sep. 2023 to Dec. 2024',
@@ -191,8 +191,8 @@ const en: Tx = {
     gag: 'Bug hunter: at PwC I was the one called to fix them.',
     elY: 'Jun. 2020 to Mar. 2022', elR: 'Cashier, metal recycling',
     el: ['Opening, closing and daily reconciliation of the register', 'Paying suppliers based on the weighing and pricing of materials', 'Customer service and record keeping of every transaction'],
-    spY: '2023 to 2025', spR: 'Systems Analysis and Development', etY: '2021 to 2022', etR: 'Technical course',
-    lg: 'Native Portuguese, fluent English, basic German',
+    spY: '2023 to 2025', spR: 'Systems Analysis and Development', etY: 'Jan 2021 to Jun 2022', etR: 'Technical course',
+    lgs: [['Portuguese', 'Native', 'My mother tongue.'], ['English', 'Fluent', ''], ['German', 'Basic', '']], learned: 'What I learned', story: 'How it went', how: 'How I learned it',
   },
   contact: 'To talk about a job or a project, write the letter or reach me directly.',
 };
@@ -226,7 +226,7 @@ const de: Tx = {
     'Three.js': 'Bibliothek für 3D-Grafik im Browser.',
   } as Record<string, string>,
   used: 'Wo ich es genutzt habe', mainTools: 'Schwerpunkte', alsoTools: 'Außerdem', port: 'dieses Portfolio', goTo: 'Gehe zu',
-  to: 'An', name: 'Dein Name', email: 'Deine E-Mail', msg: 'Nachricht', send: 'Einwerfen', posted: 'Versandt',
+  to: 'An', name: 'Dein Name', email: 'Deine E-Mail', msg: 'Nachricht', send: 'Einwerfen', hi: 'Hallo Tiago!', posted: 'Versandt',
   errName: 'Schreib deinen Namen, mindestens 2 Buchstaben.', errMail: 'Prüf die E-Mail, im Format name@domain.com.', errMsg: 'Die Nachricht braucht mindestens 10 Zeichen.',
   fail: 'Senden hat gerade nicht geklappt. Nutz die E-Mail daneben.', copy: 'Kopieren', copied: 'Kopiert', copyFail: 'E-Mail markieren',
   cats: { front: 'Front-end', back: 'Back-end', data: 'Daten', ship: 'Auslieferung und Qualität', design: 'Design und 3D' },
@@ -277,7 +277,7 @@ const de: Tx = {
       'exp-pwc': ['Front-end und UI von September 2023 bis April 2026: Praktikum bis Dezember 2024, danach Junior. In einer Micro-Frontend-Umgebung mit React, TypeScript, Angular und Nest.js.', 'Die Oberflächen sprachen über Axios und Fetch mit REST-APIs, der Zustand lag in Redux und der Context API. Ich habe mit Jest und Testing Library getestet, mit CI/CD-Pipelines gearbeitet, Oberflächen in Figma entworfen und Lösungen in Appian gebaut.'],
       'exp-eluti': ['Kassierer in einem Betrieb für Metallrecycling, von Juni 2020 bis März 2022.', 'Ich habe täglich die Kasse geöffnet, geschlossen und geprüft, Lieferanten nach Gewicht und Preis des Materials bezahlt, Kunden bedient und die Vorgänge erfasst.'],
       'exp-sptech': ['Systemanalyse und -entwicklung, von 2023 bis 2025.', 'Studiert während meiner Zeit bei PwC Brasil.'],
-      'exp-etec': ['Technische Ausbildung, von 2021 bis 2022.', 'Während meiner Zeit bei ELUTI.'],
+      'exp-etec': ['Technische Ausbildung, von Januar 2021 bis Juni 2022.', 'Während meiner Zeit bei ELUTI.'],
     } as Record<string, string[]>,
     work: 'Arbeit', edu: 'Ausbildung', langs: 'Sprachen', line: 'Zeitleiste',
     pwcY: 'Sep. 2023 bis Apr. 2026', pwcR: 'Junior-Entwickler, Front-end und UI, ab Jan. 2025', pwcR0: 'Praktikant, Sep. 2023 bis Dez. 2024',
@@ -285,19 +285,20 @@ const de: Tx = {
     gag: 'Bugjäger: bei PwC wurde ich gerufen, um sie zu lösen.',
     elY: 'Jun. 2020 bis Mär. 2022', elR: 'Kassierer, Metallrecycling',
     el: ['Öffnen, Abschließen und täglicher Abgleich der Kasse', 'Bezahlung von Lieferanten nach Wiegen und Bewertung der Materialien', 'Kundenbetreuung und Erfassung aller Vorgänge'],
-    spY: '2023 bis 2025', spR: 'Systemanalyse und -entwicklung', etY: '2021 bis 2022', etR: 'Technische Ausbildung',
-    lg: 'Portugiesisch als Muttersprache, fließend Englisch, Grundkenntnisse in Deutsch',
+    spY: '2023 bis 2025', spR: 'Systemanalyse und -entwicklung', etY: 'Jan. 2021 bis Juni 2022', etR: 'Technische Ausbildung',
+    lgs: [['Portugiesisch', 'Muttersprache', 'Meine Muttersprache.'], ['Englisch', 'Fließend', ''], ['Deutsch', 'Grundkenntnisse', '']], learned: 'Was ich gelernt habe', story: 'Wie es war', how: 'Wie ich sie gelernt habe',
   },
   contact: 'Für einen Job oder ein Projekt schreib den Brief oder melde dich direkt.',
 };
 
 export const TX: Record<Lang, Tx> = { pt, en, de };
 
-export type Game = { n: string; c: string; lomba: string; bg: string; fg: string; sc: string; play: string; code: string; img: string[]; k: string[] };
+/** fotos: uma ou duas por bloco de texto da tela do projeto, na mesma ordem de `more` */
+export type Game = { n: string; c: string; lomba: string; bg: string; fg: string; sc: string; play: string; code: string; img: string[]; k: string[]; fotos: string[][] };
 export const GAMES: Game[] = [
-  { n: 'Thurisan', c: '#d9a514', lomba: '#d4a53a', bg: '#1a1220', fg: '#f2c75c', sc: '#3c9a4c', play: 'https://thurisan.com.br', img: ['/console/t2.jpg', '/console/t3.jpg', '/console/t1.jpg'], code: '', k: ['React', 'TypeScript', 'Vite', 'Fastify', 'Prisma', 'Socket.IO', 'PostgreSQL'] },
-  { n: 'Hollow Page', c: '#3f7fb8', lomba: '#3f7fb8', bg: '#0a0d1c', fg: '#f3f5fb', sc: '#3c9a4c', play: 'https://hollow-page.onrender.com', img: ['/console/o1.jpg', '/console/o2.jpg'], code: 'https://github.com/tialvesdev/hollow-page', k: ['React', 'TypeScript', 'Vite', 'Node.js', 'Express', 'PostgreSQL'] },
-  { n: 'Pharloom', c: '#b5272d', lomba: '#b5272d', bg: '#0c0706', fg: '#f3eee8', sc: '#f2aa57', play: '', img: ['/console/h2.jpg', '/console/h1.jpg'], code: 'https://github.com/tialvesdev/hollow-page-pharloom', k: ['React', 'Redux Toolkit', 'Java', 'Spring Boot', 'PostgreSQL'] },
+  { n: 'Thurisan', c: '#d9a514', lomba: '#d4a53a', bg: '#1a1220', fg: '#f2c75c', sc: '#3c9a4c', play: 'https://thurisan.com.br', img: ['/console/t2.jpg', '/console/t3.jpg', '/console/t1.jpg'], code: '', k: ['React', 'TypeScript', 'Vite', 'Fastify', 'Prisma', 'Socket.IO', 'PostgreSQL'], fotos: [['t-jogador'], ['t-mestre'], ['t-campanhas', 't-login'], ['t-celular'], ['t-mapa', 't-mestre']] },
+  { n: 'Hollow Page', c: '#3f7fb8', lomba: '#3f7fb8', bg: '#0a0d1c', fg: '#f3f5fb', sc: '#3c9a4c', play: 'https://hollow-page.onrender.com', img: ['/console/o1.jpg', '/console/o2.jpg'], code: 'https://github.com/tialvesdev/hollow-page', k: ['React', 'TypeScript', 'Vite', 'Node.js', 'Express', 'PostgreSQL'], fotos: [['o-artes', 'o-mural'], ['o-conta'], [], ['o-secoes', 'o-inicio']] },
+  { n: 'Pharloom', c: '#b5272d', lomba: '#b5272d', bg: '#0c0706', fg: '#f3eee8', sc: '#f2aa57', play: '', img: ['/console/h2.jpg', '/console/h1.jpg'], code: 'https://github.com/tialvesdev/hollow-page-pharloom', k: ['React', 'Redux Toolkit', 'Java', 'Spring Boot', 'PostgreSQL'], fotos: [['p-regioes', 'p-mapa'], ['o-inicio'], ['p-conta', 'p-capa'], ['p-sala']] },
 ];
 
 export type Cat = keyof Tx['cats'];
@@ -340,3 +341,9 @@ export const WHERE_TO: Record<string, Jump> = {
 };
 
 export const CONTATO = { email: 'tialves.dev@gmail.com', github: 'https://github.com/tialvesdev', linkedin: 'https://www.linkedin.com/in/ti-alves/' };
+
+/** Escola: o que aprendi e como foi, em cada uma. Vazio não aparece no site publicado. */
+export const ESCOLA: Record<'exp-sptech' | 'exp-etec', Record<Lang, { learned: string[]; story: string }>> = {
+  'exp-sptech': { pt: { learned: [], story: '' }, en: { learned: [], story: '' }, de: { learned: [], story: '' } },
+  'exp-etec': { pt: { learned: [], story: '' }, en: { learned: [], story: '' }, de: { learned: [], story: '' } },
+};
