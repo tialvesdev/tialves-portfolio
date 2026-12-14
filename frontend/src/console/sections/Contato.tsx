@@ -147,6 +147,11 @@ async function postAnim(f: HTMLFormElement, name: string) {
   await wait(1100);
 }
 
+/** A folha cresce junto com o texto, de linha em linha. */
+function crescer(t: HTMLTextAreaElement) {
+  if (t.scrollHeight > t.clientHeight) t.style.height = Math.ceil(t.scrollHeight / 32) * 32 + 'px';
+}
+
 /** Contato: os canais no painel e a carta no palco. A carta vai pela API do portfólio (Resend). */
 export function Contato({ L, lang, back }: SecProps) {
   icon('s:contato', 'correio');
@@ -177,6 +182,7 @@ export function Contato({ L, lang, back }: SecProps) {
       Object.entries(d).forEach(([k, v]) => {
         const field = el.elements.namedItem(k) as HTMLInputElement | null;
         if (field) field.value = v;
+        if (field instanceof HTMLTextAreaElement) crescer(field);
       });
     } catch {
       /* sem armazenamento */
@@ -307,7 +313,7 @@ export function Contato({ L, lang, back }: SecProps) {
             <div className="campo">
               <label>
                 {L.msg}
-                <textarea name="message" rows={6} minLength={10} maxLength={2000} required {...marca('message')} />
+                <textarea name="message" rows={6} minLength={10} maxLength={2000} required {...marca('message')} onInput={(ev) => crescer(ev.currentTarget)} />
               </label>
               {aviso('message')}
             </div>

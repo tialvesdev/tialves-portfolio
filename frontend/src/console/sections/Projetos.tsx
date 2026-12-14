@@ -6,6 +6,7 @@ import { RM } from '../three/engine';
 import { play } from '../sound';
 import { Ambiente, type Clima } from './Ambiente';
 import { ToolModal } from '../ToolModal';
+import { useFontes } from '../fontes';
 
 /* o que se move atrás de cada projeto aberto, na ordem de GAMES; o Thurisan é só o pergaminho */
 const CLIMA: (Clima | null)[] = [null, 'sonhos', 'brasas'];
@@ -248,13 +249,43 @@ export function Projetos({ L, lang, jump }: SecProps) {
   );
 }
 
+/** As fotos de um bloco: uma, ou duas como cartas na mão (clicar troca a da frente), como na landing da Hollow Page. */
+function Fotos({ nomes, alt }: { nomes: string[]; alt: string }) {
+  const [frente, setFrente] = useState(0);
+  /* só anima depois do primeiro clique */
+  const [virou, setVirou] = useState(false);
+  const src = (n: string) => `/console/det/${n}.webp`;
+  if (nomes.length === 1)
+    return (
+      <div className={`gfotos${nomes[0] === 't-celular' ? ' alta' : ''}`}>
+        <img src={src(nomes[0])} alt={alt} loading="lazy" />
+      </div>
+    );
+  return (
+    <button
+      type="button"
+      className={`gfotos par${virou ? ' virou' : ''}`}
+      aria-label={`${alt}, ${frente + 1} / 2`}
+      onClick={() => {
+        play('move');
+        setVirou(true);
+        setFrente((f) => 1 - f);
+      }}
+    >
+      {nomes.map((n, i) => (
+        <img key={n} className={i === frente ? 'fr' : 'bk'} src={src(n)} alt="" loading="lazy" />
+      ))}
+    </button>
+  );
+}
+
 /** Tela do jogo: o disco no topo e tudo sobre o projeto. Clicar no disco inicia o jogo numa aba nova. */
 function Detalhes({ L, lang, gi, from, onBack }: { L: Tx; lang: Lang; gi: number; from: ReturnType<typeof discAt>; onBack: () => void }) {
   const G = GAMES[gi], T = L.games[gi];
+  const fontes = useFontes(gi);
   const dsc = icon('d:' + gi, 'disco' + gi);
   icon('k:' + gi, 'capa' + gi);
   const [run, setRun] = useState<'' | 'boot' | 'held'>('');
-  const [shot, setShot] = useState(0);
   const timer = useRef(0);
   const disco = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
@@ -273,6 +304,23 @@ function Detalhes({ L, lang, gi, from, onBack }: { L: Tx; lang: Lang; gi: number
   }, [dsc, from]);
   const backRef = useRef(onBack);
   backRef.current = onBack;
+
+  /* cada bloco entra quando a rolagem chega nele */
+  const corpo = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const blocos = corpo.current?.querySelectorAll('.gsec') ?? [];
+    const olho = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add('vis');
+          olho.unobserve(e.target);
+        }),
+      { threshold: 0.2 },
+    );
+    blocos.forEach((b) => olho.observe(b));
+    return () => olho.disconnect();
+  }, [gi, lang]);
 
   const stop = () => {
     clearTimeout(timer.current);
@@ -314,7 +362,10 @@ function Detalhes({ L, lang, gi, from, onBack }: { L: Tx; lang: Lang; gi: number
     };
   }, [dsc]);
 
-  const style = { '--c': G.c, '--gbg': G.bg, '--gfg': G.fg, '--s': G.sc } as React.CSSProperties;
+  const style = {
+    '--c': G.c, '--gbg': G.bg, '--gfg': G.fg, '--s': G.sc,
+    '--fp-titulo': `"${fontes.titulo}"`, '--fp-texto': `"${fontes.texto}"`,
+  } as React.CSSProperties;
   return (
     <div className={`gfull${run ? ' run' : ''}`} style={style} data-g={gi}>
       {CLIMA[gi] && <Ambiente clima={CLIMA[gi]!} />}
@@ -369,29 +420,17 @@ function Detalhes({ L, lang, gi, from, onBack }: { L: Tx; lang: Lang; gi: number
         </header>
         <Feito L={L} lang={lang} k={G.k} jogo={G.n} />
       </div>
-      <div className="gcorpo">
-        <figure className="gmain gtela">
-          <img src={G.img[shot]} alt={`${G.n}: ${T.shots[shot]}`} />
-          <figcaption>{T.shots[shot]}</figcaption>
-        </figure>
-        {G.img.length > 1 && (
-          <div className="gthumbs" role="group" aria-label={`${L.screens} ${G.n}`}>
-            {G.img.map((src, k) => (
-              <button key={src} type="button" className="gth" aria-pressed={k === shot} onClick={() => setShot(k)}>
-                <img src={src} alt="" />
-                <span>{T.shots[k]}</span>
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="gmais">
-          {T.more.map(([t, d]) => (
-            <section key={t}>
-              <h4>{t}</h4>
+      <div className="gcorpo" ref={corpo}>
+        {T.more.map(([t, d], k) => (
+          <section key={t} className={`gsec${k % 2 ? ' inv' : ''}${G.fotos[k]?.length ? '' : ' so'}`}>
+            {!!G.fotos[k]?.length && <Fotos nomes={G.fotos[k]} alt={`${G.n}: ${t.replace(/\*/g, '')}`} />}
+            <div className="gtxt">
+              {/* a parte entre asteriscos é o destaque, na cor do jogo */}
+              <h4>{t.split('*').map((x, i) => (i % 2 ? <em key={i}>{x}</em> : x))}</h4>
               <p>{d}</p>
-            </section>
-          ))}
-        </div>
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   );

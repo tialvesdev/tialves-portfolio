@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { SecProps } from '../SectionWindow';
+import { ESCOLA } from '../content';
 import { icon } from '../three/stage';
 import { play } from '../sound';
 
@@ -10,7 +11,7 @@ const ROWS = [
   { id: 'exp-pwc', n: 'PwC Brasil', a: 2023 + 8 / 12, b: 2026 + 4 / 12, k: 'work', y: 'pwcY' },
   { id: 'exp-eluti', n: 'ELUTI', a: 2020 + 5 / 12, b: 2022 + 3 / 12, k: 'work', y: 'elY' },
   { id: 'exp-sptech', n: 'SPTech', a: 2023, b: 2026, k: 'edu', y: 'spY' },
-  { id: 'exp-etec', n: 'ETEC', a: 2021, b: 2023, k: 'edu', y: 'etY' },
+  { id: 'exp-etec', n: 'ETEC', a: 2021, b: 2022.5, k: 'edu', y: 'etY' },
 ] as const;
 const COL = { work: 'var(--act)', edu: 'var(--sel)' };
 const pct = (y: number) => `${((y - Y0) / SPAN) * 100}%`;
@@ -23,7 +24,7 @@ const Seta = () => (
 );
 
 /** Experiência: o papel impresso à esquerda; à direita, a impressora menor e a linha do tempo que leva a cada entrada. */
-export function Experiencia({ L, jump }: SecProps) {
+export function Experiencia({ L, lang, jump }: SecProps) {
   icon('s:experiencia', 'impressora');
   const sc = useRef<HTMLDivElement>(null);
   const e = L.exp;
@@ -31,6 +32,8 @@ export function Experiencia({ L, jump }: SecProps) {
 
   const [open, setOpen] = useState<string | null>(null);
   const row = ROWS.find((r) => r.id === open);
+  const linguas = open === 'exp-lang';
+  const escola = row?.id === 'exp-sptech' || row?.id === 'exp-etec' ? ESCOLA[row.id][lang] : null;
   const role = { 'exp-pwc': e.pwcR, 'exp-eluti': e.elR, 'exp-sptech': e.spR, 'exp-etec': e.etR };
 
   const go = (id: string) => {
@@ -54,7 +57,6 @@ export function Experiencia({ L, jump }: SecProps) {
   return (
     <div className="sbody">
       <div className="stg">
-        <span className="vp" id="sVp" data-vp="s:experiencia" aria-hidden="true" />
         <div className="smain" id="sMain">
           <div className="lt">
             <div className="lhd">
@@ -104,9 +106,34 @@ export function Experiencia({ L, jump }: SecProps) {
               {e.more[row.id].map((x) => (
                 <p key={x}>{x}</p>
               ))}
+              {escola && (
+                <>
+                  <h4 className="sub">{e.story}</h4>
+                  {escola.story.map((x) => (
+                    <p key={x}>{x}</p>
+                  ))}
+                </>
+              )}
+            </article>
+          )}
+          {linguas && (
+            <article className="xp" aria-live="polite" style={{ '--c': COL.edu } as CSSProperties}>
+              <h3>{e.langs}</h3>
+              <ul className="niveis">
+                {e.lgs.map(([nome, nivel]) => (
+                  <li key={nome}>
+                    <b>{nome}</b>
+                    <span>{nivel}</span>
+                  </li>
+                ))}
+              </ul>
+              {e.bio.map((x) => (
+                <p key={x}>{x}</p>
+              ))}
             </article>
           )}
         </div>
+        <span className="vp" id="sVp" data-vp="s:experiencia" aria-hidden="true" />
       </div>
       <div className="sc" id="sC" ref={sc}>
         <div className="paper">
@@ -147,6 +174,11 @@ export function Experiencia({ L, jump }: SecProps) {
               <Seta />
             </button>
             <span className="rl">{e.spR}</span>
+            <ul>
+              {e.sp.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
           </section>
           <section className="pe go" id="exp-etec" onClick={() => go('exp-etec')}>
             <span className="yr">{e.etY}</span>
@@ -155,10 +187,33 @@ export function Experiencia({ L, jump }: SecProps) {
               <Seta />
             </button>
             <span className="rl">{e.etR}</span>
+            <ul>
+              {e.et.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </section>
+          <section className="pe">
+            <b>{e.auto}</b>
+            <ul>
+              {e.aut.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
           </section>
           <p className="ph">{e.langs}</p>
-          <section className="pe">
-            <span className="rl">{e.lg}</span>
+          <section className="pe go" id="exp-lang" onClick={() => go('exp-lang')}>
+            <button type="button" aria-pressed={linguas}>
+              <u>{e.todos}</u>
+              <Seta />
+            </button>
+            <ul>
+              {e.lgs.map(([nome, nivel]) => (
+                <li key={nome}>
+                  {nome}: {nivel}
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
       </div>

@@ -37,6 +37,10 @@ const initModo = (): Modo => {
   return read('tialves-modo') === 'noite' ? 'noite' : 'claro';
 };
 
+/* cada carregamento da página tem a sua marca no histórico: entradas de antes de recarregar não reabrem nada */
+const CARGA = Date.now();
+if (history.state?.tv) history.replaceState(null, '');
+
 export default function ConsoleApp() {
   const [lang, setLang] = useState<Lang>(initLang);
   const [modo, setModo] = useState<Modo>(initModo);
@@ -78,7 +82,7 @@ export default function ConsoleApp() {
   const openSec = useCallback(
     (id: SecId, j?: Jump, fromHistory?: boolean) => {
       /* cada seção entra no histórico, para o Voltar do navegador fechar a seção em vez de sair do site */
-      if (!fromHistory) history[S.scr === 'sec' ? 'replaceState' : 'pushState']({ tv: 'sec', id }, '');
+      if (!fromHistory) history[S.scr === 'sec' ? 'replaceState' : 'pushState']({ tv: 'sec', id, n: CARGA }, '');
       const i = ORDER.indexOf(id);
       if (i !== S.sel) goTo(i, true);
       play('open');
@@ -107,7 +111,7 @@ export default function ConsoleApp() {
   }, [close]);
   useEffect(() => {
     const pop = (e: PopStateEvent) => {
-      if (!e.state?.tv) {
+      if (!e.state?.tv || (e.state.tv === 'sec' && e.state.n !== CARGA)) {
         if (S.scr === 'sec') close();
       } else if (S.scr === 'menu') openSec(e.state.id, undefined, true);
     };

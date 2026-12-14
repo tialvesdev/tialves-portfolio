@@ -353,7 +353,7 @@ function stepTop(t: number, dt: number) {
     const r = el.getBoundingClientRect();
     /* a camada 3D fica por cima de tudo: o que rolou para fora do painel precisa ser cortado aqui */
     /* a capa e o disco não entram no corte: o disco chega voando de fora do painel */
-    const rola = el.closest('.gpar') ? undefined : el.closest('.sc, .gcorpo, .gtopo, #sec[data-k=stack] .stg')?.getBoundingClientRect();
+    const rola = el.closest('.gpar') ? undefined : el.closest('.sc, .gcorpo, .gtopo, #sec[data-k=stack] .stg, #sec[data-k=experiencia] .stg')?.getBoundingClientRect();
     /* e o que ainda está surgindo com o painel espera aparecer */
     const bloco = el.closest('.gcorpo>*');
     if (bloco && +getComputedStyle(bloco).opacity < 0.5) return;
