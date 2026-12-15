@@ -35,12 +35,15 @@ const pt = {
     'Socket.IO': 'Comunicação em tempo real entre navegador e servidor.',
     'Prisma': 'Camada entre o código e o banco, com consultas tipadas.',
     'Three.js': 'Biblioteca para desenhar 3D no navegador.',
+    'Claude Code': 'Assistente de programação da Anthropic que roda no terminal e lê, edita e testa o projeto.',
+    'Gemini': 'Modelo de inteligência artificial do Google para conversar, pesquisar e gerar código.',
+    'DeepSeek': 'Modelo de inteligência artificial aberto. Uso para gerar ideias e entender melhor as mecânicas.',
   } as Record<string, string>,
   used: 'Onde usei', mainTools: 'Principais', alsoTools: 'Também uso', port: 'este portfólio', goTo: 'Ir para',
   to: 'Para', name: 'Seu nome', email: 'Seu e-mail', msg: 'Mensagem', send: 'Enviar mensagem', posted: 'Postada',
   errName: 'Escreva seu nome, com pelo menos 2 letras.', errMail: 'Confira o e-mail, no formato nome@dominio.com.', errMsg: 'A mensagem precisa ter pelo menos 10 letras.',
   fail: 'Não consegui enviar agora. Use o e-mail ao lado.', copy: 'Copiar', copied: 'Copiado', copyFail: 'Selecione o e-mail',
-  cats: { front: 'Front-end', back: 'Back-end', data: 'Dados', ship: 'Entrega e qualidade', design: 'Design e 3D' },
+  cats: { front: 'Front-end', back: 'Back-end', data: 'Dados', ship: 'Entrega e qualidade', design: 'Design e 3D', ai: 'Inteligência artificial' },
   s: {
     sobre: ['Sobre', 'Quem eu sou e de onde veio este console.'],
     projetos: ['Projetos', 'Escolha um jogo. Cada disco é um projeto.'],
@@ -48,14 +51,14 @@ const pt = {
     stack: ['Stack', 'O cartão de memória das ferramentas. Cada save é uma.'],
     contato: ['Contato', 'Deixe uma carta. Para vaga, projeto ou só para conversar.'],
   } as Record<SecId, [string, string]>,
-  about: [
-    'Desenvolvedor full stack. Trabalho entre o código e o desenho da interface.',
-    'Eu coleciono videogames, e este site nasceu disso. Ele liga como um console, o menu é um anel de objetos e cada seção é uma peça da coleção.',
-    'Na PwC Brasil fiz front-end e UI em micro-frontends. Nos projetos pessoais vou do componente à API, e os três que estão na estante são feitos para quem joga.',
-  ],
+  about: 'Desenvolvedor full stack e designer. Trabalho entre o código e o desenho da interface.',
+  aboutBlocks: [
+    ['Quem sou', 'Tenho 21 anos e sou de Ferraz de Vasconcelos, em São Paulo.'],
+    ['Inspiração', 'Eu coleciono videogames, e este site nasceu disso. O menu é um círculo de objetos 3D e cada seção é uma opção de videogame.'],
+    ['Como designer', 'Hoje os designs têm menos toque do que tinham antigamente. Um botão, uma caixa de jogo ou um menu de console tinham peso, textura e personalidade, e eu quero devolver essa sensação para a tela.'],
+    ['Como desenvolvedor', 'Gosto do desafio de pensar em como encaixar esse design em código e deixá-lo da melhor forma possível para o usuário.'],
+  ] as [string, string][],
   photo: 'Foto do Tiago Alves',
-  aboutIdx: ['Inspiração', 'O que faço'],
-  avail: 'Disponível',
   games: [
     { tag: 'Mesa virtual', st: 'No ar', d: 'Mesa virtual para Tormenta 20, em português. Fichas, rolagens no servidor, mapa, tokens e iniciativa em tempo real.', shots: ['Mesa do jogador', 'Mesa do Mestre', 'Tela de entrada'],
       more: [
@@ -94,6 +97,7 @@ const pt = {
     pwcY: 'set. 2023 a abr. 2026', pwcR: 'Desenvolvedor júnior, front-end e UI, desde jan. 2025', pwcR0: 'Estagiário, set. 2023 a dez. 2024',
     pwc: ['React, TypeScript, Angular e Nest.js em micro-frontends', 'APIs REST com Axios e Fetch; Redux e Context API', 'Jest e Testing Library; pipelines de CI/CD', 'Interfaces no Figma e soluções em Appian'],
     gag: 'Caçador de bugs: na PwC eu era chamado para resolvê-los.',
+    hint: 'Clique em alguma experiência para ver detalhes.',
     elY: 'jun. 2020 a mar. 2022', elR: 'Operador de caixa, setor de reciclagem de metais',
     el: ['Abertura, fechamento e conferência diária do caixa', 'Pagamento a fornecedores a partir da pesagem e da cotação dos materiais', 'Atendimento ao público e registro das operações'],
     spY: '2023 a 2025', spR: 'Análise e Desenvolvimento de Sistemas', etY: 'jan. 2021 a jun. 2022', etR: 'Curso técnico',
@@ -134,12 +138,15 @@ const en: Tx = {
     'Socket.IO': 'Real-time communication between browser and server.',
     'Prisma': 'Layer between code and database, with typed queries.',
     'Three.js': 'Library for drawing 3D in the browser.',
+    'Claude Code': 'Anthropic coding assistant that runs in the terminal and reads, edits and tests the project.',
+    'Gemini': 'Google artificial intelligence model for chatting, searching and generating code.',
+    'DeepSeek': 'Open artificial intelligence model. I use it to generate ideas and understand mechanics better.',
   } as Record<string, string>,
   used: 'Where I used it', mainTools: 'Main', alsoTools: 'Also use', port: 'this portfolio', goTo: 'Go to',
   to: 'To', name: 'Your name', email: 'Your email', msg: 'Message', send: 'Send message', posted: 'Posted',
   errName: 'Write your name, at least 2 letters.', errMail: 'Check the email, like name@domain.com.', errMsg: 'The message needs at least 10 characters.',
   fail: 'Could not send it right now. Use the email on the side.', copy: 'Copy', copied: 'Copied', copyFail: 'Select the email',
-  cats: { front: 'Front-end', back: 'Back-end', data: 'Data', ship: 'Delivery and quality', design: 'Design and 3D' },
+  cats: { front: 'Front-end', back: 'Back-end', data: 'Data', ship: 'Delivery and quality', design: 'Design and 3D', ai: 'Artificial intelligence' },
   s: {
     sobre: ['About', 'Who I am and where this console came from.'],
     projetos: ['Projects', 'Pick a game. Each disc is a project.'],
@@ -147,14 +154,14 @@ const en: Tx = {
     stack: ['Stack', 'The memory card of my tools. Each save is one.'],
     contato: ['Contact', 'Leave a letter. For a job, a project or just to talk.'],
   },
-  about: [
-    'Full stack developer. I work between the code and the interface design.',
-    'I collect video games, and this site grew out of that. It boots like a console, the menu is a ring of objects and every section is a piece of the collection.',
-    'At PwC Brasil I did front-end and UI work on micro-frontends. In personal projects I go from the component to the API, and the three on the shelf are made for people who play.',
-  ],
+  about: 'Full stack developer and designer. I work between the code and the interface design.',
+  aboutBlocks: [
+    ['Who I am', 'I am 21 and I am from Ferraz de Vasconcelos, in São Paulo.'],
+    ['Inspiration', 'I collect video games, and this site grew out of that. The menu is a circle of 3D objects and every section is a video game option.'],
+    ['As a designer', 'Today designs have less touch than they used to. A button, a game case or a console menu had weight, texture and personality, and I want to bring that feeling back to the screen.'],
+    ['As a developer', 'I enjoy the challenge of working out how to fit this design into code and leave it in the best possible shape for the user.'],
+  ] as [string, string][],
   photo: 'Photo of Tiago Alves',
-  aboutIdx: ['Inspiration', 'What I do'],
-  avail: 'Available',
   games: [
     { tag: 'Virtual tabletop', st: 'Live', d: 'Virtual tabletop for Tormenta 20, in Portuguese. Character sheets, server-side rolls, map, tokens and initiative in real time.', shots: ['Player table', 'Game master table', 'Login screen'],
       more: [
@@ -193,6 +200,7 @@ const en: Tx = {
     pwcY: 'Sep. 2023 to Apr. 2026', pwcR: 'Junior developer, front-end and UI, from Jan. 2025', pwcR0: 'Intern, Sep. 2023 to Dec. 2024',
     pwc: ['React, TypeScript, Angular and Nest.js in micro-frontends', 'REST APIs with Axios and Fetch; Redux and Context API', 'Jest and Testing Library; CI/CD pipelines', 'Interfaces in Figma and solutions in Appian'],
     gag: 'Bug hunter: at PwC I was the one called to fix them.',
+    hint: 'Click an experience to see the details.',
     elY: 'Jun. 2020 to Mar. 2022', elR: 'Cashier, metal recycling',
     el: ['Opening, closing and daily reconciliation of the register', 'Paying suppliers based on the weighing and pricing of materials', 'Customer service and record keeping of every transaction'],
     spY: '2023 to 2025', spR: 'Systems Analysis and Development', etY: 'Jan 2021 to Jun 2022', etR: 'Technical course',
@@ -232,12 +240,15 @@ const de: Tx = {
     'Socket.IO': 'Echtzeit-Kommunikation zwischen Browser und Server.',
     'Prisma': 'Schicht zwischen Code und Datenbank mit typisierten Abfragen.',
     'Three.js': 'Bibliothek für 3D-Grafik im Browser.',
+    'Claude Code': 'Programmierassistent von Anthropic, der im Terminal läuft und das Projekt liest, ändert und testet.',
+    'Gemini': 'KI-Modell von Google zum Chatten, Recherchieren und Erzeugen von Code.',
+    'DeepSeek': 'Offenes KI-Modell. Ich nutze es für Ideen und um Spielmechaniken besser zu verstehen.',
   } as Record<string, string>,
   used: 'Wo ich es genutzt habe', mainTools: 'Schwerpunkte', alsoTools: 'Außerdem', port: 'dieses Portfolio', goTo: 'Gehe zu',
   to: 'An', name: 'Dein Name', email: 'Deine E-Mail', msg: 'Nachricht', send: 'Nachricht senden', posted: 'Versandt',
   errName: 'Schreib deinen Namen, mindestens 2 Buchstaben.', errMail: 'Prüf die E-Mail, im Format name@domain.com.', errMsg: 'Die Nachricht braucht mindestens 10 Zeichen.',
   fail: 'Senden hat gerade nicht geklappt. Nutz die E-Mail daneben.', copy: 'Kopieren', copied: 'Kopiert', copyFail: 'E-Mail markieren',
-  cats: { front: 'Front-end', back: 'Back-end', data: 'Daten', ship: 'Auslieferung und Qualität', design: 'Design und 3D' },
+  cats: { front: 'Front-end', back: 'Back-end', data: 'Daten', ship: 'Auslieferung und Qualität', design: 'Design und 3D', ai: 'Künstliche Intelligenz' },
   s: {
     sobre: ['Über mich', 'Wer ich bin und woher diese Konsole kommt.'],
     projetos: ['Projekte', 'Wähl ein Spiel. Jede Disc ist ein Projekt.'],
@@ -245,14 +256,14 @@ const de: Tx = {
     stack: ['Stack', 'Die Memory Card meiner Tools. Jeder Spielstand ist eins.'],
     contato: ['Kontakt', 'Hinterlass einen Brief. Für einen Job, ein Projekt oder einfach zum Reden.'],
   },
-  about: [
-    'Full-Stack-Entwickler. Ich arbeite zwischen Code und Interface-Design.',
-    'Ich sammle Videospiele, und daraus ist diese Seite entstanden. Sie startet wie eine Konsole, das Menü ist ein Ring aus Objekten und jeder Bereich ist ein Stück der Sammlung.',
-    'Bei PwC Brasil habe ich Front-end und UI in Micro-Frontends gemacht. In eigenen Projekten gehe ich von der Komponente bis zur API, und die drei im Regal sind für Leute gemacht, die spielen.',
-  ],
+  about: 'Full-Stack-Entwickler und Designer. Ich arbeite zwischen Code und Interface-Design.',
+  aboutBlocks: [
+    ['Wer ich bin', 'Ich bin 21 und komme aus Ferraz de Vasconcelos in São Paulo.'],
+    ['Inspiration', 'Ich sammle Videospiele, und daraus ist diese Seite entstanden. Das Menü ist ein Kreis aus 3D-Objekten und jeder Bereich ist eine Videospiel-Option.'],
+    ['Als Designer', 'Heutigen Designs fehlt oft der Charakter von früher. Ein Knopf, eine Spielehülle oder ein Konsolenmenü hatten Gewicht, Textur und Persönlichkeit, und dieses Gefühl will ich auf den Bildschirm zurückbringen.'],
+    ['Als Entwickler', 'Mir gefällt die Herausforderung, dieses Design in Code umzusetzen und es für die Nutzer so gut wie möglich zu machen.'],
+  ] as [string, string][],
   photo: 'Foto von Tiago Alves',
-  aboutIdx: ['Inspiration', 'Was ich mache'],
-  avail: 'Verfügbar',
   games: [
     { tag: 'Virtueller Spieltisch', st: 'Online', d: 'Virtueller Spieltisch für Tormenta 20, auf Portugiesisch. Charakterbögen, Würfe auf dem Server, Karte, Tokens und Initiative in Echtzeit.', shots: ['Spielertisch', 'Tisch der Spielleitung', 'Anmeldeseite'],
       more: [
@@ -291,6 +302,7 @@ const de: Tx = {
     pwcY: 'Sep. 2023 bis Apr. 2026', pwcR: 'Junior-Entwickler, Front-end und UI, ab Jan. 2025', pwcR0: 'Praktikant, Sep. 2023 bis Dez. 2024',
     pwc: ['React, TypeScript, Angular und Nest.js in Micro-Frontends', 'REST-APIs mit Axios und Fetch; Redux und Context API', 'Jest und Testing Library; CI/CD-Pipelines', 'Interfaces in Figma und Lösungen in Appian'],
     gag: 'Bugjäger: bei PwC wurde ich gerufen, um sie zu lösen.',
+    hint: 'Klicke auf eine Station, um Details zu sehen.',
     elY: 'Jun. 2020 bis Mär. 2022', elR: 'Kassierer, Metallrecycling',
     el: ['Öffnen, Abschließen und täglicher Abgleich der Kasse', 'Bezahlung von Lieferanten nach Wiegen und Bewertung der Materialien', 'Kundenbetreuung und Erfassung aller Vorgänge'],
     spY: '2023 bis 2025', spR: 'Systemanalyse und -entwicklung', etY: 'Jan. 2021 bis Juni 2022', etR: 'Technische Ausbildung',
@@ -315,7 +327,7 @@ export const GAMES: Game[] = [
 
 export type Cat = keyof Tx['cats'];
 /** Uma cor por área, usada no quadradinho da Stack. */
-export const CATC: Record<Cat, string> = { front: '#3a7fd6', back: '#3c9a4c', data: '#a259ff', ship: '#f08a24', design: '#e0457b' };
+export const CATC: Record<Cat, string> = { front: '#3a7fd6', back: '#3c9a4c', data: '#a259ff', ship: '#f08a24', design: '#e0457b', ai: '#d97757' };
 export type Tool = { n: string; c: string; where: string[]; cat: Cat };
 /* As 8 primeiras dão nome e cor à carga do boot e aos estilhaços do menu. PORT vira "este portfólio" no idioma da vez. */
 const T = (n: string, c: string, where: string[], cat: Cat): Tool => ({ n, c, where, cat });
@@ -340,6 +352,9 @@ export const TOOLS: Tool[] = [
   T('Socket.IO', '#1fb38f', ['Thurisan'], 'back'),
   T('Prisma', '#5a67d8', ['Thurisan'], 'data'),
   T('Three.js', '#049ef4', ['PORT'], 'design'),
+  T('Claude Code', '#d97757', ['PORT', 'Thurisan'], 'ai'),
+  T('Gemini', '#4285f4', ['PORT', 'Thurisan'], 'ai'),
+  T('DeepSeek', '#4d6bfe', [], 'ai'),
 ];
 
 /** Para onde cada "Onde usei" leva. Sem entrada, o item fica só como texto. */

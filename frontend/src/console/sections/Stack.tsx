@@ -6,7 +6,7 @@ import { play } from '../sound';
 import { ToolInfo, ToolModal } from '../ToolModal';
 
 /** As que vão em destaque; o resto vem menor, embaixo. */
-const PRINCIPAIS = ['React', 'TypeScript', 'Figma', 'Node.js', 'Java'];
+const PRINCIPAIS = ['React', 'TypeScript', 'Figma', 'Node.js', 'Java', 'Claude Code'];
 
 /** Stack: o cartão de memória; o save escolhido aparece na lateral (no celular, numa janela). */
 export function Stack({ L, lang, openSec }: SecProps) {

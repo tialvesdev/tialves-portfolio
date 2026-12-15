@@ -666,6 +666,34 @@ const LOGO: Record<string, Build> = {
       mesh(g, C(0.77, 0.77, 0.05, 32), l, [0, y + 0.23, 0]);
     });
   },
+  'Claude Code'(g, M) {
+    mesh(g, ext(rrect(1.7, 1.7, 0.3), 0.26, 0.05), M(0xd97757));
+    const w = M(0xfbf1e6);
+    for (let k = 0; k < 6; k++) {
+      mesh(g, ext(rrect(1.2, 0.17, 0.08), 0.06, 0.015), w, [0, 0, 0.2], [0, 0, (k * Math.PI) / 6]);
+    }
+  },
+  Gemini(g, M) {
+    const a = 0.1, r = 1.15;
+    const pts: [number, number][] = [];
+    for (let k = 0; k < 4; k++) {
+      const t = (k * Math.PI) / 2;
+      pts.push([Math.sin(t) * r, Math.cos(t) * r]);
+      const u = t + Math.PI / 4;
+      pts.push([Math.sin(u) * a * 1.6, Math.cos(u) * a * 1.6]);
+    }
+    mesh(g, ext(shp(pts), 0.26, 0.05), M(0x4285f4));
+    mesh(g, ext(shp(pts.map(([x, y]) => [x * 0.55, y * 0.55] as [number, number])), 0.06, 0.01), M(0x9bb9ff), [0, 0, 0.18]);
+  },
+  DeepSeek(g, M) {
+    const b = M(0x4d6bfe);
+    const body = new THREE.SphereGeometry(0.8, 24, 16);
+    body.scale(1.25, 0.8, 0.6);
+    mesh(g, body, b, [-0.1, -0.1, 0]);
+    mesh(g, ext(shp([[0.6, 0.0], [1.15, 0.5], [1.0, 0.0], [1.15, -0.4]]), 0.2, 0.03), b, [0.3, 0.0, 0]);
+    mesh(g, new THREE.SphereGeometry(0.09, 12, 10), M(0xffffff), [-0.65, 0.05, 0.4]);
+    mesh(g, ext(shp([[-1.0, -0.35], [-0.2, -0.5], [-0.1, -0.7], [-0.9, -0.6]]), 0.08, 0.01), M(0xcfd8ff), [0, -0.05, 0.3]);
+  },
   'Three.js'(g, M) {
     type P = [number, number];
     const A: P = [0, 1], Bv: P = [-0.95, -0.65], Cv: P = [0.95, -0.65];

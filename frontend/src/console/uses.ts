@@ -69,6 +69,14 @@ export const USES: Record<string, Record<string, [string, string, string]>> = {
   Prisma: {
     Thurisan: ['Acesso ao PostgreSQL com consultas tipadas.', 'Typed queries to PostgreSQL.', 'Typisierte Abfragen an PostgreSQL.'],
   },
+  'Claude Code': {
+    PORT: ['Usei na construção deste portfólio.', 'I used it to build this portfolio.', 'Ich habe es beim Bau dieses Portfolios genutzt.'],
+    Thurisan: ['Usei também no Thurisan.', 'I used it on Thurisan too.', 'Ich habe es auch bei Thurisan genutzt.'],
+  },
+  Gemini: {
+    PORT: ['Suporte secundário para codificação.', 'Secondary support for coding.', 'Zweite Unterstützung beim Programmieren.'],
+    Thurisan: ['Suporte secundário para codificação.', 'Secondary support for coding.', 'Zweite Unterstützung beim Programmieren.'],
+  },
   'Three.js': {
     PORT: ['Toda a cena 3D: o menu em anel, as caixas, os CDs e os logos.', 'The whole 3D scene: the ring menu, the cases, the discs and the logos.', 'Die ganze 3D-Szene: Ringmenü, Hüllen, Discs und Logos.'],
   },
