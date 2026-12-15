@@ -4,8 +4,8 @@ import { wakeApi } from '../api/client';
 import { LANGS, LNAME, ORDER, TX, type Jump, type Lang, type SecId } from './content';
 import { S, on, type Scr } from './store';
 import { RM } from './three/engine';
-import { isMuted, play, setMuted, startSound } from './sound';
-import { skipBoot, startStage } from './three/stage';
+import { isMuted, play, setMuted, startSound, type Fx } from './sound';
+import { powerOn, skipBoot, startStage } from './three/stage';
 import { Menu } from './Menu';
 import { SectionWindow } from './SectionWindow';
 import './console.css';
@@ -39,6 +39,8 @@ const initModo = (): Modo => {
 
 /* cada carregamento da página tem a sua marca no histórico: entradas de antes de recarregar não reabrem nada */
 const CARGA = Date.now();
+/** O som de cada seção ao abrir: o objeto que a representa no menu. */
+const SECFX: Record<SecId, Fx> = { sobre: 'pad', projetos: 'disc', experiencia: 'printer', stack: 'power', contato: 'mail' };
 if (history.state?.tv) history.replaceState(null, '');
 
 export default function ConsoleApp() {
@@ -85,7 +87,7 @@ export default function ConsoleApp() {
       if (!fromHistory) history[S.scr === 'sec' ? 'replaceState' : 'pushState']({ tv: 'sec', id, n: CARGA }, '');
       const i = ORDER.indexOf(id);
       if (i !== S.sel) goTo(i, true);
-      play('open');
+      play(SECFX[id]);
       S.cur = id;
       S.scr = 'sec';
       S.openT = performance.now();
@@ -183,7 +185,8 @@ export default function ConsoleApp() {
   useEffect(() => {
     const kd = (e: KeyboardEvent) => {
       if (S.scr === 'boot') {
-        skipBoot();
+        if (S.wait) powerOn();
+        else skipBoot();
         return;
       }
       const k = e.key, t = e.target as HTMLElement, typing = /input|textarea/i.test(t.tagName), btn = t.closest?.('button,a');
@@ -223,7 +226,10 @@ export default function ConsoleApp() {
       }
     };
     const pd = () => {
-      if (S.scr === 'boot') skipBoot();
+      if (S.scr === 'boot') {
+        if (S.wait) powerOn();
+        else skipBoot();
+      }
     };
     addEventListener('keydown', kd);
     addEventListener('wheel', wh, { passive: true });
@@ -291,7 +297,16 @@ export default function ConsoleApp() {
         <h1>Tiago Alves</h1>
         <p className="lbl">{L.role}</p>
       </div>
-      {scr === 'boot' && <p className="skip lbl">{L.skip}</p>}
+      {scr === 'boot' && (
+        <button type="button" className="playBtn" id="playBtn" aria-label={L.power} onClick={() => S.wait && powerOn()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5.2v13.6L19 12z" />
+          </svg>
+        </button>
+      )}
+      {scr === 'boot' && <p className="skip lbl" id="skipLbl" data-p={L.power} data-s={L.skip}>
+          {L.power}
+        </p>}
       {scr === 'menu' && <Menu L={L} sel={sel} onPick={(i) => (i === S.sel ? openSec(ORDER[i]) : goTo(i))} />}
       {scr === 'sec' && cur && <SectionWindow key={nonce} id={cur} L={L} lang={lang} jump={jump} back={back} openSec={openSec} />}
       <p className="aviso" role="status">

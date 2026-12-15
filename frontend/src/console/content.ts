@@ -9,7 +9,7 @@ export const ORDER: SecId[] = ['sobre', 'projetos', 'experiencia', 'stack', 'con
 export const MODEL: Record<SecId, string> = { sobre: 'controle', projetos: 'cd', experiencia: 'impressora', stack: 'portatil', contato: 'correio' };
 
 const pt = {
-  role: 'Desenvolvedor full stack', skip: 'Clique ou aperte uma tecla para pular', pick: 'ou rolar escolhe', opens: 'abre', theme: 'tema',
+  role: 'Desenvolvedor full stack', skip: 'Clique ou aperte uma tecla para pular', power: 'Clique ou aperte uma tecla para ligar', pick: 'ou rolar escolhe', opens: 'abre', theme: 'tema',
   mouse: 'Só com o mouse: clique num objeto', back: 'Voltar ao menu', keyBack: 'volta ao menu', keyGame: 'ou rolar trocam o jogo', keyDetails: 'ou clique na capa: detalhes', touch: 'Deslize para escolher, toque para abrir', tapDetails: 'Deslize para trocar, toque na capa para ver detalhes', sending: 'Enviando a carta', sentMsg: 'Carta enviada. Respondo por e-mail.',
   keySaves: 'percorrem os saves', close: 'Fechar', night: 'Modo noturno', crtOn: 'Ligar o efeito de TV', crtOff: 'Desligar o efeito de TV', day: 'Modo claro', lang: 'Idioma', soundOn: 'Ligar o som', soundOff: 'Silenciar',
   view: 'Ver detalhes', shelfBack: 'Voltar à estante', tapPlay: 'Clique no disco para jogar', notYet: 'Ainda não está no ar', booting: 'Iniciando', newTab: 'Abrindo em uma nova aba', blocked: 'O navegador segurou a nova aba. Abra por aqui:', openG: 'Abrir',
@@ -98,6 +98,8 @@ const pt = {
     pwc: ['React, TypeScript, Angular e Nest.js em micro-frontends', 'APIs REST com Axios e Fetch; Redux e Context API', 'Jest e Testing Library; pipelines de CI/CD', 'Interfaces no Figma e soluções em Appian'],
     gag: 'Caçador de bugs: na PwC eu era chamado para resolvê-los.',
     hint: 'Clique em alguma experiência para ver detalhes.',
+    printCv: 'Imprimir meu currículo',
+    printHint: 'Clique na impressora para baixar em PDF',
     elY: 'jun. 2020 a mar. 2022', elR: 'Operador de caixa, setor de reciclagem de metais',
     el: ['Abertura, fechamento e conferência diária do caixa', 'Pagamento a fornecedores a partir da pesagem e da cotação dos materiais', 'Atendimento ao público e registro das operações'],
     spY: '2023 a 2025', spR: 'Análise e Desenvolvimento de Sistemas', etY: 'jan. 2021 a jun. 2022', etR: 'Curso técnico',
@@ -112,7 +114,7 @@ const pt = {
 export type Tx = typeof pt;
 
 const en: Tx = {
-  role: 'Full stack developer', skip: 'Click or press any key to skip', pick: 'or scroll to choose', opens: 'opens', theme: 'theme',
+  role: 'Full stack developer', skip: 'Click or press any key to skip', power: 'Click or press any key to turn on', pick: 'or scroll to choose', opens: 'opens', theme: 'theme',
   mouse: 'Mouse only: click an object', back: 'Back to menu', keyBack: 'back to menu', keyGame: 'or scroll to switch games', keyDetails: 'or click the cover: details', touch: 'Swipe to choose, tap to open', tapDetails: 'Swipe to switch, tap the cover for details', sending: 'Sending the letter', sentMsg: 'Letter sent. I will reply by email.',
   keySaves: 'move through the saves', close: 'Close', night: 'Night mode', crtOn: 'Turn on the TV effect', crtOff: 'Turn off the TV effect', day: 'Light mode', lang: 'Language', soundOn: 'Turn sound on', soundOff: 'Mute',
   view: 'See details', shelfBack: 'Back to the shelf', tapPlay: 'Click the disc to play', notYet: 'Not live yet', booting: 'Starting', newTab: 'Opening in a new tab', blocked: 'Your browser held the new tab. Open it here:', openG: 'Open',
@@ -201,6 +203,8 @@ const en: Tx = {
     pwc: ['React, TypeScript, Angular and Nest.js in micro-frontends', 'REST APIs with Axios and Fetch; Redux and Context API', 'Jest and Testing Library; CI/CD pipelines', 'Interfaces in Figma and solutions in Appian'],
     gag: 'Bug hunter: at PwC I was the one called to fix them.',
     hint: 'Click an experience to see the details.',
+    printCv: 'Print my résumé',
+    printHint: 'Click the printer to download the PDF',
     elY: 'Jun. 2020 to Mar. 2022', elR: 'Cashier, metal recycling',
     el: ['Opening, closing and daily reconciliation of the register', 'Paying suppliers based on the weighing and pricing of materials', 'Customer service and record keeping of every transaction'],
     spY: '2023 to 2025', spR: 'Systems Analysis and Development', etY: 'Jan 2021 to Jun 2022', etR: 'Technical course',
@@ -214,7 +218,7 @@ const en: Tx = {
 };
 
 const de: Tx = {
-  role: 'Full-Stack-Entwickler', skip: 'Klicken oder eine Taste drücken zum Überspringen', pick: 'oder scrollen zum Wählen', opens: 'öffnet', theme: 'Thema',
+  role: 'Full-Stack-Entwickler', skip: 'Klicken oder eine Taste drücken zum Überspringen', power: 'Klicken oder eine Taste drücken zum Einschalten', pick: 'oder scrollen zum Wählen', opens: 'öffnet', theme: 'Thema',
   mouse: 'Nur mit der Maus: ein Objekt anklicken', back: 'Zurück zum Menü', keyBack: 'zurück zum Menü', keyGame: 'oder scrollen wechselt das Spiel', keyDetails: 'oder Cover anklicken: Details', touch: 'Wischen zum Wählen, tippen zum Öffnen', tapDetails: 'Wischen zum Wechseln, Cover antippen für Details', sending: 'Brief wird gesendet', sentMsg: 'Brief gesendet. Ich antworte per E-Mail.',
   keySaves: 'durch die Spielstände', close: 'Schließen', night: 'Nachtmodus', crtOn: 'TV-Effekt einschalten', crtOff: 'TV-Effekt ausschalten', day: 'Hellmodus', lang: 'Sprache', soundOn: 'Ton einschalten', soundOff: 'Stummschalten',
   view: 'Details ansehen', shelfBack: 'Zurück zum Regal', tapPlay: 'Zum Spielen auf die Disc klicken', notYet: 'Noch nicht online', booting: 'Startet', newTab: 'Wird in einem neuen Tab geöffnet', blocked: 'Der Browser hat den neuen Tab blockiert. Hier öffnen:', openG: 'Öffnen',
@@ -303,6 +307,8 @@ const de: Tx = {
     pwc: ['React, TypeScript, Angular und Nest.js in Micro-Frontends', 'REST-APIs mit Axios und Fetch; Redux und Context API', 'Jest und Testing Library; CI/CD-Pipelines', 'Interfaces in Figma und Lösungen in Appian'],
     gag: 'Bugjäger: bei PwC wurde ich gerufen, um sie zu lösen.',
     hint: 'Klicke auf eine Station, um Details zu sehen.',
+    printCv: 'Lebenslauf drucken',
+    printHint: 'Auf den Drucker klicken, um das PDF zu laden',
     elY: 'Jun. 2020 bis Mär. 2022', elR: 'Kassierer, Metallrecycling',
     el: ['Öffnen, Abschließen und täglicher Abgleich der Kasse', 'Bezahlung von Lieferanten nach Wiegen und Bewertung der Materialien', 'Kundenbetreuung und Erfassung aller Vorgänge'],
     spY: '2023 bis 2025', spR: 'Systemanalyse und -entwicklung', etY: 'Jan. 2021 bis Juni 2022', etR: 'Technische Ausbildung',
@@ -320,7 +326,7 @@ export const TX: Record<Lang, Tx> = { pt, en, de };
 /** fotos: uma ou duas por bloco de texto da tela do projeto, na mesma ordem de `more` */
 export type Game = { n: string; c: string; lomba: string; bg: string; fg: string; sc: string; play: string; code: string; img: string[]; k: string[]; fotos: string[][] };
 export const GAMES: Game[] = [
-  { n: 'Thurisan', c: '#d9a514', lomba: '#d4a53a', bg: '#1a1220', fg: '#f2c75c', sc: '#3c9a4c', play: 'https://thurisan.com.br', img: ['/console/t2.jpg', '/console/t3.jpg', '/console/t1.jpg'], code: '', k: ['React', 'TypeScript', 'Vite', 'Fastify', 'Prisma', 'Socket.IO', 'PostgreSQL'], fotos: [['t-jogador'], ['t-mestre'], ['t-campanhas', 't-login'], ['t-celular'], ['t-mapa', 't-mestre']] },
+  { n: 'Thurisan', c: '#d9a514', lomba: '#d4a53a', bg: '#1a1220', fg: '#f2c75c', sc: '#3c9a4c', play: 'https://thurisan.com.br', img: ['/console/t2.jpg', '/console/t3.jpg', '/console/t1.jpg'], code: '', k: ['React', 'TypeScript', 'Vite', 'Fastify', 'Prisma', 'Socket.IO', 'PostgreSQL'], fotos: [['t-jogador-c', 't-jogador'], ['t-mestre-c', 't-mestre'], ['t-campanhas-c', 't-campanhas'], ['t-celular'], ['t-login-c', 't-login']] },
   { n: 'Hollow Page', c: '#3f7fb8', lomba: '#3f7fb8', bg: '#0a0d1c', fg: '#f3f5fb', sc: '#3c9a4c', play: 'https://hollow-page.onrender.com', img: ['/console/o1.jpg', '/console/o2.jpg'], code: 'https://github.com/tialvesdev/hollow-page', k: ['React', 'TypeScript', 'Vite', 'Node.js', 'Express', 'PostgreSQL'], fotos: [['o-artes', 'o-mural'], ['o-conta'], [], ['o-secoes', 'o-inicio']] },
   { n: 'Pharloom', c: '#b5272d', lomba: '#b5272d', bg: '#0c0706', fg: '#f3eee8', sc: '#f2aa57', play: '', img: ['/console/h2.jpg', '/console/h1.jpg'], code: 'https://github.com/tialvesdev/hollow-page-pharloom', k: ['React', 'Redux Toolkit', 'Java', 'Spring Boot', 'PostgreSQL'], fotos: [['p-regioes', 'p-mapa'], ['o-inicio'], ['p-conta', 'p-capa'], ['p-sala']] },
 ];

@@ -46,6 +46,12 @@ canvas.full{position:fixed;inset:0;width:100%;height:100%;display:block}
 .bootTool.on{opacity:1}
 .skip{position:fixed;bottom:16px;left:0;right:0;text-align:center;z-index:3;margin:0;pointer-events:none;color:#7f8aa3}
 .skip[hidden]{display:none}
+.playBtn{position:fixed;left:50%;top:50%;z-index:4;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:3px solid #dfe8ff;background:rgba(223,232,255,.06);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;display:grid;place-items:center;padding:0;opacity:0;pointer-events:none;scale:.9;transition:opacity .35s,scale .35s,background .2s}
+.playBtn.on{opacity:1;pointer-events:auto;scale:1}
+.playBtn svg{width:46px;height:46px;fill:#dfe8ff;translate:1px 0}
+.playBtn:hover,.playBtn:focus-visible{background:rgba(223,232,255,.2);scale:1.06}
+.playBtn:focus-visible{outline:2px solid #3d8bff;outline-offset:6px}
+@media(prefers-reduced-motion:reduce){.playBtn{transition:none}}
 
 .scr{position:fixed;inset:0;z-index:2;pointer-events:none}
 .scr[hidden]{display:none}
@@ -725,7 +731,7 @@ html[data-modo=noite] #sMain .carta{border-image:repeating-linear-gradient(-45de
 .gsec p{margin:0;font-size:16px;line-height:1.6;max-width:52ch}
 .gfotos{position:relative;display:block;min-width:0}
 .gfotos img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--edge)}
-.gfotos.alta img{width:min(230px,70%);aspect-ratio:9/17;margin:0 auto}
+.gfotos.alta img{width:min(380px,100%);aspect-ratio:1222/1280;margin:0 auto;border:0;border-radius:0;object-fit:contain}
 .gfotos.par{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;min-width:0;width:100%;aspect-ratio:16/11.6}
 .gfotos.par img{position:absolute;width:84%;transition:transform .6s cubic-bezier(.4,0,.2,1)}
 .gfotos.par img.fr{left:16%;top:25%;z-index:2;transform:rotate(2deg)}
@@ -831,3 +837,23 @@ html[data-modo=noite] .gsec h4 em{color:color-mix(in srgb,var(--c) 75%,#fff)}
 #sec[data-k=sobre] .bio{grid-template-columns:auto minmax(0,640px);justify-content:center;gap:56px;align-items:start;width:100%;margin:auto}
 }
 @media(max-width:860px){#sec[data-k=sobre] .bio .txt h3{font-size:56px}#sec[data-k=sobre] .retr{width:150px}}
+@media(min-width:861px){
+#sec[data-k=experiencia] .stg:not(:has(.xp)){justify-content:center;padding-top:0;position:relative}
+#sec[data-k=experiencia] .stg:not(:has(.xp)) #sVp{position:absolute;right:24px;bottom:84px;margin:0}
+#sec[data-k=experiencia] .xvazio{text-align:center}
+}
+#sec .imp{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block}
+#sec .imp .impl{position:absolute;right:0;width:max-content;top:calc(100% + 6px);display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;white-space:nowrap;color:var(--ink);background:var(--pane);border:1px solid var(--edge);border-radius:14px;padding:9px 14px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#sec .imp .impl::after{content:"";position:absolute;right:calc(50% - 5px);bottom:100%;width:10px;height:10px;background:var(--pane);border:1px solid var(--edge);border-bottom:0;border-right:0;rotate:45deg;translate:0 5px}
+#sec .imp .impl svg{grid-row:1/3;width:22px;height:22px;fill:none;stroke:var(--sel);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#sec .imp .impl b{font:600 22px/1 Teko,sans-serif;letter-spacing:.03em}
+#sec .imp .impl i{font:500 12px/1.2 Jost,sans-serif;font-style:normal;color:var(--soft)}
+/* com os detalhes abertos a impressora fica pequena e sem chão: o balão vai para a esquerda dela */
+#sec[data-k=experiencia] .stg:has(.xp) .imp .impl{top:50%;right:calc(100% + 10px);translate:0 -50%}
+#sec[data-k=experiencia] .stg:has(.xp) .imp .impl::after{right:-6px;bottom:auto;top:calc(50% - 5px);rotate:135deg;translate:0 0}
+#sec .imp:hover .impl,#sec .imp:focus-visible .impl{border-color:var(--sel)}
+#sec .imp:hover .impl svg,#sec .imp:focus-visible .impl svg{translate:0 3px;transition:translate .2s}
+#sec .imp:focus-visible{outline:2px solid var(--sel);outline-offset:4px}
+.impm svg{width:18px;height:18px;vertical-align:-3px;margin-right:8px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.impm{display:none;margin:18px auto 0}
+@media(max-width:860px){.impm{display:block}}

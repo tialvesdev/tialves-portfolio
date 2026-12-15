@@ -11,6 +11,8 @@ export const S = {
   openT: 0,
   mailFlag: false,
   T0: 0,
+  /** A abertura espera o primeiro gesto, que é o que libera o áudio no navegador. */
+  wait: false,
 };
 
 type Events = { bootDone: []; open: [number]; step: [number]; aviso: [string] };

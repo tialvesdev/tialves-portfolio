@@ -103,10 +103,10 @@ async function postAnim(f: HTMLFormElement, name: string) {
     await wait(1200);
     return;
   }
-  play('click');
+  play('paper');
   await wait(450);
   f.classList.add('sent');
-  play('click');
+  play('paper');
   await wait(450);
   f.classList.add('assinada');
   await wait(1500);
@@ -141,9 +141,11 @@ async function postAnim(f: HTMLFormElement, name: string) {
   stg.appendChild(mb);
   getIcon('s:contato')!.ud.t0 = performance.now();
   mb.animate([{ transform: 'translateY(40px) scale(.2)' }, { transform: 'scale(1.05)', offset: 0.7 }, { transform: 'none' }], { duration: 450, easing: 'ease-out', fill: 'both' });
-  await wait(2300);
+  await wait(1500);
+  play('slot');
+  await wait(800);
   S.mailFlag = true;
-  play('click');
+  play('mail');
   await wait(1100);
 }
 
