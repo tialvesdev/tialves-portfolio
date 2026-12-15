@@ -1,0 +1,32 @@
+/* Fontes do console servidas pelo próprio site: sem pedido a terceiros para abrir a página.
+   Só os alfabetos latinos, que cobrem português, inglês e alemão. */
+import '@fontsource/teko/latin-500.css';
+import '@fontsource/teko/latin-ext-500.css';
+import '@fontsource/teko/latin-600.css';
+import '@fontsource/teko/latin-ext-600.css';
+import '@fontsource/jost/latin-400.css';
+import '@fontsource/jost/latin-ext-400.css';
+import '@fontsource/jost/latin-500.css';
+import '@fontsource/jost/latin-ext-500.css';
+import '@fontsource/jost/latin-700.css';
+import '@fontsource/jost/latin-ext-700.css';
+import '@fontsource/jost/latin-800.css';
+import '@fontsource/jost/latin-ext-800.css';
+import '@fontsource/dotgothic16/latin-400.css';
+import '@fontsource/dotgothic16/latin-ext-400.css';
+import '@fontsource/cinzel/latin-500.css';
+import '@fontsource/cinzel/latin-ext-500.css';
+import '@fontsource/cinzel/latin-600.css';
+import '@fontsource/cinzel/latin-ext-600.css';
+import '@fontsource/cinzel/latin-700.css';
+import '@fontsource/cinzel/latin-ext-700.css';
+import '@fontsource/cormorant-garamond/latin-500.css';
+import '@fontsource/cormorant-garamond/latin-ext-500.css';
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/cormorant-garamond/latin-ext-600.css';
+import '@fontsource/cormorant-garamond/latin-500-italic.css';
+import '@fontsource/cormorant-garamond/latin-ext-500-italic.css';
+import '@fontsource/vt323/latin-400.css';
+import '@fontsource/vt323/latin-ext-400.css';
+import '@fontsource/mr-dafoe/latin-400.css';
+import '@fontsource/mr-dafoe/latin-ext-400.css';

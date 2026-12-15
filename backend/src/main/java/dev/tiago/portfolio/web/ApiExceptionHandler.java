@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import dev.tiago.portfolio.security.TooManyMessagesException;
 import dev.tiago.portfolio.service.ContactDeliveryException;
 
 /**
@@ -35,6 +36,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         pd.setTitle("Dados inválidos");
         pd.setProperty("errors", errors);
         return ResponseEntity.badRequest().body(pd);
+    }
+
+    @ExceptionHandler(TooManyMessagesException.class)
+    ProblemDetail handleLimit(TooManyMessagesException ex) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+        pd.setTitle("Limite de mensagens");
+        return pd;
     }
 
     /** A mensagem chegou, mas o e-mail não saiu: 502 para o formulário pedir que a pessoa tente de novo. */

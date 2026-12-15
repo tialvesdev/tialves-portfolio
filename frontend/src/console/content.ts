@@ -42,7 +42,7 @@ const pt = {
   used: 'Onde usei', mainTools: 'Principais', alsoTools: 'Também uso', port: 'este portfólio', goTo: 'Ir para',
   to: 'Para', name: 'Seu nome', email: 'Seu e-mail', msg: 'Mensagem', send: 'Enviar mensagem', posted: 'Postada',
   errName: 'Escreva seu nome, com pelo menos 2 letras.', errMail: 'Confira o e-mail, no formato nome@dominio.com.', errMsg: 'A mensagem precisa ter pelo menos 10 letras.',
-  fail: 'Não consegui enviar agora. Use o e-mail ao lado.', copy: 'Copiar', copied: 'Copiado', copyFail: 'Selecione o e-mail',
+  fail: 'Não consegui enviar agora. Use o e-mail ao lado.', limit: 'Muitas cartas em pouco tempo. Tente mais tarde ou use o e-mail ao lado.', privacy: 'Seu nome e e-mail servem só para eu responder.', vcard: 'Salvar contato', copy: 'Copiar', copied: 'Copiado', copyFail: 'Selecione o e-mail',
   cats: { front: 'Front-end', back: 'Back-end', data: 'Dados', ship: 'Entrega e qualidade', design: 'Design e 3D', ai: 'Inteligência artificial' },
   s: {
     sobre: ['Sobre', 'Quem eu sou e de onde veio este console.'],
@@ -147,7 +147,7 @@ const en: Tx = {
   used: 'Where I used it', mainTools: 'Main', alsoTools: 'Also use', port: 'this portfolio', goTo: 'Go to',
   to: 'To', name: 'Your name', email: 'Your email', msg: 'Message', send: 'Send message', posted: 'Posted',
   errName: 'Write your name, at least 2 letters.', errMail: 'Check the email, like name@domain.com.', errMsg: 'The message needs at least 10 characters.',
-  fail: 'Could not send it right now. Use the email on the side.', copy: 'Copy', copied: 'Copied', copyFail: 'Select the email',
+  fail: 'Could not send it right now. Use the email on the side.', limit: 'Too many letters in a short time. Try later or use the email on the side.', privacy: 'Your name and email are only used so I can reply.', vcard: 'Save contact', copy: 'Copy', copied: 'Copied', copyFail: 'Select the email',
   cats: { front: 'Front-end', back: 'Back-end', data: 'Data', ship: 'Delivery and quality', design: 'Design and 3D', ai: 'Artificial intelligence' },
   s: {
     sobre: ['About', 'Who I am and where this console came from.'],
@@ -251,7 +251,7 @@ const de: Tx = {
   used: 'Wo ich es genutzt habe', mainTools: 'Schwerpunkte', alsoTools: 'Außerdem', port: 'dieses Portfolio', goTo: 'Gehe zu',
   to: 'An', name: 'Dein Name', email: 'Deine E-Mail', msg: 'Nachricht', send: 'Nachricht senden', posted: 'Versandt',
   errName: 'Schreib deinen Namen, mindestens 2 Buchstaben.', errMail: 'Prüf die E-Mail, im Format name@domain.com.', errMsg: 'Die Nachricht braucht mindestens 10 Zeichen.',
-  fail: 'Senden hat gerade nicht geklappt. Nutz die E-Mail daneben.', copy: 'Kopieren', copied: 'Kopiert', copyFail: 'E-Mail markieren',
+  fail: 'Senden hat gerade nicht geklappt. Nutz die E-Mail daneben.', limit: 'Zu viele Briefe in kurzer Zeit. Versuch es später oder nutz die E-Mail daneben.', privacy: 'Name und E-Mail nutze ich nur, um dir zu antworten.', vcard: 'Kontakt speichern', copy: 'Kopieren', copied: 'Kopiert', copyFail: 'E-Mail markieren',
   cats: { front: 'Front-end', back: 'Back-end', data: 'Daten', ship: 'Auslieferung und Qualität', design: 'Design und 3D', ai: 'Künstliche Intelligenz' },
   s: {
     sobre: ['Über mich', 'Wer ich bin und woher diese Konsole kommt.'],

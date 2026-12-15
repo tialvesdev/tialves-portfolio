@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: monthly }
+    groups:
+      front: { update-types: [minor, patch] }
+  - package-ecosystem: maven
+    directory: /backend
+    schedule: { interval: monthly }
+    groups:
+      api: { update-types: [minor, patch] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }

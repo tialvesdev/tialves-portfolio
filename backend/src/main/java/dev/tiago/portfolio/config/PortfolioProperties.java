@@ -11,7 +11,8 @@ public record PortfolioProperties(Cors cors, Contact contact, Mail mail) {
     public record Cors(@DefaultValue("http://localhost:5173") List<String> allowedOrigins) {
     }
 
-    public record Contact(@DefaultValue("200") int maxStored) {
+    public record Contact(@DefaultValue("200") int maxStored, @DefaultValue("5") int perHour,
+            @DefaultValue("60") int perDay) {
     }
 
     /**

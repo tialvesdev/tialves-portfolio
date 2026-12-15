@@ -50,6 +50,7 @@ export class ContactError extends Error {
   constructor(
     message: string,
     public fieldErrors: Record<string, string> = {},
+    public status = 0,
   ) {
     super(message);
   }
@@ -68,6 +69,7 @@ export async function sendContact(body: ContactRequest): Promise<ContactReceipt>
   }
   if (res.ok) return res.json() as Promise<ContactReceipt>;
   const problem = (await res.json().catch(() => ({}))) as ApiProblem;
+  if (res.status === 429) throw new ContactError(problem.detail ?? 'Muitas mensagens em pouco tempo.', {}, 429);
   if (res.status === 400) throw new ContactError(problem.detail ?? 'Confira os campos destacados.', problem.errors ?? {});
   throw new ContactError('O cristal não conseguiu enviar a mensagem. Tente de novo em instantes ou escreva para tialves.dev@gmail.com.');
 }

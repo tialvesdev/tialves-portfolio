@@ -277,6 +277,7 @@ function stepBg(t: number, dt: number) {
     const spin = 0.3 + 2.5 * (1 - ew);
     o.rotation.set((t / 1000) * s.rx * spin, (t / 1000) * s.ry * spin, 0);
     /* o que estourou volta crescendo, depois de um tempo */
+    if (s.gone !== undefined && t - s.gone > 5000) s.gone = undefined;
     const volta = s.gone === undefined ? 1 : cl((t - s.gone - 4200) / 800);
     o.visible = bp > BOOM && volta > 0;
     o.scale.setScalar(Math.min(1, wv * 5) * volta);
@@ -440,6 +441,12 @@ function stepBurst(t: number, dt: number) {
       m.scale.setScalar(fade);
     }
   }
+}
+/** O código Konami: todos os triângulos estouram, um atrás do outro. */
+export function burstAll() {
+  SH.filter((s) => s.o.visible && s.gone === undefined).forEach((s, i) => {
+    window.setTimeout(() => S.scr === 'menu' && s.gone === undefined && burst(s, performance.now()), i * 45);
+  });
 }
 /** O triângulo mais perto do ponteiro, até 30 px de distância. */
 function shardAt(e: { clientX: number; clientY: number }): Shard | null {
@@ -606,6 +613,21 @@ export function startStage(cvBg: HTMLCanvasElement, cvTop: HTMLCanvasElement, sk
   buildBg();
   ringA = -S.selAbs * stepA;
 
+  /* o clique que pula ou liga a abertura morre aqui: sem isto, o mesmo toque acertava o menu que surge embaixo do dedo */
+  let doBoot = false;
+  addEventListener('pointerdown', () => (doBoot = S.scr === 'boot'), true);
+  addEventListener(
+    'click',
+    (e) => {
+      /* detail 0 é clique pelo teclado, que não veio deste toque */
+      if (!doBoot || e.detail === 0) return;
+      doBoot = false;
+      e.stopPropagation();
+      e.preventDefault();
+    },
+    true,
+  );
+
   cvBg.addEventListener('pointermove', (e) => {
     if (S.scr !== 'menu' || e.pointerType === 'touch') {
       hov = -1;
@@ -632,7 +654,7 @@ export function startStage(cvBg: HTMLCanvasElement, cvTop: HTMLCanvasElement, sk
   let tx: number | null = null;
   cvBg.addEventListener('touchstart', (e) => (tx = e.touches[0].clientX), { passive: true });
   cvBg.addEventListener('touchend', (e) => {
-    if (tx === null || S.scr !== 'menu') return;
+    if (tx === null || doBoot || S.scr !== 'menu') return;
     const d = tx - e.changedTouches[0].clientX;
     if (Math.abs(d) > 40) emit('step', d > 0 ? 1 : -1);
     tx = null;
