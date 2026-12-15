@@ -1,9 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { SecProps } from '../SectionWindow';
 import { ESCOLA } from '../content';
 import { icon } from '../three/stage';
 import { play } from '../sound';
+
+/** Currículo em PDF (em português), baixado ao clicar na impressora. */
+const CV = '/console/curriculo-tiago-alves.pdf';
+function imprimir() {
+  play('printer');
+  /* a impressora 3D recomeça a cuspir o papel a partir daqui */
+  const vp = document.getElementById('sVp');
+  if (vp) vp.dataset.t = String(performance.now());
+  const a = document.createElement('a');
+  a.href = CV;
+  a.download = 'Curriculo-Tiago-Alves.pdf';
+  window.setTimeout(() => a.click(), 900);
+}
 
 /* linha do tempo: de 2020 até meados de 2026, em anos com fração de mês */
 const Y0 = 2020, Y1 = 2026.5, SPAN = Y1 - Y0;
@@ -27,6 +40,9 @@ const Seta = () => (
 export function Experiencia({ L, lang, jump }: SecProps) {
   icon('s:experiencia', 'impressora');
   const sc = useRef<HTMLDivElement>(null);
+  const lt = useRef<HTMLDivElement>(null);
+  /* onde o gráfico estava antes da troca, para ele deslizar até o lugar novo */
+  const antes = useRef<number | null>(null);
   const e = L.exp;
   const years = Array.from({ length: Math.floor(SPAN) + 1 }, (_, i) => Y0 + i);
 
@@ -38,6 +54,7 @@ export function Experiencia({ L, lang, jump }: SecProps) {
 
   const go = (id: string) => {
     play('click');
+    antes.current = lt.current?.getBoundingClientRect().top ?? null;
     setOpen(id);
     const el = sc.current?.querySelector<HTMLElement>('#' + id);
     if (!el) return;
@@ -48,6 +65,18 @@ export function Experiencia({ L, lang, jump }: SecProps) {
     void el.offsetWidth;
     el.classList.add('hl');
   };
+  useLayoutEffect(() => {
+    const el = lt.current, y0 = antes.current;
+    antes.current = null;
+    if (!el || y0 == null || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const dy = y0 - el.getBoundingClientRect().top;
+    if (Math.abs(dy) < 2) return;
+    el.style.transition = 'none';
+    el.style.transform = `translateY(${dy}px)`;
+    void el.offsetWidth;
+    el.style.transition = 'transform .55s cubic-bezier(.2,.8,.2,1)';
+    el.style.transform = '';
+  }, [open]);
   useEffect(() => {
     if (!jump?.anchor) return;
     const t = window.setTimeout(() => go(jump.anchor!), 650);
@@ -58,7 +87,7 @@ export function Experiencia({ L, lang, jump }: SecProps) {
     <div className="sbody">
       <div className="stg">
         <div className="smain" id="sMain">
-          <div className="lt">
+          <div className="lt" ref={lt}>
             <div className="lhd">
               <p className="ph">{e.line}</p>
               <div className="lg">
@@ -98,6 +127,12 @@ export function Experiencia({ L, lang, jump }: SecProps) {
             </div>
           </div>
           {!row && !linguas && <p className="xvazio">{e.hint}</p>}
+          <button type="button" className="btn impm" onClick={imprimir}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
+            </svg>
+            {e.printCv} (PDF)
+          </button>
           {row && (
             <article className="xp" key={row.id} aria-live="polite" style={{ '--c': COL[row.k] } as CSSProperties}>
               <h3>{row.n}</h3>
@@ -134,7 +169,15 @@ export function Experiencia({ L, lang, jump }: SecProps) {
             </article>
           )}
         </div>
-        <span className="vp" id="sVp" data-vp="s:experiencia" aria-hidden="true" />
+        <button type="button" className="vp imp" id="sVp" data-vp="s:experiencia" aria-label={e.printCv} onClick={imprimir}>
+          <span className="impl">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
+            </svg>
+            <b>{e.printCv}</b>
+            <i>{e.printHint}</i>
+          </span>
+        </button>
       </div>
       <div className="sc" id="sC" ref={sc}>
         <div className="paper">

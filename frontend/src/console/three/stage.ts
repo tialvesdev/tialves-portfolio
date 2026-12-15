@@ -3,6 +3,7 @@ import { MODEL, ORDER, TOOLS } from '../content';
 import { S, emit } from '../store';
 import { RM, make, num, psx, scene, texs, wireAll, type Obj } from './engine';
 import { BUILD } from './models';
+import { audioReady, isMuted, musicIn, play, type Fx } from '../sound';
 
 const ease = (x: number) => x * x * (3 - 2 * x);
 const cl = (x: number) => Math.max(0, Math.min(1, x));
@@ -59,7 +60,7 @@ const CACOS: Caco[] = [];
 const emb = { root: new THREE.Group(), spin: new THREE.Group() };
 const edgeMat = new THREE.LineBasicMaterial({ color: 0xeaf1ff });
 let edges: THREE.LineSegments;
-type Shard = { o: THREE.Mesh; wa: number; wr: number; rx: number; ry: number; oa: number; or: number; oy: number; os: number };
+type Shard = { o: THREE.Mesh; wa: number; wr: number; rx: number; ry: number; oa: number; or: number; oy: number; os: number; col: number; gone?: number };
 const SH: Shard[] = [];
 const WHITE = new THREE.Color(0xffffff);
 const BOOM = 2900;
@@ -116,7 +117,7 @@ function buildBg() {
     G.sc.add(o);
     SH.push({
       o, wa: (i / 56) * 6.283 + rnd(-0.08, 0.08), wr: rnd(1.5, 3.3),
-      rx: Math.random() * 4 + 1, ry: Math.random() * 4 + 1, oa: Math.random() * 6.283, or: 4.2 + Math.random() * 3.2, oy: (Math.random() - 0.5) * 4, os: 0.05 + Math.random() * 0.07,
+      col: num(TOOLS[i % TOOLS.length].c), rx: Math.random() * 4 + 1, ry: Math.random() * 4 + 1, oa: Math.random() * 6.283, or: 4.2 + Math.random() * 3.2, oy: (Math.random() - 0.5) * 4, os: 0.05 + Math.random() * 0.07,
     });
   }
   /* piso: o pontilhado em perspectiva, sumindo no horizonte */
@@ -165,13 +166,28 @@ function buildBg() {
   G.sc.add(arrow);
 }
 
+let boomed = false, tvOn = false, waitT0 = 0;
+/** O estouro da logo: som dos cacos e entrada da música. */
+function boom() {
+  if (boomed) return;
+  boomed = true;
+  play('shatter');
+  play('boot');
+  musicIn();
+}
 function finishBoot() {
   if (booted) return;
   booted = true;
+  boom();
   blk.classList.add('off');
   bootTxt.classList.remove('on');
   bootTool.classList.remove('on');
   emit('bootDone');
+}
+/** Primeiro gesto: libera o áudio e a abertura começa, com som. */
+export function powerOn() {
+  S.wait = false;
+  S.T0 = performance.now();
 }
 /** Pula a abertura: a cena vai direto ao menu. */
 export function skipBoot() {
@@ -180,6 +196,11 @@ export function skipBoot() {
   finishBoot();
 }
 function bootUI(bp: number) {
+  if (!tvOn && bp > 40) {
+    tvOn = true;
+    play('tv');
+  }
+  if (bp > BOOM) boom();
   blk.classList.toggle('off', bp > 2900);
   blk.classList.toggle('flash', bp > 2900 && bp < 3050);
   bootTxt.classList.toggle("on", !booted && bp > 3400 && bp < 4650);
@@ -187,6 +208,7 @@ function bootUI(bp: number) {
   bootTool.classList.toggle('on', !booted && bp > 300 && bp < 2900);
   if (bootTool.dataset.k !== String(k)) {
     bootTool.dataset.k = String(k);
+    if (bp > 300 && bp < BOOM) play('load');
     bootTool.textContent = TOOLS[k].n;
     bootTool.style.setProperty('--c', TOOLS[k].c);
   }
@@ -211,6 +233,19 @@ function lockup(dist: number) {
 
 function stepBg(t: number, dt: number) {
   fit(G);
+  /* sem áudio liberado, a abertura espera o gesto em vez de rodar muda */
+  if (S.wait) {
+    if (audioReady() || isMuted()) S.wait = false;
+    else S.T0 = t;
+  }
+  /* dá meio segundo ao navegador para liberar o áudio sozinho; só então aparece o botão */
+  waitT0 ||= t;
+  document.getElementById('playBtn')?.classList.toggle('on', S.wait && t - waitT0 > 500);
+  const lbl = document.getElementById('skipLbl');
+  if (lbl && lbl.dataset.w !== String(S.wait)) {
+    lbl.dataset.w = String(S.wait);
+    lbl.textContent = S.wait ? lbl.dataset.p! : lbl.dataset.s!;
+  }
   const asp = G.W / G.H, bp = t - S.T0, mi = ease(cl((bp - 4700) / 1000));
   bootUI(bp);
   lockBp = bp;
@@ -241,8 +276,12 @@ function stepBg(t: number, dt: number) {
     o.position.copy(wp).lerp(op, mi);
     const spin = 0.3 + 2.5 * (1 - ew);
     o.rotation.set((t / 1000) * s.rx * spin, (t / 1000) * s.ry * spin, 0);
-    o.scale.setScalar(Math.min(1, wv * 5));
+    /* o que estourou volta crescendo, depois de um tempo */
+    const volta = s.gone === undefined ? 1 : cl((t - s.gone - 4200) / 800);
+    o.visible = bp > BOOM && volta > 0;
+    o.scale.setScalar(Math.min(1, wv * 5) * volta);
   });
+  stepBurst(t, dt);
   if (!RM && bp > BOOM) embRy += dt * (mi > 0 ? 0.45 : 0.25);
   const pulse = 1 + Math.sin(cl((bp - BOOM) / 350) * Math.PI) * 0.1;
   edges.visible = bp > 2250;
@@ -297,6 +336,125 @@ function stepBg(t: number, dt: number) {
     floorTex.paint();
   }
   G.R.render(G.sc, G.cam);
+}
+
+/* ---------- estouro dos triângulos: cada cor solta uma coisa diferente ---------- */
+type Kind = 'orbit' | 'spark' | 'leaf' | 'steam' | 'vortex' | 'bolt' | 'confetti' | 'ring';
+type Part = { m: THREE.Mesh; v: THREE.Vector3; w: THREE.Vector3; born: number; life: number; kind: Kind; a: number; r: number; c: THREE.Vector3 };
+const PARTS: Part[] = [];
+const bxG = new THREE.BoxGeometry(0.1, 0.1, 0.1), plG = new THREE.PlaneGeometry(0.2, 0.11), spG = new THREE.IcosahedronGeometry(0.12, 0), rgG = new THREE.RingGeometry(0.9, 1, 40);
+const FIGMA = [0xf24e1e, 0xff7262, 0xa259ff, 0x0acf83, 0x1abcfe];
+/** A família da cor decide a animação. */
+function kindOf(col: number): Kind {
+  const h = new THREE.Color(col).getHSL({ h: 0, s: 0, l: 0 }).h * 360;
+  if (h < 18 || h >= 340) return 'spark';
+  if (h < 50) return 'steam';
+  if (h < 75) return 'orbit';
+  if (h < 170) return 'leaf';
+  if (h < 205) return 'bolt';
+  if (h < 255) return 'orbit';
+  if (h < 300) return 'vortex';
+  return 'confetti';
+}
+function burst(s: Shard, t: number) {
+  const kind = kindOf(s.col), p = s.o.position.clone(), col = new THREE.Color(s.col);
+  s.gone = t;
+  play(kind as Fx);
+  if (RM) return;
+  const add = (geo: THREE.BufferGeometry, c: number | THREE.Color, v: THREE.Vector3, life: number, extra: Partial<Part> = {}, op = 1) => {
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c, transparent: op < 1, opacity: op, side: THREE.DoubleSide }));
+    m.position.copy(p);
+    G.sc.add(m);
+    PARTS.push({ m, v, w: V(rnd(-6, 6), rnd(-6, 6), rnd(-6, 6)), born: t, life, kind, a: Math.random() * 6.283, r: 0, c: p.clone(), ...extra });
+  };
+  const rv = (s0: number) => V(rnd(-s0, s0), rnd(-s0, s0), rnd(-s0, s0));
+  /* onda de choque na cor do triângulo: dá resposta imediata ao clique, seja qual for a animação */
+  add(rgG, col, V(0, 0, 0), 380, { kind: 'ring' }, 0.8);
+  if (kind === 'orbit') for (let i = 0; i < 18; i++) add(bxG, col, V(0, 0, 0), 1700, { a: (i / 18) * 6.283, r: 0.05 });
+  if (kind === 'spark') {
+    add(spG, 0xfff2c0, V(0, 0, 0), 320, { r: 1 }, 0.9);
+    for (let i = 0; i < 24; i++) add(bxG, i % 3 ? col : 0xffc15a, V(rnd(-1.6, 1.6), rnd(1, 3), rnd(-1, 1)), rnd(900, 1500));
+  }
+  if (kind === 'leaf') for (let i = 0; i < 14; i++) add(plG, i % 2 ? col : 0x9fd36a, V(rnd(-0.5, 0.5), rnd(0.2, 0.9), rnd(-0.4, 0.4)), rnd(1900, 2800), { a: Math.random() * 6.283 });
+  if (kind === 'steam') for (let i = 0; i < 9; i++) add(spG, col.clone().lerp(new THREE.Color(0xffffff), 0.5), V(rnd(-0.15, 0.15), rnd(0.5, 0.9), rnd(-0.1, 0.1)), rnd(1500, 2200), { r: rnd(0.5, 1.2) }, 0.6);
+  if (kind === 'vortex') for (let i = 0; i < 18; i++) add(bxG, col, V(0, 0, 0), 1500, { a: (i / 18) * 6.283, r: 0.9 });
+  if (kind === 'bolt') {
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i <= 8; i++) pts.push(V(-0.6 + i * 0.15, (i % 2 ? 1 : -1) * rnd(0.05, 0.22), 0));
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xe9fbff }));
+    l.position.copy(p);
+    l.rotation.z = rnd(-0.6, 0.6);
+    G.sc.add(l);
+    PARTS.push({ m: l as unknown as THREE.Mesh, v: V(0, 0, 0), w: V(0, 0, 0), born: t, life: 260, kind, a: 0, r: 0, c: p.clone() });
+    for (let i = 0; i < 10; i++) add(bxG, i % 2 ? col : 0xffffff, rv(2.6), rnd(450, 800));
+  }
+  if (kind === 'confetti') for (let i = 0; i < 30; i++) add(plG, FIGMA[i % FIGMA.length], V(rnd(-1.8, 1.8), rnd(0.6, 2.8), rnd(-1, 1)), rnd(1500, 2300));
+}
+function stepBurst(t: number, dt: number) {
+  for (let i = PARTS.length - 1; i >= 0; i--) {
+    const q = PARTS[i], age = t - q.born, k = age / q.life, m = q.m as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+    if (k >= 1) {
+      G.sc.remove(m);
+      (m.material as THREE.Material).dispose();
+      if (![bxG, plG, spG, rgG].includes(m.geometry as THREE.BufferGeometry & typeof bxG)) m.geometry.dispose();
+      PARTS.splice(i, 1);
+      continue;
+    }
+    const fade = 1 - k * k, s = age / 1000;
+    if (q.kind === 'ring') {
+      m.scale.setScalar(0.05 + ease(k) * 1.1);
+      m.material.opacity = 0.8 * (1 - k);
+      m.quaternion.copy(G.cam.quaternion);
+    } else if (q.kind === 'orbit') {
+      const a = q.a + s * 6, r = 0.05 + ease(k) * 0.95;
+      m.position.set(q.c.x + Math.cos(a) * r, q.c.y + Math.sin(a) * r * 0.7, q.c.z + Math.sin(a * 0.5) * r * 0.4);
+      m.rotation.set(s * 6, s * 5, 0);
+      m.scale.setScalar(fade);
+    } else if (q.kind === 'vortex') {
+      const a = q.a + s * 9, r = k < 0.55 ? q.r * (1 - k / 0.55) : (k - 0.55) / 0.45 * 0.9;
+      m.position.set(q.c.x + Math.cos(a) * r, q.c.y + Math.sin(a) * r, q.c.z);
+      m.scale.setScalar(k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45);
+    } else if (q.kind === 'bolt' && q.life === 260) {
+      /* o raio pisca */
+      q.m.visible = Math.floor(age / 45) % 2 === 0;
+    } else if (q.kind === 'bolt' && m.geometry === bxG) {
+      m.position.addScaledVector(q.v, dt);
+      m.scale.setScalar(1 - k);
+    } else if (q.kind === 'leaf') {
+      m.position.set(q.c.x + q.v.x * s + Math.sin(s * 4 + q.a) * 0.18, q.c.y + q.v.y * s - s * s * 0.55, q.c.z + q.v.z * s);
+      m.rotation.set(s * 3, s * 2 + q.a, Math.sin(s * 5 + q.a));
+      m.scale.setScalar(1 - k * k * k);
+    } else if (q.kind === 'steam') {
+      m.position.set(q.c.x + q.v.x * s + Math.sin(s * 3 + q.a) * 0.06, q.c.y + q.v.y * s, q.c.z + q.v.z * s);
+      m.scale.setScalar(0.6 + q.r * k * 2.2);
+      m.material.opacity = 0.55 * (1 - k);
+    } else if (q.kind === 'spark' && m.geometry === spG) {
+      m.scale.setScalar(1 + k * 5);
+      m.material.opacity = 0.9 * (1 - k);
+    } else {
+      /* faíscas e confete: arremesso com gravidade */
+      q.v.y -= dt * (q.kind === 'confetti' ? 2.2 : 3.4);
+      m.position.addScaledVector(q.v, dt);
+      m.rotation.x += q.w.x * dt;
+      m.rotation.y += q.w.y * dt;
+      m.scale.setScalar(fade);
+    }
+  }
+}
+/** O triângulo mais perto do ponteiro, até 30 px de distância. */
+function shardAt(e: { clientX: number; clientY: number }): Shard | null {
+  let best: Shard | null = null, bd = (innerWidth < 700 ? 40 : 30) ** 2;
+  for (const s of SH) {
+    if (!s.o.visible || s.o.scale.x < 0.7) continue;
+    const c = tmp.copy(s.o.position).project(G.cam);
+    if (c.z > 1) continue;
+    const d = (((c.x + 1) / 2) * innerWidth - e.clientX) ** 2 + (((1 - c.y) / 2) * innerHeight - e.clientY) ** 2;
+    if (d < bd) {
+      bd = d;
+      best = s;
+    }
+  }
+  return best;
 }
 
 /* hitbox: um quadrado grande e fixo no lugar de cada objeto do anel; não acompanha o modelo, então não pisca */
@@ -371,6 +529,10 @@ function stepTop(t: number, dt: number) {
     o.ud.theme?.(document.documentElement.dataset.modo === 'noite');
     if (o.ud.tick && !RM) o.ud.tick(t);
     if (big && S.cur === 'experiencia') o.ud.feed = cl((since - 500) / 2200);
+    /* a impressora é um botão: sobe e desce com o mouse em cima e cospe o papel de novo ao clicar */
+    if (big && !RM && el.matches(':hover,:focus-visible')) o.root.position.y = Math.abs(Math.sin(t / 190)) * 0.1;
+    const pt = big ? Number(el.dataset.t) : 0;
+    if (pt && t - pt < 1600) o.ud.feed = cl((t - pt) / 1500);
     wireAll(o.mats, since < (big ? 450 : 350 + idx * 110));
     camFor(o, r, big);
     T.R.setViewport(Math.round(r.left * k), Math.round((innerHeight - r.bottom) * k), Math.round(r.width * k), Math.round(r.height * k));
@@ -458,7 +620,11 @@ export function startStage(cvBg: HTMLCanvasElement, cvTop: HTMLCanvasElement, sk
   cvBg.addEventListener('click', (e) => {
     if (S.scr !== 'menu') return;
     const i = hit(e);
-    if (i < 0) return;
+    if (i < 0) {
+      const s = shardAt(e);
+      if (s) burst(s, performance.now());
+      return;
+    }
     hov = -1;
     cvBg.style.cursor = '';
     emit('open', i);
@@ -472,6 +638,7 @@ export function startStage(cvBg: HTMLCanvasElement, cvTop: HTMLCanvasElement, sk
     tx = null;
   });
 
+  S.wait = !RM && !skip;
   S.T0 = performance.now() - (RM || skip ? 5800 : 0);
   requestAnimationFrame(loop);
   const f = document.fonts;

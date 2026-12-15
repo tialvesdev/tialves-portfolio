@@ -3,7 +3,7 @@
  * O navegador só libera áudio depois de um gesto, então a música começa no primeiro clique ou tecla.
  */
 const KEY = 'tialves-som';
-const MUSIC = 0.65, SFX = 0.7;
+const MUSIC = 0.32, SFX = 0.7;
 
 let ctx: AudioContext | null = null;
 let master: GainNode, music: GainNode, sfx: GainNode, echo: GainNode;
@@ -14,7 +14,7 @@ let muted = (() => {
     return false;
   }
 })();
-let timer = 0, step = 0, nextAt = 0, lastFx = 0;
+let timer = 0, step = 0, nextAt = 0, lastFx = 0, musicWanted = false;
 
 const hz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
 
@@ -34,7 +34,7 @@ function note({ at, midi, dur, vol, type = 'sine', attack = 0.008, out = sfx, to
 }
 
 /* ---------- música: oito compassos calmos, no clima de menu de console ---------- */
-const BPM = 84, EIGHTH = 60 / BPM / 2;
+const BPM = 66, EIGHTH = 60 / BPM / 2;
 /* [baixo, acorde] por compasso */
 const BARS: [number, number[]][] = [
   [41, [57, 60, 64, 69]], // Fá maj7
@@ -58,16 +58,14 @@ function playStep(i: number, at: number) {
   const bar = Math.floor(i / 8), beat = i % 8, [bass, chord] = BARS[bar];
   if (beat === 0) {
     chord.forEach((n) =>
-      [-6, 6].forEach((d) => note({ at, midi: n, dur: EIGHTH * 9, vol: 0.026, type: 'triangle', attack: 0.7, out: music, detune: d })),
+      [-6, 6].forEach((d) => note({ at, midi: n, dur: EIGHTH * 10, vol: 0.03, type: 'triangle', attack: 1.4, out: music, detune: d })),
     );
+    note({ at, midi: bass, dur: EIGHTH * 7, vol: 0.12, attack: 0.5, out: music });
   }
-  if (beat === 0 || beat === 5) note({ at, midi: bass, dur: EIGHTH * (beat ? 2.5 : 4.5), vol: 0.2, attack: 0.03, out: music });
-  note({ at, midi: chord[ARP[beat]] + 12, dur: 0.32, vol: beat % 2 ? 0.028 : 0.045, out: echo });
+  /* só um toque de arpejo, bem baixo, para a música não virar ruído de fundo cansativo */
+  if (beat === 0 || beat === 4) note({ at, midi: chord[ARP[beat]] + 12, dur: 0.6, vol: 0.016, attack: 0.05, out: echo });
   const m = TUNE[i];
-  if (m) {
-    note({ at, midi: m[0], dur: EIGHTH * m[1] + 0.35, vol: 0.085, attack: 0.02, out: echo });
-    note({ at, midi: m[0] + 12, dur: 0.5, vol: 0.016, out: echo });
-  }
+  if (m && Math.floor(i / 32) === 0 && m[1] >= 4) note({ at, midi: m[0] - 12, dur: EIGHTH * m[1] + 0.6, vol: 0.03, attack: 0.18, out: echo });
 }
 function pump() {
   if (!ctx || ctx.state !== 'running') return;
@@ -89,10 +87,10 @@ function build() {
   master.connect(comp);
   music = ctx.createGain();
   music.gain.setValueAtTime(0.0001, ctx.currentTime);
-  music.gain.exponentialRampToValueAtTime(MUSIC, ctx.currentTime + 2.5);
+  if (musicWanted) music.gain.exponentialRampToValueAtTime(MUSIC, ctx.currentTime + 1.4);
   const soft = ctx.createBiquadFilter();
   soft.type = 'lowpass';
-  soft.frequency.value = 2600;
+  soft.frequency.value = 1500;
   music.connect(soft).connect(master);
   sfx = ctx.createGain();
   sfx.gain.value = SFX;
@@ -109,8 +107,116 @@ function build() {
   timer = window.setInterval(pump, 90);
 }
 
-export type Fx = 'click' | 'move' | 'open' | 'back' | 'theme' | 'send' | 'sent' | 'error' | 'jump' | 'hit' | 'boot';
+export type Fx = 'click' | 'move' | 'open' | 'back' | 'theme' | 'send' | 'sent' | 'error' | 'jump' | 'hit' | 'boot' | 'printer' | 'power' | 'mail' | 'disc' | 'pad' | 'orbit' | 'spark' | 'leaf' | 'steam' | 'vortex' | 'bolt' | 'confetti' | 'tv' | 'load' | 'shatter' | 'paper' | 'slot';
+/* ruído branco, para os efeitos de máquina (impressora, relé, aba da caixa de correio) */
+let nbuf: AudioBuffer | null = null;
+type Noise = { at: number; dur: number; vol: number; f: number; to?: number; q?: number; type?: BiquadFilterType };
+function noise({ at, dur, vol, f, to, q = 1, type = 'bandpass' }: Noise) {
+  const c = ctx!;
+  if (!nbuf) {
+    nbuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+    const d = nbuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = nbuf;
+  s.loop = true;
+  fl.type = type;
+  fl.Q.value = q;
+  fl.frequency.setValueAtTime(f, at);
+  if (to) fl.frequency.exponentialRampToValueAtTime(to, at + dur);
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(vol, at + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  s.connect(fl).connect(g).connect(sfx);
+  s.start(at, Math.random() * 0.5);
+  s.stop(at + dur + 0.05);
+}
+/* uma pancada metálica: parciais que não são múltiplos uns dos outros */
+function clank(at: number, base: number, vol: number, dur: number) {
+  [1, 2.76, 5.4, 8.9].forEach((m, i) => note({ at, midi: 69 + 12 * Math.log2((base * m) / 440), dur: dur / (1 + i * 0.7), vol: vol / (1 + i), type: 'sine', attack: 0.002 }));
+  noise({ at, dur: 0.04, vol: vol * 0.8, f: 3500, type: 'highpass' });
+}
+
 const FX: Record<Fx, (t: number) => void> = {
+  /* impressora matricial: o cabeçote vai e volta e o papel anda aos trancos */
+  printer: (t) => {
+    for (let i = 0; i < 12; i++) {
+      noise({ at: t + i * 0.085, dur: 0.07, vol: 0.13, f: 2200 + (i % 2) * 900, q: 4 });
+      note({ at: t + i * 0.085, midi: 43 + (i % 3), dur: 0.07, vol: 0.035, type: 'square', attack: 0.004 });
+    }
+    noise({ at: t + 0.55, dur: 0.28, vol: 0.1, f: 700, to: 3200, q: 2 });
+    [1.05, 1.13, 1.21].forEach((d) => noise({ at: t + d, dur: 0.03, vol: 0.16, f: 1500, q: 6 }));
+  },
+  /* videogame ligando: relé, zumbido subindo e o toque de abertura */
+  power: (t) => {
+    noise({ at: t, dur: 0.12, vol: 0.2, f: 260, type: 'lowpass' });
+    note({ at: t, midi: 33, dur: 0.16, vol: 0.2, attack: 0.002 });
+    note({ at: t + 0.1, midi: 40, to: 64, dur: 0.55, vol: 0.07, type: 'sawtooth', attack: 0.1 });
+    [72, 79, 84, 91].forEach((n, i) => note({ at: t + 0.62 + i * 0.09, midi: n, dur: 0.55, vol: 0.14, type: 'triangle' }));
+    note({ at: t + 0.62, midi: 48, dur: 0.9, vol: 0.12, attack: 0.05 });
+  },
+  /* caixa de correio: a abinha de metal abre e fecha */
+  mail: (t) => {
+    clank(t, 520, 0.2, 0.32);
+    clank(t + 0.2, 380, 0.14, 0.22);
+    note({ at: t + 0.42, midi: 91, dur: 0.6, vol: 0.09 });
+  },
+  /* disco entrando: bandeja, giro subindo e um brilho */
+  disc: (t) => {
+    noise({ at: t, dur: 0.4, vol: 0.09, f: 500, to: 2400, q: 1.5 });
+    note({ at: t + 0.12, midi: 52, to: 79, dur: 0.5, vol: 0.06, type: 'triangle', attack: 0.15 });
+    note({ at: t + 0.55, midi: 96, dur: 0.45, vol: 0.1 });
+    note({ at: t + 0.63, midi: 100, dur: 0.4, vol: 0.06 });
+  },
+  /* estouro dos triângulos: um som por cor */
+  orbit: (t) => [84, 91, 96].forEach((n, i) => note({ at: t + i * 0.05, midi: n, dur: 0.3, vol: 0.12, type: 'triangle' })),
+  spark: (t) => {
+    noise({ at: t, dur: 0.22, vol: 0.2, f: 3800, to: 1200, q: 2 });
+    note({ at: t, midi: 70, to: 46, dur: 0.18, vol: 0.12, type: 'square' });
+  },
+  leaf: (t) => [0, 0.07, 0.15].forEach((d) => noise({ at: t + d, dur: 0.12, vol: 0.09, f: 5200, q: 1.2 })),
+  steam: (t) => noise({ at: t, dur: 0.5, vol: 0.12, f: 1800, to: 700, q: 0.8 }),
+  vortex: (t) => {
+    note({ at: t, midi: 84, to: 48, dur: 0.35, vol: 0.12, type: 'sine' });
+    note({ at: t + 0.35, midi: 48, to: 88, dur: 0.18, vol: 0.14, type: 'triangle' });
+  },
+  bolt: (t) => {
+    note({ at: t, midi: 96, to: 55, dur: 0.12, vol: 0.12, type: 'sawtooth' });
+    noise({ at: t, dur: 0.1, vol: 0.14, f: 5000, type: 'highpass' });
+  },
+  confetti: (t) => {
+    noise({ at: t, dur: 0.06, vol: 0.2, f: 900, to: 300, q: 0.8 });
+    [88, 93, 97].forEach((n, i) => note({ at: t + 0.04 + i * 0.04, midi: n, dur: 0.18, vol: 0.09 }));
+  },
+  /* abertura: TV de tubo ligando, blips de carregamento e o estouro da logo */
+  tv: (t) => {
+    noise({ at: t, dur: 0.35, vol: 0.16, f: 7000, to: 900, q: 1.2 });
+    note({ at: t, midi: 36, to: 28, dur: 0.3, vol: 0.2, attack: 0.003 });
+    note({ at: t + 0.04, midi: 111, to: 104, dur: 0.9, vol: 0.025, attack: 0.05 });
+  },
+  load: (t) => note({ at: t, midi: 76, dur: 0.05, vol: 0.07, type: 'square', attack: 0.002 }),
+  shatter: (t) => {
+    noise({ at: t, dur: 0.7, vol: 0.2, f: 2500, to: 9000, q: 0.7, type: 'highpass' });
+    [96, 91, 88, 84, 79, 76].forEach((n, i) => note({ at: t + 0.04 + i * 0.045, midi: n, dur: 0.22, vol: 0.08, type: 'triangle' }));
+  },
+  /* carta: papel dobrando e escorregando para dentro da caixa */
+  paper: (t) => {
+    noise({ at: t, dur: 0.16, vol: 0.12, f: 3400, to: 1400, q: 0.9 });
+    noise({ at: t + 0.12, dur: 0.1, vol: 0.09, f: 2600, to: 1800, q: 1.2 });
+  },
+  slot: (t) => {
+    noise({ at: t, dur: 0.3, vol: 0.12, f: 2400, to: 500, q: 1 });
+    note({ at: t + 0.28, midi: 40, to: 34, dur: 0.14, vol: 0.18, attack: 0.003 });
+    noise({ at: t + 0.28, dur: 0.06, vol: 0.12, f: 400, type: 'lowpass' });
+  },
+  /* controle: dois cliques de botão */
+  pad: (t) => {
+    [0, 0.09].forEach((d, i) => {
+      noise({ at: t + d, dur: 0.025, vol: 0.18, f: 3200, type: 'highpass' });
+      note({ at: t + d, midi: 55 - i * 2, dur: 0.06, vol: 0.16, attack: 0.002 });
+    });
+  },
   click: (t) => note({ at: t, midi: 84, to: 79, dur: 0.07, vol: 0.22, type: 'triangle' }),
   move: (t) => {
     note({ at: t, midi: 76, dur: 0.09, vol: 0.2, type: 'triangle' });
@@ -133,13 +239,25 @@ const FX: Record<Fx, (t: number) => void> = {
   hit: (t) => note({ at: t, midi: 60, to: 36, dur: 0.38, vol: 0.14, type: 'square' }),
 };
 
+/** A música entra quando a abertura estoura; antes disso só tocam os efeitos do boot. */
+export function musicIn() {
+  musicWanted = true;
+  if (!ctx) return;
+  music.gain.cancelScheduledValues(ctx.currentTime);
+  music.gain.setValueAtTime(Math.max(0.0001, music.gain.value), ctx.currentTime);
+  music.gain.exponentialRampToValueAtTime(MUSIC, ctx.currentTime + 1.4);
+}
+
 export function play(fx: Fx) {
   lastFx = performance.now();
-  if (!ctx || muted) return;
+  /* com o áudio ainda travado, o efeito ficaria na fila e dispararia todo junto ao liberar */
+  if (!ctx || muted || ctx.state !== 'running') return;
   FX[fx](ctx.currentTime + 0.005);
 }
 
 export const isMuted = () => muted;
+/** O navegador já deixa tocar? */
+export const audioReady = () => !!ctx && ctx.state === 'running';
 export function setMuted(m: boolean) {
   muted = m;
   try {
@@ -165,6 +283,9 @@ export function startSound() {
   const click = (e: MouseEvent) => {
     if ((e.target as HTMLElement).closest?.('button,a') && performance.now() - lastFx > 40) play('click');
   };
+  /* se o navegador já deixa tocar (visita anterior), a abertura chega com som */
+  build();
+  void ctx!.resume().catch(() => undefined);
   const gestures = ['pointerdown', 'keydown', 'touchend'] as const;
   gestures.forEach((g) => addEventListener(g, unlock, true));
   addEventListener('click', click);
