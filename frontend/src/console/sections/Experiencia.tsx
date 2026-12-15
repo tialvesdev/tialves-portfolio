@@ -97,6 +97,7 @@ export function Experiencia({ L, lang, jump }: SecProps) {
               ))}
             </div>
           </div>
+          {!row && !linguas && <p className="xvazio">{e.hint}</p>}
           {row && (
             <article className="xp" key={row.id} aria-live="polite" style={{ '--c': COL[row.k] } as CSSProperties}>
               <h3>{row.n}</h3>

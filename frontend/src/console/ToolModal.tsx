@@ -35,7 +35,7 @@ export function ToolInfo({ L, lang, i, first, openSec }: Info) {
         </div>
       </div>
       <p className="tdesc">{L.tool[t.n]}</p>
-      <h4 className="sub">{L.used}</h4>
+      {lugares.length > 0 && <h4 className="sub">{L.used}</h4>}
       <ul className="tuso">
         {lugares.map((p) => {
           const nome = p === 'PORT' ? L.port : p, to = WHERE_TO[p];
