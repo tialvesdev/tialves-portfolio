@@ -1,0 +1,19 @@
+# Aviso de queda: se o site ou a API não responderem, o GitHub manda e-mail pela falha.
+name: Site no ar
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Site
+        run: curl -fsS --retry 3 --retry-delay 10 -o /dev/null https://www.tialves.com.br/
+      - name: API
+        # o plano gratuito do Render dorme: a primeira resposta pode demorar
+        run: curl -fsS --retry 3 --retry-delay 20 --max-time 120 -o /dev/null https://atelie-gotico-api.onrender.com/api/profile

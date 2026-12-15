@@ -207,7 +207,12 @@ export function Contato({ L, lang, back }: SecProps) {
     if (!el) return;
     el.style.cssText = '';
     el.classList.remove('colada', 'sent', 'assinada');
-    el.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    /* pelo documento: a busca pelo próprio elemento deixava passar as animações já terminadas,
+       e a carta continuava encolhida depois de um envio recusado */
+    document.getAnimations().forEach((a) => {
+      const alvo = (a.effect as KeyframeEffect | null)?.target;
+      if (alvo && el.contains(alvo)) a.cancel();
+    });
   };
   const copy = () => {
     (navigator.clipboard ? navigator.clipboard.writeText(CONTATO.email) : Promise.reject())
@@ -234,7 +239,7 @@ export function Contato({ L, lang, back }: SecProps) {
     const el = f.current!;
     if (busy) return;
     const d = Object.fromEntries(new FormData(el)) as Record<string, string>;
-    const msg = { name: d.name.trim(), email: d.email.trim(), message: d.message.trim() };
+    const msg = { name: d.name.trim(), email: d.email.trim(), message: d.message.trim(), website: d.website };
     const errados = FIELDS.filter((k) => !valid[k](msg[k]));
     if (errados.length) {
       setSt({ k: '', t: '' });
@@ -259,7 +264,7 @@ export function Contato({ L, lang, back }: SecProps) {
       const recusados = err instanceof ContactError ? FIELDS.filter((k) => k in err.fieldErrors) : [];
       if (recusados.length) return marcar(recusados);
       play('error');
-      setSt({ k: 'erro', t: L.fail });
+      setSt({ k: 'erro', t: err instanceof ContactError && err.status === 429 ? L.limit : L.fail });
       return;
     }
     try {
@@ -319,6 +324,9 @@ export function Contato({ L, lang, back }: SecProps) {
               </label>
               {aviso('message')}
             </div>
+            {/* isca para robôs: fora da tela e fora do Tab, uma pessoa nunca preenche */}
+            <input className="isca" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+            <p className="priv">{L.privacy}</p>
             <div className="env">
               <button className="btn go" type="submit">
                 {L.send}
@@ -333,6 +341,9 @@ export function Contato({ L, lang, back }: SecProps) {
       </div>
       <div className="sc" id="sC">
         <p className="lead">{L.contact}</p>
+        <a className="btn vcf" href="/console/tiago-alves.vcf" download="Tiago-Alves.vcf">
+          {L.vcard}
+        </a>
         <ul className="canais">
           <li style={{ '--k': '#d92b25' } as CSSProperties}>
             <span className="ic">{ICO.mail}</span>

@@ -3,7 +3,9 @@ package dev.tiago.portfolio;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -104,6 +106,47 @@ class PortfolioApiTest {
                                 """))
                 .andExpect(status().isBadGateway())
                 .andExpect(jsonPath("$.title", is("Envio indisponível")));
+    }
+
+    private static final String VALID = """
+            {"name":"Ada","email":"ada@example.com","message":"Olá, gostei do portfólio!"}
+            """;
+
+    @Test
+    void sixthMessageInAnHourIsRefused() throws Exception {
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post("/api/contact").header("CF-Connecting-IP", "203.0.113.7")
+                    .contentType(MediaType.APPLICATION_JSON).content(VALID))
+                    .andExpect(status().isCreated());
+        }
+        mvc.perform(post("/api/contact").header("CF-Connecting-IP", "203.0.113.7")
+                .header("Origin", "https://tialves.com.br")
+                .contentType(MediaType.APPLICATION_JSON).content(VALID))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string("Access-Control-Allow-Origin", "https://tialves.com.br"));
+    }
+
+    @Test
+    void honeypotIsAcceptedButNeverDelivered() throws Exception {
+        clearInvocations(notifier);
+        mvc.perform(post("/api/contact").contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":"Bot","email":"bot@example.com","message":"Compre agora mesmo!","website":"http://spam.example"}
+                """))
+                .andExpect(status().isCreated());
+        verifyNoInteractions(notifier);
+    }
+
+    @Test
+    void hugeBodyIsRefused() throws Exception {
+        mvc.perform(post("/api/contact").contentType(MediaType.APPLICATION_JSON).content("x".repeat(20_000)))
+                .andExpect(status().isPayloadTooLarge());
+    }
+
+    @Test
+    void responsesCarrySecurityHeaders() throws Exception {
+        mvc.perform(get("/api/profile"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("X-Frame-Options", "DENY"));
     }
 
     @Test

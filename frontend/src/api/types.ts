@@ -33,7 +33,7 @@ export type Skill = {
   tone: SkillTone;
 };
 
-export type ContactRequest = { name: string; email: string; message: string };
+export type ContactRequest = { name: string; email: string; message: string; website?: string };
 export type ContactReceipt = { id: string; receivedAt: string };
 
 /** Erro de validação no formato ProblemDetail (RFC 9457) do Spring. */

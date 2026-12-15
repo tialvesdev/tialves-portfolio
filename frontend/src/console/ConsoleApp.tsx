@@ -5,9 +5,11 @@ import { LANGS, LNAME, ORDER, TX, type Jump, type Lang, type SecId } from './con
 import { S, on, type Scr } from './store';
 import { RM } from './three/engine';
 import { isMuted, play, setMuted, startSound, type Fx } from './sound';
-import { powerOn, skipBoot, startStage } from './three/stage';
+import { burstAll, powerOn, skipBoot, startStage } from './three/stage';
 import { Menu } from './Menu';
 import { SectionWindow } from './SectionWindow';
+import { PAGINAS } from '../../seo';
+import './fontes-locais';
 import './console.css';
 
 const N = ORDER.length;
@@ -27,9 +29,16 @@ const save = (k: string, v: string) => {
   }
 };
 const Q = new URLSearchParams(location.search);
+/* endereços próprios: /projetos abre a seção, /en e /de abrem no idioma */
+const ROTA = location.pathname.replace(/^\/+|\/+$/g, '');
+const ROTA_SEC = (ORDER as string[]).includes(ROTA) ? (ROTA as SecId) : null;
 const initLang = (): Lang => {
-  const q = Q.get('lang') as Lang, s = read('tialves-lang') as Lang;
-  return LANGS.includes(q) ? q : LANGS.includes(s) ? s : 'pt';
+  const q = (Q.get('lang') ?? ROTA) as Lang, s = read('tialves-lang') as Lang;
+  if (LANGS.includes(q)) {
+    if (q === ROTA) save('tialves-lang', q);
+    return q;
+  }
+  return LANGS.includes(s) ? s : 'pt';
 };
 const initModo = (): Modo => {
   const q = Q.get('modo');
@@ -42,8 +51,22 @@ const CARGA = Date.now();
 /** O som de cada seção ao abrir: o objeto que a representa no menu. */
 const SECFX: Record<SecId, Fx> = { sobre: 'pad', projetos: 'disc', experiencia: 'printer', stack: 'power', contato: 'mail' };
 if (history.state?.tv) history.replaceState(null, '');
+/* quem chega direto numa seção ganha o menu atrás dela, para o Voltar funcionar */
+if (ROTA_SEC) history.replaceState(null, '', '/' + location.search);
+
+const KONAMI = 'arrowup arrowup arrowdown arrowdown arrowleft arrowright arrowleft arrowright b a';
+console.log('%cOlá! Você abriu o console do console.%c\nSe quiser conversar: tialves.dev@gmail.com\nDica: cima cima baixo baixo esquerda direita esquerda direita B A.', 'font:700 18px sans-serif;color:#3d8bff', 'font:13px sans-serif');
 
 export default function ConsoleApp() {
+  useEffect(() => {
+    let seq: string[] = [];
+    const kd = (e: KeyboardEvent) => {
+      seq = [...seq, e.key.toLowerCase()].slice(-10);
+      if (seq.join(' ') === KONAMI && S.scr === 'menu') burstAll();
+    };
+    addEventListener('keydown', kd);
+    return () => removeEventListener('keydown', kd);
+  }, []);
   const [lang, setLang] = useState<Lang>(initLang);
   const [modo, setModo] = useState<Modo>(initModo);
   const [scr, setScr] = useState<Scr>('boot');
@@ -54,6 +77,17 @@ export default function ConsoleApp() {
   const [mudo, setMudo] = useState(isMuted);
   const [crt, setCrt] = useState(() => read('tialves-crt') !== 'off');
   useEffect(startSound, []);
+  useEffect(() => {
+    const img = document.getElementById('impresso') as HTMLImageElement | null;
+    const carregar = () => img && img.src !== location.origin + img.dataset.src && (img.src = img.dataset.src!);
+    /* depois que o resto já carregou, para o Ctrl+P encontrar a imagem pronta */
+    const t = window.setTimeout(carregar, 7000);
+    addEventListener('beforeprint', carregar);
+    return () => {
+      clearTimeout(t);
+      removeEventListener('beforeprint', carregar);
+    };
+  }, []);
   /* aviso curto (envio da carta): continua na tela depois que a seção fecha */
   const [aviso, setAviso] = useState('');
   useEffect(() => on('aviso', setAviso), []);
@@ -72,6 +106,13 @@ export default function ConsoleApp() {
   useEffect(() => {
     root.lang = lang === 'pt' ? 'pt-BR' : lang;
   }, [lang, root]);
+  useEffect(() => {
+    const inicio = PAGINAS.find((p) => p.rota === (lang === 'pt' ? '' : lang))!;
+    document.title = cur ? `${L.s[cur][0]}, Tiago Alves` : inicio.titulo;
+  }, [cur, L, lang]);
+  useEffect(() => {
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', modo === 'noite' ? '#101216' : '#e9eef6');
+  }, [modo]);
 
   const goTo = useCallback((i: number, quiet?: boolean) => {
     let d = (((i - S.sel) % N) + N) % N;
@@ -84,7 +125,7 @@ export default function ConsoleApp() {
   const openSec = useCallback(
     (id: SecId, j?: Jump, fromHistory?: boolean) => {
       /* cada seção entra no histórico, para o Voltar do navegador fechar a seção em vez de sair do site */
-      if (!fromHistory) history[S.scr === 'sec' ? 'replaceState' : 'pushState']({ tv: 'sec', id, n: CARGA }, '');
+      if (!fromHistory) history[S.scr === 'sec' ? 'replaceState' : 'pushState']({ tv: 'sec', id, n: CARGA }, '', '/' + id + location.search);
       const i = ORDER.indexOf(id);
       if (i !== S.sel) goTo(i, true);
       play(SECFX[id]);
@@ -140,7 +181,7 @@ export default function ConsoleApp() {
         if (S.scr !== 'boot') return;
         S.scr = 'menu';
         setScr('menu');
-        const qa = Q.get('abrir') as SecId;
+        const qa = (Q.get('abrir') as SecId) ?? ROTA_SEC;
         if (ORDER.includes(qa)) openSec(qa);
       }),
       /* um objeto do lado primeiro vem para a frente; só o da frente abre */

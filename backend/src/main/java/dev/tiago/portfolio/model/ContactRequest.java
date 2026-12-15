@@ -16,5 +16,16 @@ public record ContactRequest(
 
         @NotBlank(message = "Escreva uma mensagem.")
         @Size(min = 10, max = 2000, message = "A mensagem precisa ter entre 10 e 2000 caracteres.")
-        String message) {
+        String message,
+
+        // campo isca: fica escondido no formulário, então só um robô o preenche
+        String website) {
+
+    public ContactRequest(String name, String email, String message) {
+        this(name, email, message, null);
+    }
+
+    public boolean fromBot() {
+        return website != null && !website.isBlank();
+    }
 }
