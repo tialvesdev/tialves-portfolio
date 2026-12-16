@@ -3,6 +3,7 @@ import { MODEL, ORDER, TOOLS } from '../content';
 import { S, emit } from '../store';
 import { RM, make, num, psx, scene, texs, wireAll, type Obj } from './engine';
 import { BUILD } from './models';
+import { CHEGA, CORES, ESTOURA, introCam, introSc, origemA, stepIntro } from './intro';
 import { audioReady, isMuted, musicIn, play, type Fx } from '../sound';
 
 const ease = (x: number) => x * x * (3 - 2 * x);
@@ -32,7 +33,6 @@ export const getIcon = (key: string): Obj | undefined => ICON[key];
 
 let G: Layer, T: Layer;
 let started = false, booted = false;
-let blk: HTMLElement, bootTxt: HTMLElement, bootTool: HTMLElement;
 
 function fit(L: Layer) {
   const dpr = Math.min(2, devicePixelRatio || 1);
@@ -51,65 +51,21 @@ function renderer(canvas: HTMLCanvasElement) {
   return R;
 }
 
-/* ---------- fundo: boot, logo, onda de estilhaços e o anel do menu ---------- */
-/* A logo é um triângulo de três faces (front, back e dados numa peça só), feito de cacos.
-   Os cacos vêm de trás da câmera, um brilho corre a logo e ela solta uma onda de estilhaços
-   coloridos, que viram os triângulos que flutuam em volta do menu. */
-type Caco = { o: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; home: THREE.Vector3; c: THREE.Color; d: number; off: THREE.Vector3; rv: THREE.Vector3; xn: number };
-const CACOS: Caco[] = [];
-const emb = { root: new THREE.Group(), spin: new THREE.Group() };
-const edgeMat = new THREE.LineBasicMaterial({ color: 0xeaf1ff });
-let edges: THREE.LineSegments;
+/* ---------- fundo: a onda de estilhaços e o anel do menu ---------- */
+/* A abertura (intro.ts) termina num estouro de triângulos coloridos, que viram os que flutuam
+   em volta do menu. */
 type Shard = { o: THREE.Mesh; wa: number; wr: number; rx: number; ry: number; oa: number; or: number; oy: number; os: number; col: number; gone?: number };
 const SH: Shard[] = [];
-const WHITE = new THREE.Color(0xffffff);
-const BOOM = 2900;
+const BOOM = ESTOURA;
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 let floor: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>, floorTex: THREE.CanvasTexture & { paint: () => void };
 let ring: Obj[], halo: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>, arrow: THREE.Mesh;
-let ringA = 0, embRy = 0, hov = -1, lastModo = '';
+let ringA = 0, hov = -1, lastModo = '';
 const faceTo = (o: Obj, w: number, k: number) => {
   o.ry += ((((w - o.ry) % 6.283) + 9.425) % 6.283 - 3.1416) * k;
 };
 
-function subdiv(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, n: number, out: THREE.Vector3[][]) {
-  if (!n) {
-    out.push([a, b, c]);
-    return;
-  }
-  const ab = a.clone().lerp(b, 0.5), bc = b.clone().lerp(c, 0.5), ca = c.clone().lerp(a, 0.5);
-  subdiv(a, ab, ca, n - 1, out);
-  subdiv(ab, b, bc, n - 1, out);
-  subdiv(ca, bc, c, n - 1, out);
-  subdiv(ab, bc, ca, n - 1, out);
-}
-
-function buildLogo() {
-  emb.root.add(emb.spin);
-  G.sc.add(emb.root);
-  const A = V(0, 0.85, 0), L = V(-0.95, -0.82, 0), R = V(0.95, -0.82, 0), C = V(0, -0.28, 0.5);
-  const faces: [THREE.Vector3, THREE.Vector3, THREE.Vector3, number][] = [[A, L, C, 0x3d8bff], [A, C, R, 0x1f5fd0], [L, R, C, 0x9cc2ff]];
-  /* contorno das faces, como o traço dos outros modelos: claro no escuro, tinta no claro */
-  const eg = new THREE.BufferGeometry().setFromPoints([A, L, L, R, R, A, A, C, L, C, R, C]);
-  edges = new THREE.LineSegments(eg, edgeMat);
-  emb.spin.add(edges);
-  faces.forEach(([a, b, c, col]) => {
-    const parts: THREE.Vector3[][] = [];
-    subdiv(a, b, c, 2, parts);
-    parts.forEach((t) => {
-      const h = t[0].clone().add(t[1]).add(t[2]).multiplyScalar(1 / 3);
-      const ge = new THREE.BufferGeometry();
-      ge.setAttribute('position', new THREE.Float32BufferAttribute(t.flatMap((v) => [v.x - h.x, v.y - h.y, v.z - h.z]), 3));
-      const o = new THREE.Mesh(ge, new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
-      o.scale.setScalar(1.03);
-      emb.spin.add(o);
-      CACOS.push({ o, home: h, c: new THREE.Color(col), d: 300 + Math.random() * 800, off: V(rnd(-3, 3), rnd(-2, 2), rnd(4.5, 6)), rv: V(rnd(-4, 4), rnd(-4, 4), rnd(-4, 4)), xn: (h.x + 0.95) / 0.95 });
-    });
-  });
-}
-
 function buildBg() {
-  buildLogo();
   const tg = new THREE.TetrahedronGeometry(0.11, 0);
   for (let i = 0; i < 56; i++) {
     const o = new THREE.Mesh(tg, psx(num(TOOLS[i % TOOLS.length].c)));
@@ -179,9 +135,6 @@ function finishBoot() {
   if (booted) return;
   booted = true;
   boom();
-  blk.classList.add('off');
-  bootTxt.classList.remove('on');
-  bootTool.classList.remove('on');
   emit('bootDone');
 }
 /** Primeiro gesto: libera o áudio e a abertura começa, com som. */
@@ -192,43 +145,23 @@ export function powerOn() {
 /** Pula a abertura: a cena vai direto ao menu. */
 export function skipBoot() {
   if (booted) return;
-  S.T0 = performance.now() - 5800;
+  S.T0 = performance.now() - ESTOURA - 2100;
   finishBoot();
 }
+let tique = -1;
 function bootUI(bp: number) {
   if (!tvOn && bp > 40) {
     tvOn = true;
     play('tv');
   }
   if (bp > BOOM) boom();
-  blk.classList.toggle('off', bp > 2900);
-  blk.classList.toggle('flash', bp > 2900 && bp < 3050);
-  bootTxt.classList.toggle("on", !booted && bp > 3400 && bp < 4650);
-  const k = Math.max(0, Math.min(7, Math.floor((bp - 300) / 240)));
-  bootTool.classList.toggle('on', !booted && bp > 300 && bp < 2900);
-  if (bootTool.dataset.k !== String(k)) {
-    bootTool.dataset.k = String(k);
-    if (bp > 300 && bp < BOOM) play('load');
-    bootTool.textContent = TOOLS[k].n;
-    bootTool.style.setProperty('--c', TOOLS[k].c);
+  /* um toque a cada cor que passa no voo */
+  const k = Math.floor(bp / (CHEGA / (CORES - 1)));
+  if (k !== tique) {
+    tique = k;
+    if (bp > 200 && bp < CHEGA) play('load');
   }
-  if (bp > 5200) finishBoot();
-}
-
-const LOGO_W = 1.9, SOLO = 0.86, PAR = 0.62, TAN = Math.tan((34 / 2) * (Math.PI / 180));
-let lockBp = 0;
-function lockup(dist: number) {
-  const k = ease(cl((lockBp - 2950) / 650));
-  const ppu = innerHeight / (2 * dist * TAN), logoPx = LOGO_W * PAR * ppu, gap = Math.max(20, 0.3 * ppu * PAR);
-  const tw = bootTxt.offsetWidth, total = logoPx + gap + tw, f = Math.min(1, (innerWidth * 0.74) / total);
-  const start = (innerWidth - total * f) / 2, lx = (start + (logoPx * f) / 2 - innerWidth / 2) / ppu;
-  /* o par desce para o meio da tela enquanto a logo desliza */
-  const ly = 0.62 + (0.35 - 0.62) * k;
-  tmp.set(lx, ly, 0).project(G.cam);
-  bootTxt.style.left = `${start + (logoPx + gap) * f}px`;
-  bootTxt.style.top = `${((1 - tmp.y) / 2) * innerHeight}px`;
-  bootTxt.style.setProperty('--f', String(f));
-  return { x: lx * k, y: ly, s: SOLO + (PAR * f - SOLO) * k };
+  if (bp > BOOM + 150) finishBoot();
 }
 
 function stepBg(t: number, dt: number) {
@@ -246,9 +179,8 @@ function stepBg(t: number, dt: number) {
     lbl.dataset.w = String(S.wait);
     lbl.textContent = S.wait ? lbl.dataset.p! : lbl.dataset.s!;
   }
-  const asp = G.W / G.H, bp = t - S.T0, mi = ease(cl((bp - 4700) / 1000));
+  const asp = G.W / G.H, bp = t - S.T0, mi = ease(cl((bp - BOOM - 700) / 1200));
   bootUI(bp);
-  lockBp = bp;
   G.cam.aspect = asp;
   G.cam.updateProjectionMatrix();
   const narrow = asp < 1, far = Math.max(1, 1.25 / asp), bootD = Math.max(6.2, 1.6 / (0.306 * asp));
@@ -256,22 +188,18 @@ function stepBg(t: number, dt: number) {
   G.cam.position.copy(V(0, 0.35, bootD)).lerp(narrow ? V(0, 7.2, 13.5) : V(0, 2.1, 10 * far), mi);
   tmp.copy(V(0, 0.35, 0)).lerp(V(0, narrow ? -1.9 : -0.95, 0), mi);
   G.cam.lookAt(tmp);
-  /* cacos da logo: mergulham de trás da câmera e um brilho corre da esquerda para a direita */
+  stepIntro(bp);
   const xs = Math.min(1, asp * 1.1);
-  CACOS.forEach((k) => {
-    const f = cl((bp - k.d) / 1200), q = Math.pow(1 - f, 3);
-    k.o.visible = f > 0;
-    k.o.position.set(k.home.x + k.off.x * xs * q, k.home.y + k.off.y * q, k.home.z + k.off.z * q);
-    k.o.rotation.set(k.rv.x * q, k.rv.y * q, k.rv.z * q);
-    const b = Math.max(0, 1 - Math.abs((bp - 2200) * 0.0032 - k.xn) * 2.2);
-    k.o.material.color.copy(k.c).lerp(WHITE, b * 0.85);
-  });
-  /* onda: no clarão, a logo solta os estilhaços coloridos, que depois viram os triângulos do menu */
+  /* onda: o A solta os estilhaços coloridos, que depois viram os triângulos do menu */
   const wv = cl((bp - BOOM) / 1300), ew = 1 - Math.pow(1 - wv, 3);
+  /* o ponto do mundo que aparece na tela onde está o A */
+  G.cam.updateMatrixWorld();
+  const origem = V((origemA.x / innerWidth) * 2, (origemA.y / innerHeight) * 2, 0.5).unproject(G.cam).sub(G.cam.position).normalize();
+  origem.multiplyScalar(-G.cam.position.z / origem.z).add(G.cam.position);
   SH.forEach((s, i) => {
     const o = s.o, a = s.oa + (t / 1000) * s.os, drift = (t / 1000) * 0.05;
     o.visible = bp > BOOM;
-    const wp = V(Math.cos(s.wa + drift) * s.wr * ew * xs, 0.62 + Math.sin(s.wa + drift) * s.wr * 0.75 * ew, -0.6 * ew);
+    const wp = V(origem.x + (Math.cos(s.wa + drift) * s.wr * xs - origem.x * 0.6) * ew, origem.y + Math.sin(s.wa + drift) * s.wr * 0.75 * ew, -0.6 * ew);
     const op = V(Math.cos(a) * s.or, s.oy + Math.sin(t / 1700 + i) * 0.25, Math.sin(a) * s.or - 1.5);
     o.position.copy(wp).lerp(op, mi);
     const spin = 0.3 + 2.5 * (1 - ew);
@@ -283,16 +211,6 @@ function stepBg(t: number, dt: number) {
     o.scale.setScalar(Math.min(1, wv * 5) * volta);
   });
   stepBurst(t, dt);
-  if (!RM && bp > BOOM) embRy += dt * (mi > 0 ? 0.45 : 0.25);
-  const pulse = 1 + Math.sin(cl((bp - BOOM) / 350) * Math.PI) * 0.1;
-  edges.visible = bp > 2250;
-  edgeMat.color.setHex(bp < BOOM || document.documentElement.dataset.modo === 'noite' ? 0xeaf1ff : 0x141a26);
-  /* depois do clarão a logo desliza para a esquerda e o nome entra ao lado */
-  const lk = lockup(bootD);
-  emb.root.position.copy(V(lk.x, lk.y, 0)).lerp(V(0, narrow ? 2.2 : 3.5, -6), mi);
-  emb.root.scale.setScalar(Math.max(0.001, (1 - mi) * pulse * lk.s));
-  emb.root.visible = mi < 1;
-  emb.spin.rotation.set(bp > BOOM ? Math.sin(embRy * 0.7) * 0.1 : 0, bp > BOOM ? Math.sin(embRy) * 0.45 : 0, 0);
   /* anel */
   ringA += (-S.selAbs * stepA - ringA) * (RM ? 1 : 1 - Math.pow(0.004, dt));
   let hs: { o: Obj; sc: number } | null = null;
@@ -504,6 +422,7 @@ function stepTop(t: number, dt: number) {
   T.R.setViewport(0, 0, T.W, T.H);
   T.R.setScissor(0, 0, T.W, T.H);
   T.R.clear();
+  if (S.scr === 'boot') T.R.render(introSc, introCam);
   if (S.scr !== 'sec') return;
   const k = T.W / innerWidth, since = t - S.openT;
   /* em tela estreita a seção rola abaixo da faixa do topo: os modelos param ali */
@@ -603,9 +522,6 @@ function loop(t: number) {
 export function startStage(cvBg: HTMLCanvasElement, cvTop: HTMLCanvasElement, skip: boolean) {
   if (started) return;
   started = true;
-  blk = document.getElementById('blk')!;
-  bootTxt = document.getElementById('bootTxt')!;
-  bootTool = document.getElementById('bootTool')!;
   G = { R: renderer(cvBg), sc: scene(), cam: new THREE.PerspectiveCamera(34, 1, 0.1, 100), W: 0, H: 0 };
   T = { R: renderer(cvTop), sc: topScene, cam: new THREE.PerspectiveCamera(30, 1, 0.1, 50), W: 0, H: 0 };
   T.R.autoClear = false;
@@ -661,7 +577,7 @@ export function startStage(cvBg: HTMLCanvasElement, cvTop: HTMLCanvasElement, sk
   });
 
   S.wait = !RM && !skip;
-  S.T0 = performance.now() - (RM || skip ? 5800 : 0);
+  S.T0 = performance.now() - (RM || skip ? ESTOURA + 2100 : 0);
   requestAnimationFrame(loop);
   const f = document.fonts;
   const ready = f

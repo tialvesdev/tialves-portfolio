@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ORDER, type Tx } from './content';
 import { RM } from './three/engine';
+import { Logo } from './Logo';
 
 /** Menu: o anel é a cena 3D; aqui ficam o título datilografado, a assinatura e as abas para teclado e leitor de tela. */
 export function Menu({ L, sel, onPick }: { L: Tx; sel: number; onPick: (i: number) => void }) {
@@ -79,7 +80,7 @@ export function Menu({ L, sel, onPick }: { L: Tx; sel: number; onPick: (i: numbe
           {n}. {d}
         </span>
         <div className="hlogo">
-          <b>Tiago Alves</b>
+          <Logo />
           <span>{L.role}</span>
         </div>
         <nav className="tabs" ref={tabs} aria-label="Seções">
