@@ -275,6 +275,11 @@ export const BUILD: Record<string, Build> = {
     const fio = new THREE.CatmullRomCurve3([[0, 0.72, 0], [0, 0.9, 0], [0.1, 1.04, -0.04], [0.3, 1.09, -0.1], [0.52, 1.05, -0.16]].map((p) => new THREE.Vector3(...(p as [number, number, number]))));
     mesh(g, new THREE.TubeGeometry(fio, 40, 0.055, 12), cabo).userData.noLine = 1;
     mesh(g, new THREE.SphereGeometry(0.055, 12, 8), cabo, [0.52, 1.05, -0.16]).userData.noLine = 1;
+    /* contorno do fio: o casco automático escala em volta do centro e não serve para um tubo curvo */
+    const traco = M(0x0d0f14);
+    traco.side = THREE.BackSide;
+    mesh(g, new THREE.TubeGeometry(fio, 40, 0.088, 12), traco).userData.noLine = 1;
+    mesh(g, new THREE.SphereGeometry(0.088, 12, 8), traco, [0.52, 1.05, -0.16]).userData.noLine = 1;
     /* o controle inverte com o tema: preto no claro, branco no noturno */
     ud.theme = (night: boolean) => {
       if (ud.night === night) return;

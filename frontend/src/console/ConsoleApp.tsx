@@ -7,6 +7,7 @@ import { RM } from './three/engine';
 import { isMuted, play, setMuted, startSound, type Fx } from './sound';
 import { burstAll, powerOn, skipBoot, startStage } from './three/stage';
 import { Menu } from './Menu';
+import { Logo } from './Logo';
 import { SectionWindow } from './SectionWindow';
 import { PAGINAS } from '../../seo';
 import './fontes-locais';
@@ -284,7 +285,6 @@ export default function ConsoleApp() {
 
   return (
     <>
-      <div id="blk" />
       <canvas className="full" id="cvBg" ref={bg} aria-hidden="true" />
       <div className={scr === 'boot' ? 'tg hid' : 'tg'}>
         <button
@@ -333,9 +333,8 @@ export default function ConsoleApp() {
           </svg>
         </button>
       </div>
-      <div className="bootTool" id="bootTool" aria-hidden="true" />
-      <div className="bootTxt" id="bootTxt" aria-hidden="true">
-        <h1>Tiago Alves</h1>
+      <div className="bootMarca" id="bootMarca" hidden aria-hidden="true">
+        <Logo animada />
         <p className="lbl">{L.role}</p>
       </div>
       {scr === 'boot' && (
