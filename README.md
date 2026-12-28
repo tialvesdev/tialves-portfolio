@@ -1,67 +1,120 @@
-# Ateliê Gótico: portfólio do Tiago Alves
+# Portfólio TiAlves
 
-Portfólio em forma de **castelo jogável em pixel art** (metroidvania gótico), com front-end em
-**React + TypeScript** e API em **Java / Spring Boot**. Cada sala é uma seção:
-Entrada (início) → Biblioteca (sobre) → Torre do Relógio (experiência) → Galeria (projetos) →
-Capela do Vitral (stack) → Sala do Portal (contato). Em telas estreitas o castelo troca sozinho
-para a versão de celular.
+Meu portfólio liga como um videogame: o menu é um círculo de objetos 3D, e cada objeto abre uma seção.
 
-```
-frontend/   Vite + React 18 + TypeScript
-  src/castle/          o castelo: CastleDesktop, CastleMobile, Loading e os estilos de cada um
-  src/api/             cliente da API (contato) e dados locais de fallback
-  src/ui/, src/showcase/   o UI kit "Ateliê Gótico" e seu catálogo, em /kit
-  public/assets/castelo/   as imagens do castelo (salas, sprites, molduras)
-backend/    Spring Boot 3.3 + Java 21
-  .../service/ContactService.java        recebe o formulário do cristal
-  .../service/ResendContactNotifier.java envia cada mensagem por e-mail (Resend)
-render.yaml   blueprint do Render para a API
-```
+**No ar em [www.tialves.com.br](https://www.tialves.com.br)**
 
-Os componentes do castelo saíram dos protótipos feitos no canvas de design e foram convertidos
-para React/TypeScript; o comportamento (salas, sequências, sons sintetizados, acessibilidade) é o mesmo.
+[![Menu do portfólio: controle, disco, impressora, portátil e caixa de correio em 3D](frontend/public/og/inicio.jpg)](https://www.tialves.com.br)
 
-## Rodando
+Conceito, identidade visual, interface e código são meus. O front-end é em **React, TypeScript e Three.js**, e a API de contato em **Java e Spring Boot**.
+
+## O que tem no site
+
+| Seção | Objeto no menu | Conteúdo |
+|---|---|---|
+| Sobre | Controle | Quem eu sou e de onde veio a ideia do site |
+| Projetos | Disco | Uma estante de jogos em que cada disco é um projeto |
+| Experiência | Impressora | Trabalho, formação, idiomas e o currículo em PDF |
+| Stack | Portátil | Um cartão de memória em que cada save é uma ferramenta |
+| Contato | Caixa de correio | Uma carta que chega ao meu e-mail |
+
+- **Três idiomas:** português, inglês (`/en`) e alemão (`/de`).
+- **Modo claro e noturno**, com botões para desligar o som e o efeito de TV.
+- **Navegação** por mouse, toque ou teclado, com suporte a `prefers-reduced-motion`.
+- **Endereço próprio por seção**, com título e imagem de prévia para links compartilhados.
+- **Impressão:** `Ctrl+P` imprime o currículo.
+
+No menu, tente: cima, cima, baixo, baixo, esquerda, direita, esquerda, direita, B, A.
+
+## Tecnologias
+
+- **Front-end:** React 18, TypeScript, Three.js e Vite
+- **Back-end:** Java 21, Spring Boot 3.3 e Maven
+- **E-mail:** Resend
+- **Publicação:** Vercel (site), Render com Docker (API) e GitHub Actions (integração contínua)
+
+## Como rodar
+
+Você precisa de Node.js 22, Java 21 e Maven.
+
+**API**, na porta 8080:
 
 ```bash
-# API (porta 8080). Usa o JDK 21 e o Maven de %USERPROFILE%\tools
-backend\run-local.cmd
-# ou, com Java/Maven no PATH: cd backend && mvn spring-boot:run
-# testes: cd backend && mvn test
+cd backend
+mvn spring-boot:run
+```
 
-# Front (porta 5173). /api é encaminhado para a 8080.
+**Site**, na porta 5173, em outro terminal:
+
+```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-Sem `RESEND_API_KEY`, a API aceita as mensagens e só registra no log que elas chegaram.
+O Vite encaminha `/api` para a porta 8080, então não é preciso definir `VITE_API_URL` em desenvolvimento. Sem `RESEND_API_KEY`, a API aceita as mensagens e só registra no log que elas chegaram.
 
-## Publicando (Vercel + Render)
+Para conferir antes de publicar:
 
-1. **API no Render**: crie um Blueprint a partir deste repositório (ele lê o `render.yaml`).
-   No painel, preencha:
-   - `RESEND_API_KEY`: a chave da sua conta no [Resend](https://resend.com).
-   - `CORS_ALLOWED_ORIGINS`: o endereço do site, por exemplo `https://seu-dominio`.
-   O remetente padrão (`onboarding@resend.dev`) só entrega para o e-mail dono da conta do Resend;
-   com um domínio verificado, defina `CONTACT_FROM`.
-2. **Site no Vercel**: importe o repositório com **Root Directory** `frontend` e defina
-   `VITE_API_URL=https://<sua-api>.onrender.com/api`.
-3. No plano gratuito do Render a API dorme quando fica parada; o site a acorda em segundo plano
-   assim que alguém abre o castelo.
+```bash
+cd backend && mvn test
+```
+
+```bash
+cd frontend && npm run build
+```
+
+## Estrutura
+
+```
+frontend/
+  src/console/       o site: menu, seções, sons e textos nos três idiomas
+  src/console/three/ a cena 3D: abertura, modelos e palco
+  src/api/           cliente da API
+  seo.ts             título, descrição e imagem de prévia de cada endereço
+  vercel.json        cabeçalhos de segurança, cache e redirecionamentos internos
+backend/             API em Spring Boot
+render.yaml          configuração da API no Render
+.github/workflows/   integração contínua e aviso de queda do site
+```
 
 ## API
 
-| Método | Rota | |
+| Método | Rota | Resposta |
 |---|---|---|
-| GET | `/api/profile` | Perfil (também usado para acordar a API) |
-| GET | `/api/projects?tag=` | Projetos (destaques primeiro) |
-| GET | `/api/projects/{id}` | Um projeto, 404 se não existir |
-| GET | `/api/skills` | Habilidades 0–100 |
-| POST | `/api/contact` | Mensagem do cristal: 201, 400 com `errors` por campo, 502 se o e-mail não sair |
+| GET | `/api/profile` | Perfil; o site também usa esta rota para acordar a API |
+| GET | `/api/projects?tag=` | Projetos, com filtro opcional por tag |
+| GET | `/api/projects/{id}` | Um projeto, ou 404 se não existir |
+| GET | `/api/skills` | Habilidades |
+| POST | `/api/contact` | Envia a mensagem do formulário |
 
-## UI kit
+O contato responde `201` quando a mensagem é aceita, `400` com os erros de cada campo, `413` se o envio passar de 16 KB, `429` se passar do limite e `502` se o e-mail não sair.
 
-O kit de componentes pixel art que deu origem ao visual continua no projeto, com catálogo em `/kit`
-(`src/ui/`: `PixelButton`, `Frame`, `DialogBox`, `StatBar`, `Field`, `Sigil`, `RoomBackdrop`...).
-Todos respeitam `prefers-reduced-motion`. Use sempre escalas inteiras para o pixel art não borrar.
+**Proteções do formulário:** 5 mensagens por hora para cada visitante, 60 por dia no total, campo isca contra robôs e limite de tamanho.
+
+## Publicação
+
+A `main` publica direto em produção. Antes disso, a integração contínua compila o site, roda os testes da API e procura vulnerabilidades nas dependências do front-end.
+
+**API no Render:** crie um Blueprint a partir do repositório, que lê o `render.yaml`, e preencha:
+
+| Variável | Para que serve |
+|---|---|
+| `RESEND_API_KEY` | Chave da conta no [Resend](https://resend.com) |
+| `CORS_ALLOWED_ORIGINS` | Endereços do site que podem chamar a API, separados por vírgula |
+| `CONTACT_TO` | E-mail que recebe as mensagens |
+| `CONTACT_FROM` | Remetente; exige um domínio verificado no Resend |
+
+Sem `CONTACT_FROM`, o remetente de teste do Resend só entrega para o e-mail dono da conta.
+
+**Site na Vercel:** importe o repositório com **Root Directory** `frontend` e defina `VITE_API_URL` com o endereço da API terminado em `/api`.
+
+Se for usar outro domínio, troque também o endereço do site em `frontend/seo.ts` e `frontend/index.html`, e o da API na política de segurança do `frontend/vercel.json`.
+
+## Versão anterior
+
+A primeira versão era um castelo gótico em pixel art. O código dela continua em `frontend/src/castle/`, e o catálogo de componentes que ela usava está em [`/kit`](https://www.tialves.com.br/kit).
+
+## Contato
+
+[LinkedIn](https://www.linkedin.com/in/ti-alves/) · [tialves.dev@gmail.com](mailto:tialves.dev@gmail.com)
